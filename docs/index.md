@@ -1,4 +1,6 @@
-**UCS503: Software Engineering (Project)**
+![Thapar Institute logo](assets/tiet-logo.png){ .tiet-logo }
+
+**UCS503: Software Engineering (Project)**  
 **Thapar Institute of Engineering & Technology, Patiala**
 
 # :hospital: NurseSync AI: Voice-Driven Nurse Shift Handoff System
@@ -223,12 +225,17 @@ Wait for `Application startup complete`, then confirm the server is live at `htt
 
 | Deliverable | Description | Access |
 |---|---|---|
-| **Project Proposal** | Problem formulation, objectives, methodology and expected outcomes, authored in LaTeX | [:material-file-pdf-box: View Proposal PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/proposal/NurseSync_Project_Proposal.pdf) &bull; [:material-file-code: LaTeX source](https://github.com/shivansh26sharma/NurseSync/blob/main/proposal/main.tex) |
-| **Data Flow Diagrams** | Level 0 context diagram and Level 1 process decomposition | [:material-file-pdf-box: View DFD PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/doc/UML%20Diagrams/NurseSync_DFD.pdf) |
-| **Entity-Relationship Diagram** | Full relational model with keys, multi-valued and derived attributes, relationship attributes and cardinality | [:material-file-pdf-box: View ER Diagram PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/doc/UML%20Diagrams/ER_Diagram.drawio.pdf) |
-| **UML Use Case Diagram** | Actor boundaries and use case dependency modelling | [:material-file-pdf-box: View Use Case PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/doc/UML%20Diagrams/UML_NurseSync_UserCase.drawio-4.pdf) &bull; [:material-file-code: Editable XML](https://github.com/shivansh26sharma/NurseSync/blob/main/doc/UML%20Diagrams/UML_NurseSync_UserCase.xml) |
-| **Activity Diagram** | End-to-end handoff workflow with decision points and alternative paths | [:material-file-pdf-box: View Activity PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/doc/UML%20Diagrams/NurseSync_Activity_Diagram.pdf) |
-| **Presentation Deck** | Project pitch and evaluation presentation | [:material-file-powerpoint: View Deck](https://github.com/shivansh26sharma/NurseSync/blob/main/doc/NurseSync.pptx) |
+| **Project Proposal** | Problem formulation, objectives, methodology and expected outcomes, authored in LaTeX | [:material-file-pdf-box: View Proposal PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-proposal/NurseSync_Proposal.pdf) &bull; [:material-file-code: LaTeX source](https://github.com/shivansh26sharma/NurseSync/blob/main/project-proposal/NurseSync_Proposal.tex) |
+| **Project Proposal Deck** | Project pitch presentation | [:material-file-pdf-box: View Pitch Deck PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/NurseSync_Proposal_ppt.pdf) |
+| **Mid-Semester Prototype Report** | LaTeX evaluation report covering the speech-to-text prototype | [:material-file-pdf-box: View Prototype Report PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-prototype-stage/NurseSync_Report_Prototype.pdf) |
+| **Mid-Semester Prototype Presentation** | Progress deck for the prototype-stage evaluation | [:material-file-pdf-box: View Prototype Deck PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-prototype-stage/NurseSync_Prototype_Presentation.pdf) |
+| **UML Class Diagram** | Structural model of the system's classes and associations | [:material-file-pdf-box: View Class Diagram PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/Class_Diagram_NurseSync/Class_Diagram_NurseSync.pdf) |
+| **UML Sequence Diagram** | Record, transcribe and summarise interaction flow | [:material-file-pdf-box: View Sequence Diagram PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/SequenceDiagram_NurseSync/SequenceDiagram_NurseSync.pdf) |
+| **Entity-Relationship Diagram** | Relational model with keys, multi-valued and derived attributes, and cardinality | [:material-file-pdf-box: View ER Diagram PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/NurseSync_ER_Diagram/NurseSync_ER_Diagram.pdf) |
+| **UML Activity Diagram** | End-to-end handoff workflow with decision points and alternative paths | [:material-file-pdf-box: View Activity PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/NurseSync_Activity_Diagram/NurseSync_Activity_Diagram.pdf) |
+| **Data Flow Diagrams** | Level 0 context diagram and Level 1 / Level 2 process decomposition | [:material-file-pdf-box: View DFD PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/DataFlowDiagram_NurseSync/DataFlowDiagram_NurseSync.pdf) |
+| **UML Use Case Diagram** | Actor boundaries and use case dependency modelling | [:material-file-pdf-box: View Use Case PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/UseCaseDiagram_NurseSync/UseCaseDiagram_NurseSync.pdf) |
+| **Master Gantt Chart & Schedule** | Project schedule with progress tracking | [:material-file-excel: View Excel Gantt](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/NurseSync_Gantt_Chart.xlsx) &bull; [:material-file-pdf-box: View Gantt PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/NurseSync_Gantt_Chart.pdf) |
 | **Weekly Progress Journals** | Per-member week-by-week contribution records | [:material-notebook: Read journals](journals/index.md) |
 
 ---

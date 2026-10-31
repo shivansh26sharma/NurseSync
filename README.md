@@ -1,119 +1,142 @@
-# NurseSync AI
+# 🩺 NurseSync AI: Voice-Driven Nurse Shift Handoff System
 
-**Speak. Sync. Care.**
+### *Speak. Sync. Care.*
 
-A voice-driven nurse shift handoff system. A nurse speaks the handoff out loud at the bedside of the patient, the audio is transcribed automatically on the server, and the transcript is returned for review and correction before it is saved.
-
-Built for **UCS503P — Software Engineering Project**, Thapar Institute of Engineering & Technology, Patiala.
-
----
-
-## The Problem
-
-Shift handoff is the moment a patient is most likely to fall through the cracks. When one nurse hands a ward over to the next, the transfer happens verbally, under time pressure, at the end of a long shift. Nothing is written down until later, if at all.
-
-The consequences are well documented: medication details get dropped, changes in a patient's condition are summarised away, and the incoming nurse inherits an incomplete picture. Communication failure during handoff is a recognised contributor to preventable in-hospital harm.
-
-Both existing alternatives fail in practice. Free-text notes typed after the shift are rushed, inconsistent and written from memory. Structured digital forms are thorough but too slow to complete mid-shift, so nurses skip them entirely.
-
-## The Approach
-
-NurseSync AI removes the tradeoff by letting the nurse do the thing they already do — talk — and handling the capture automatically.
-
-Transcription runs **locally on the server**. This is a deliberate architectural decision rather than a convenience: a handoff contains protected patient health information, and routing that audio to a third-party cloud API would create a privacy exposure no hospital could reasonably accept. Running the model on-premise keeps the audio inside the institution's own infrastructure — and as a consequence there is no API key, no per-request cost, and no dependency on connectivity once the model is cached.
-
-The model is multilingual out of the box — English, Hindi, Punjabi, Tamil, Telugu and Bengali among roughly 99 supported languages — which matters in an Indian hospital where nursing staff do not all hand off in English.
+[![Frontend](https://img.shields.io/badge/Frontend-HTML%20%2F%20CSS%20%2F%20JavaScript-000000?style=flat-square&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder)
+[![Backend](https://img.shields.io/badge/Backend-FastAPI%20%2F%20Uvicorn-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Speech Engine](https://img.shields.io/badge/Speech%20Engine-faster--whisper%20%2F%20CPU%20int8-323330?style=flat-square&logo=openai&logoColor=white)](https://github.com/SYSTRAN/faster-whisper)
+[![Docs](https://img.shields.io/badge/Docs-MkDocs%20Material-526CFE?style=flat-square&logo=materialformkdocs&logoColor=white)](https://shivansh26sharma.github.io/NurseSync/)
+[![Institution](https://img.shields.io/badge/TIET-UCS503P%20Software%20Engineering-crimson?style=flat-square)](https://www.thapar.edu/)
 
 ---
 
-## What Works Today
+## 📌 Overview
 
-The speech-to-text pipeline runs end to end and is demonstrable.
+Shift handoff is the moment a patient is most likely to fall through the cracks. The transfer happens verbally, under time pressure, at the end of a long shift, and nothing is written down until later, if at all. Free-text notes are rushed and inconsistent; structured forms are thorough but too slow to complete mid-shift, so nurses skip them.
 
-| Capability | Status |
+**NurseSync AI** removes that tradeoff. The nurse records the handoff in their own words and language; the audio is transcribed on the server and returned for review and correction before it is saved.
+
+Transcription runs **locally on the server** using an offline speech model. This is a deliberate privacy decision: a handoff contains protected patient health information, and routing that audio to a third-party cloud API would create an exposure no hospital could accept. The model is multilingual (English, Hindi, Punjabi, Tamil, Telugu and Bengali among ~99 languages), which matters where nursing staff do not all hand off in English.
+
+> **Status: prototype stage.** The speech-to-text pipeline works end to end. Database persistence, medical entity extraction, risk classification and authentication are designed but **not yet built**. Nothing in this repository is approved for clinical use.
+
+---
+
+## ✨ Key Features (Implemented)
+
+- **🎙️ In-Browser Voice Capture:** `MediaRecorder` records the handoff with live `Recording…` / `Transcribing…` state feedback.
+- **📡 `/transcribe` API:** FastAPI endpoint accepting multipart audio with an optional language code; returns the transcript, detected language and confidence.
+- **🧠 Offline faster-whisper Engine:** `base` model on CPU with int8 quantisation, loaded once and cached in memory.
+- **🌐 Multilingual with Auto-Detect:** choose a language explicitly or let the model detect it.
+- **✏️ Editable Review Step:** the nurse corrects the transcript before saving.
+- **🗂️ Per-Patient Handoff History:** stored in browser `localStorage` in the demo.
+- **🚨 Readable Error Handling:** backend failures surface as plain messages in the UI.
+
+## 🧩 Designed, Not Yet Built
+
+| Component | Specified in |
 |---|---|
-| Record audio in the browser (`MediaRecorder`) | Working |
-| Upload to the backend as multipart form data | Working |
-| Server-side transcription with faster-whisper | Working |
-| Explicit language selection **or** automatic detection | Working |
-| Live `Recording…` / `Transcribing…` state feedback | Working |
-| Editable transcript for nurse review before saving | Working |
-| Per-patient handoff history | Working (browser `localStorage`) |
-| Readable error messages on backend failure | Working |
-| Static UI screens — login, dashboard, patient list, patient detail | Working (demo only, no authentication) |
-
-## What Is Designed But Not Yet Built
-
-These are specified in the proposal, DFDs, ER diagram and activity diagram, but are **not** implemented in this repository.
-
-| Component | Where it is specified |
-|---|---|
-| Database persistence (PostgreSQL, seven-entity schema) | ER diagram |
+| PostgreSQL persistence (ER schema) | ER diagram |
 | Medical entity extraction (NLP) | Activity diagram, DFD Level 2 |
-| Automatic SBAR summarisation | Activity diagram, `Handoff.SBARSummary` |
-| Completeness scoring and missing-field flagging | Activity diagram, `Handoff.CompletenessScore` |
+| Automatic SBAR summarisation | Activity diagram |
+| Completeness scoring | Activity diagram |
 | Deterioration risk classification | ER diagram (`RiskAssessment`) |
-| RAG-based AI assistant | Activity diagram |
-| Authentication and role-based access | Proposal |
-
-Handoffs currently persist to browser storage, not to a database.
-
-> This is an academic prototype. It has not been clinically validated and is **not approved for use in patient care**.
+| Authentication & role-based access | Proposal |
 
 ---
 
-## Tech Stack
+## 🏗️ System Architecture
 
-**Backend** — Python, FastAPI, Uvicorn, python-multipart
-**Speech recognition** — faster-whisper (`base` model), running locally on CPU with int8 quantisation
-**Frontend** — HTML, CSS, vanilla JavaScript, browser `MediaRecorder` API
-**Deployment** — GitHub Actions publishing to GitHub Pages
+```mermaid
+flowchart TD
+    subgraph Client["Frontend (HTML / CSS / JavaScript)"]
+        UI["Record / Stop + language selector"]
+        Review["Editable transcript review"]
+        History["Per-patient history (localStorage)"]
+    end
+
+    subgraph API["Backend (FastAPI / Uvicorn)"]
+        Endpoint["POST /transcribe"]
+        Save["Save clip to recordings/ (UUID prefix)"]
+    end
+
+    subgraph STT["Speech Engine (faster-whisper)"]
+        Model["base model, CPU, int8 (cached)"]
+    end
+
+    UI --> Endpoint --> Save --> Model
+    Model --> Endpoint --> Review --> History
+```
 
 ---
 
-## Repository Structure
+## 📂 Repository Structure
 
 ```
 NurseSync/
-├── .github/workflows/
-│   └── deploy-demo.yml         Publishes the demo to GitHub Pages
-├── assets/
-├── code/
-│   └── speech-to-text-demo/    The runnable prototype
-│       ├── server.py           FastAPI app exposing POST /transcribe
+├── .github/workflows/                      # GitHub Pages deployment (docs site + demo)
+├── assets/                                 # Static assets and MkDocs style sources
+│   └── stylesheets/extra.css
+├── code/                                   # Application code (prototype)
+│   └── speech-to-text-demo/
+│       ├── server.py                       # FastAPI app exposing /transcribe
 │       ├── requirements.txt
-│       ├── index.html          Entry page
-│       ├── login.html
-│       ├── dashboard.html
-│       ├── patients.html       Patient list
-│       ├── patient.html        Patient detail + record handoff
-│       ├── styles.css
-│       └── HOW_TO_RUN.txt
-├── doc/
-│   ├── NurseSync.pptx          Presentation deck
-│   └── UML Diagrams/
-│       ├── NurseSync_DFD.pdf
-│       ├── ER_Diagram.drawio.pdf
-│       ├── NurseSync_Activity_Diagram.pdf
-│       ├── UML_NurseSync_UserCase.drawio-4.pdf
-│       └── UML_NurseSync_UserCase.xml
-├── proposal/
-│   ├── NurseSync_Project_Proposal.pdf
-│   └── main.tex                LaTeX source
-├── journals/                   Weekly progress journals
-├── project-report-prototype-stage/
-├── project-report-final/
+│       ├── patient.html                    # Speech-to-text demo page
+│       ├── patients.html / dashboard.html / login.html
+│       └── styles.css
+├── docs/                                   # MkDocs documentation site source
+│   ├── Diagrams/
+│   │   ├── Class_Diagram_NurseSync/
+│   │   ├── DataFlowDiagram_NurseSync/      # Level 0, 1, 2
+│   │   ├── NurseSync_ER_Diagram/
+│   │   ├── NurseSync_Activity_Diagram/
+│   │   ├── SequenceDiagram_NurseSync/
+│   │   └── UseCaseDiagram_NurseSync/
+│   ├── NurseSync_Gantt_Chart.xlsx          # Project schedule
+│   ├── NurseSync_Gantt_Chart.pdf
+│   ├── NurseSync_Proposal_ppt.pdf          # Proposal pitch deck
+│   └── index.md                            # Documentation homepage
+├── journals/                               # Weekly progress journals
+│   ├── 1024030732-shivansh/journal.md
+│   ├── 1024030950-ishaan/journal.md
+│   └── 1024030941-pushp/journal.md
+├── project-proposal/                       # LaTeX proposal (PDF + source)
+├── project-report-prototype-stage/         # Prototype report (PDF + LaTeX), presentation
+├── project-report-final/                   # Reserved for the final report
+├── mkdocs.yml                              # MkDocs Material configuration
+├── requirements-docs.txt
 ├── Makefile
 └── README.md
 ```
 
 ---
 
-## Running the Demo
+## 📐 Formal Software Engineering Deliverables
 
-The prototype is standalone — no database and no other part of the project is required.
+| Deliverable | Access |
+|:---|:---|
+| **Project Proposal** | [PDF](project-proposal/NurseSync_Proposal.pdf) • [LaTeX](project-proposal/NurseSync_Proposal.tex) |
+| **Proposal Pitch Deck** | [PDF](docs/NurseSync_Proposal_ppt.pdf) |
+| **Mid-Semester Prototype Report** | [PDF](project-report-prototype-stage/NurseSync_Report_Prototype.pdf) • [LaTeX](project-report-prototype-stage/NurseSync_Report_Prototype.tex) |
+| **Mid-Semester Prototype Presentation** | [PDF](project-report-prototype-stage/NurseSync_Prototype_Presentation.pdf) |
+| **UML Class Diagram** | [PDF](docs/Diagrams/Class_Diagram_NurseSync/Class_Diagram_NurseSync.pdf) |
+| **UML Sequence Diagram** | [PDF](docs/Diagrams/SequenceDiagram_NurseSync/SequenceDiagram_NurseSync.pdf) |
+| **Entity-Relationship Diagram** | [PDF](docs/Diagrams/NurseSync_ER_Diagram/NurseSync_ER_Diagram.pdf) |
+| **UML Activity Diagram** | [PDF](docs/Diagrams/NurseSync_Activity_Diagram/NurseSync_Activity_Diagram.pdf) |
+| **Data Flow Diagrams (L0–L2)** | [PDF](docs/Diagrams/DataFlowDiagram_NurseSync/DataFlowDiagram_NurseSync.pdf) |
+| **UML Use Case Diagram** | [PDF](docs/Diagrams/UseCaseDiagram_NurseSync/UseCaseDiagram_NurseSync.pdf) |
+| **Master Gantt Chart** | [Excel](docs/NurseSync_Gantt_Chart.xlsx) • [PDF](docs/NurseSync_Gantt_Chart.pdf) |
 
-### 1. Start the backend
+---
+
+## 🚀 Getting Started
+
+### 1. Prerequisites
+
+- **Python** 3.10+
+- A modern browser (Chrome, Edge, Safari) and a microphone
+
+### 2. Run the Speech-to-Text Demo
 
 ```bash
 cd code/speech-to-text-demo
@@ -123,112 +146,41 @@ pip install -r requirements.txt
 uvicorn server:app
 ```
 
-Wait for `Application startup complete`. Confirm the server is live at `http://127.0.0.1:8000` — it should return `{"status": "ok", ...}`.
+Wait for `Application startup complete`; `http://127.0.0.1:8000` should return `{"status": "ok", ...}`.
 
-### 2. Open the page
+Then open `patient.html` through a local web server (for example VS Code Live Server). **Microphone access requires a secure context**, so opening the file directly as `file://` blocks recording. For a hosted demo over HTTPS use [mkcert](https://github.com/FiloSottile/mkcert).
 
-Serve `index.html` through a local web server (VS Code's **Live Server** extension works) rather than double-clicking it.
+> The first transcription after a cold start takes ~10–20 s while the model loads; later requests are fast.
 
-**Microphone access requires a secure context.** Browsers only expose `getUserMedia` over HTTPS or on `localhost`, so opening the page as a `file://` URL blocks recording outright. For an HTTPS demo, generate a locally-trusted certificate with [mkcert](https://github.com/FiloSottile/mkcert).
+### 3. API
 
-### 3. Record a handoff
-
-Open a patient, choose a language (or leave it on auto-detect), click **Record Handoff**, speak, then click **Stop**. The clip uploads, comes back transcribed, and appears in an editable field for review before saving.
-
-### Two things that will otherwise cost you an hour
-
-**The first transcription after a cold start takes 10–20 seconds** while the model loads into memory. Every request after that is fast, because the model is cached rather than reloaded.
-
-**Do not run `uvicorn` with a bare `--reload`.** It watches the entire virtualenv, restarting the server continuously and discarding the loaded model each time. If you need it while editing:
-
-```bash
-uvicorn server:app --reload --reload-exclude '.venv/*'
-```
-
----
-
-## How It Works
-
-```
-Browser                          FastAPI server                  faster-whisper
-───────                          ──────────────                  ──────────────
-MediaRecorder captures audio
-        │
-        ├─ Blob (audio/webm)
-        ├─ FormData: audio + language
-        │
-        └──── POST /transcribe ──────▶ save upload to disk
-                                       (uuid-prefixed filename)
-                                                │
-                                                └──── model.transcribe() ──▶ segments + language info
-                                                │
-                                       join segment text
-        ◀──── JSON response ───────────┘
-        │
-   editable <textarea>
-        │
-   nurse reviews and corrects
-        │
-   save to handoff history
-```
-
-The recognition model is loaded **once** into a module-level global and reused across requests. Loading it per request would add 10–20 seconds to every transcription.
-
----
-
-## API Reference
-
-### `POST /transcribe`
-
-**Request** — `multipart/form-data`
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `audio` | file | Yes | The recorded audio clip |
-| `language` | string | No | ISO-639-1 code (`en`, `hi`, `pa`, `ta`, `te`, `bn`). Omit to auto-detect. |
-
-**Response** — `200 OK`
+`POST /transcribe` — `multipart/form-data` with `audio` (file, required) and `language` (ISO-639-1, optional).
 
 ```json
-{
-  "transcript": "Patient in bed four, vitals stable overnight...",
-  "detected_language": "en",
-  "language_probability": 0.994
-}
+{ "transcript": "...", "detected_language": "en", "language_probability": 0.994 }
 ```
 
-Silence returns `"(no speech detected)"` rather than an empty string. Failures return `500` with a `detail` field describing the cause, which the frontend displays directly to the user.
+### 4. Serve the Documentation Site (MkDocs)
 
-### `GET /`
+```bash
+make docs-setup
+make docs
+```
 
-Health check. Returns `{"status": "ok", "message": "..."}`.
-
----
-
-## Documentation
-
-| Deliverable | Location |
-|---|---|
-| Project proposal (PDF + LaTeX source) | [`proposal/`](proposal/) |
-| Data flow diagrams — Level 0, 1, 2 | [`doc/UML Diagrams/NurseSync_DFD.pdf`](doc/UML%20Diagrams/NurseSync_DFD.pdf) |
-| Entity-relationship diagram | [`doc/UML Diagrams/ER_Diagram.drawio.pdf`](doc/UML%20Diagrams/ER_Diagram.drawio.pdf) |
-| UML use case diagram | [`doc/UML Diagrams/UML_NurseSync_UserCase.drawio-4.pdf`](doc/UML%20Diagrams/UML_NurseSync_UserCase.drawio-4.pdf) |
-| Activity diagram | [`doc/UML Diagrams/NurseSync_Activity_Diagram.pdf`](doc/UML%20Diagrams/NurseSync_Activity_Diagram.pdf) |
-| Presentation deck | [`doc/NurseSync.pptx`](doc/NurseSync.pptx) |
-| Weekly progress journals | [`journals/`](journals/) |
+Site: `http://127.0.0.1:8000/` (published at https://shivansh26sharma.github.io/NurseSync/).
 
 ---
 
-## Team
+## 👥 Authors & Team Information
 
-| Member | Roll No | Responsibilities |
-|---|---|---|
-| Shivansh Sharma | 1024030732 | Proposal finalisation, ER diagram, `/transcribe` endpoint, repository structure, GitHub Pages deployment, local HTTPS |
-| Ishaan Bhalla | 1024030950 | Proposal content, Level 0 & Level 1 DFDs, README, FastAPI setup and faster-whisper integration, end-to-end testing |
-| Pushp Batheja | 1024030941 | UML and activity diagrams, speech-to-text frontend — microphone capture, live states, transcript display |
+Developed as part of **UCS503P: Software Engineering Project** at **Thapar Institute of Engineering and Technology (TIET), Patiala**.
+
+| Name | Roll Number | Department |
+|:---|:---|:---|
+| **Shivansh Sharma** | `1024030732` | Computer Science & Engineering |
+| **Ishaan Bhalla** | `1024030950` | Computer Science & Engineering |
+| **Pushp Batheja** | `1024030941` | Computer Science & Engineering |
 
 ---
 
-## Roadmap
-
-Persist handoffs to PostgreSQL using the seven-entity schema already modelled in the ER diagram, replacing browser storage. Add medical entity extraction over the transcript, then structure each handoff automatically into **SBAR** format (Situation, Background, Assessment, Recommendation) with a completeness score that flags missing fields. Populate the patient timeline from saved handoffs and implement the deterioration risk classifier that surfaces at-risk patients to the incoming nurse. Replace the demo login with real authentication and role-based access, and benchmark word error rate against an annotated clinical speech set.
+**NurseSync AI** • Voice-Driven Nurse Shift Handoff • Academic Year 2026-27

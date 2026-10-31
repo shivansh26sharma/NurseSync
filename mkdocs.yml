@@ -9,28 +9,18 @@ repo_url: https://github.com/shivansh26sharma/NurseSync
 repo_name: shivansh26sharma/NurseSync
 edit_uri: ""
 
-# The repository uses `doc/` for course artefacts (PPTX, UML PDFs).
-# MkDocs sources live separately in `docs/` to avoid clashing with it.
+# Site source lives in `docs/`; diagrams are under `docs/Diagrams/<Name>/`.
 docs_dir: docs
 
 theme:
   name: material
   language: en
   palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: teal
-      accent: teal
-      toggle:
-        icon: material/weather-night
-        name: Switch to dark mode
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      primary: teal
-      accent: teal
-      toggle:
-        icon: material/weather-sunny
-        name: Switch to light mode
+    scheme: default
+    primary: indigo
+    accent: blue
+  logo: assets/tiet-logo.png
+  favicon: assets/tiet-logo.png
   font:
     text: Inter
     code: JetBrains Mono
@@ -49,7 +39,7 @@ theme:
     - search.share
 
 extra_css:
-  - stylesheets/extra.css
+  - assets/stylesheets/extra.css
 
 markdown_extensions:
   - abbr
