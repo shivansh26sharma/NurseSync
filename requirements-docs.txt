@@ -1,0 +1,5 @@
+# Pinned deliberately. The Material for MkDocs team have announced that
+# MkDocs 2.0 removes the plugin system and rewrites theming with no
+# migration path, which would break this site on an unpinned install.
+mkdocs>=1.6,<2.0
+mkdocs-material>=9.7,<10.0

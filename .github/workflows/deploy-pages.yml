@@ -1,0 +1,76 @@
+name: Deploy Documentation Site & Demo to GitHub Pages
+
+# Replaces the previous deploy-demo.yml. Both the documentation site and the
+# speech-to-text demo are published by this single workflow, because GitHub
+# Pages only accepts one deployment source - two workflows racing for the
+# `pages` concurrency group would overwrite each other.
+#
+#   /        -> MkDocs documentation site
+#   /demo/   -> speech-to-text demo page
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install documentation dependencies
+        run: pip install -r requirements-docs.txt
+
+      # journals/<roll>-<name>/journal.md stays the single source of truth
+      # (that is the course-required location); this copies them into the site.
+      - name: Sync journals into docs
+        run: |
+          mkdir -p docs/journals
+          for dir in journals/*/; do
+            [ -f "$dir/journal.md" ] || continue
+            name=$(basename "$dir")
+            cp "$dir/journal.md" "docs/journals/${name}.md"
+            echo "synced $name"
+          done
+
+      - name: Build MkDocs site
+        run: mkdocs build --strict
+
+      - name: Bundle the speech-to-text demo at /demo/
+        run: |
+          mkdir -p site/demo
+          cp -r code/speech-to-text-demo/*.html site/demo/ 2>/dev/null || true
+          cp -r code/speech-to-text-demo/*.css  site/demo/ 2>/dev/null || true
+          cp -r code/speech-to-text-demo/*.js   site/demo/ 2>/dev/null || true
+          ls -la site/demo/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    name: Deploy to Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
