@@ -13,7 +13,7 @@
 ![Processing](https://img.shields.io/badge/Processing-100%25_On--Premise-critical)
 </div>
 
-[:material-microphone: Open the live demo page](demo/index.html){ .md-button .md-button--primary }
+[:material-microphone: Open the live demo page](https://shivansh26sharma.github.io/NurseSync/demo/patient.html){ .md-button .md-button--primary }
 [:fontawesome-brands-github: View on GitHub](https://github.com/shivansh26sharma/NurseSync){ .md-button }
 
 ---
