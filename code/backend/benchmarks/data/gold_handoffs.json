@@ -1,0 +1,405 @@
+[
+ {
+  "id": 1,
+  "transcript": "Patient in bed four, post-op day two after appendectomy. Allergic to penicillin. Blood pressure 118 over 76, heart rate 82, oxygen saturation 97 percent, temperature 36.9. Continue paracetamol 1 g orally every six hours. Please monitor wound site overnight.",
+  "gold": {
+   "vitals": {
+    "hr": 82,
+    "spo2": 97,
+    "temp": 36.9,
+    "sbp": 118,
+    "dbp": 76
+   },
+   "medications": [
+    "paracetamol"
+   ],
+   "allergies": [
+    "penicillin"
+   ]
+  }
+ },
+ {
+  "id": 2,
+  "transcript": "Bed twelve, John, admitted with pneumonia. History of COPD. Heart rate 104, respiratory rate 24, sats 91 percent on oxygen, temperature 38.4. He is deteriorating. Continue ceftriaxone 2 g IV once a day. Please escalate if sats drop below 90.",
+  "gold": {
+   "vitals": {
+    "hr": 104,
+    "rr": 24,
+    "spo2": 91,
+    "temp": 38.4
+   },
+   "medications": [
+    "ceftriaxone",
+    "oxygen"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 3,
+  "transcript": "Handing over bed seven, comfortable and alert. No known drug allergies. BP 130/85, pulse 76, SpO2 98%. Pain score 2 out of 10. Next dose of ibuprofen 400 mg due at 6 pm.",
+  "gold": {
+   "vitals": {
+    "hr": 76,
+    "spo2": 98,
+    "sbp": 130,
+    "dbp": 85
+   },
+   "medications": [
+    "ibuprofen"
+   ],
+   "allergies": [
+    "no known drug allergies"
+   ]
+  }
+ },
+ {
+  "id": 4,
+  "transcript": "Patient in room three admitted with chest pain. Known diabetic. Blood sugar 11.2. Heart rate 96, blood pressure 150 over 95. Given aspirin 300 mg orally at 8 am. Monitor ECG and inform the doctor if pain returns.",
+  "gold": {
+   "vitals": {
+    "hr": 96,
+    "sbp": 150,
+    "dbp": 95
+   },
+   "medications": [
+    "aspirin"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 5,
+  "transcript": "Bed nine, elderly lady, post-op hip replacement. Allergic to latex. Temperature 37.2, heart rate 70, blood pressure 124 over 80, oxygen saturation 96 percent. Continue enoxaparin 40 mg subcutaneous at night. Physiotherapy review tomorrow.",
+  "gold": {
+   "vitals": {
+    "hr": 70,
+    "spo2": 96,
+    "temp": 37.2,
+    "sbp": 124,
+    "dbp": 80
+   },
+   "medications": [
+    "enoxaparin"
+   ],
+   "allergies": [
+    "latex"
+   ]
+  }
+ },
+ {
+  "id": 6,
+  "transcript": "Bed two, young man with asthma exacerbation. Respiratory rate 28, heart rate 112, sats 93 percent. Nebulised salbutamol given at 2 pm. He remains short of breath. Please repeat the nebuliser in four hours and call the doctor if worse.",
+  "gold": {
+   "vitals": {
+    "hr": 112,
+    "rr": 28,
+    "spo2": 93
+   },
+   "medications": [
+    "salbutamol"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 7,
+  "transcript": "Patient in bed fifteen is a seventy year old with heart failure. Heart rate 88, blood pressure 100 over 60, oxygen saturation 94 percent, respiratory rate 20. Furosemide 40 mg IV given this morning. Monitor fluid balance and daily weight.",
+  "gold": {
+   "vitals": {
+    "hr": 88,
+    "rr": 20,
+    "spo2": 94,
+    "sbp": 100,
+    "dbp": 60
+   },
+   "medications": [
+    "furosemide"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 8,
+  "transcript": "Bed five, stable overnight. Allergic to sulfa drugs. Heart rate 64, BP 112 over 70, temperature 36.5. Metformin 500 mg twice a day continues. Check blood sugar before meals.",
+  "gold": {
+   "vitals": {
+    "hr": 64,
+    "temp": 36.5,
+    "sbp": 112,
+    "dbp": 70
+   },
+   "medications": [
+    "metformin"
+   ],
+   "allergies": [
+    "sulfa drugs"
+   ]
+  }
+ },
+ {
+  "id": 9,
+  "transcript": "Handover for bed eleven, confused and drowsy since this morning. Heart rate 118, blood pressure 92 over 58, temperature 38.9, respiratory rate 26. Started vancomycin 1 g IV. Escalate urgently if no improvement.",
+  "gold": {
+   "vitals": {
+    "hr": 118,
+    "rr": 26,
+    "sbp": 92,
+    "dbp": 58,
+    "temp": 38.9
+   },
+   "medications": [
+    "vancomycin"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 10,
+  "transcript": "Bed one, post-op day one after cholecystectomy. Pain controlled. Temperature 37.0, pulse 78, blood pressure 122 over 78, oxygen saturation 99 percent. Morphine 5 mg IV as needed. Encourage mobilisation.",
+  "gold": {
+   "vitals": {
+    "hr": 78,
+    "spo2": 99,
+    "temp": 37.0,
+    "sbp": 122,
+    "dbp": 78
+   },
+   "medications": [
+    "morphine"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 11,
+  "transcript": "Patient in bed eight with a urinary tract infection. Allergic to amoxicillin. Temperature 38.1, heart rate 92. Started nitrofurantoin 100 mg orally twice a day. Encourage fluids and review urine culture tomorrow.",
+  "gold": {
+   "vitals": {
+    "hr": 92,
+    "temp": 38.1
+   },
+   "medications": [
+    "nitrofurantoin"
+   ],
+   "allergies": [
+    "amoxicillin"
+   ]
+  }
+ },
+ {
+  "id": 12,
+  "transcript": "Bed fourteen, calm and comfortable, eating well. Vitals stable. Heart rate 72, blood pressure 126 over 82, SpO2 98 percent, temperature 36.7. No new medications. Discharge planned for tomorrow.",
+  "gold": {
+   "vitals": {
+    "hr": 72,
+    "spo2": 98,
+    "temp": 36.7,
+    "sbp": 126,
+    "dbp": 82
+   },
+   "medications": [],
+   "allergies": []
+  }
+ },
+ {
+  "id": 13,
+  "transcript": "Room six, patient with fractured femur awaiting theatre. Nil by mouth since midnight. Heart rate 86, blood pressure 134 over 84. Given tramadol 50 mg orally at 7 am. Consent form needs to be signed.",
+  "gold": {
+   "vitals": {
+    "hr": 86,
+    "sbp": 134,
+    "dbp": 84
+   },
+   "medications": [
+    "tramadol"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 14,
+  "transcript": "Bed three, sepsis protocol started. Heart rate 124, respiratory rate 27, blood pressure 88 over 54, temperature 39.2, oxygen saturation 92 percent. Giving ceftriaxone 2 g IV and normal saline. Rapid response informed.",
+  "gold": {
+   "vitals": {
+    "hr": 124,
+    "rr": 27,
+    "spo2": 92,
+    "sbp": 88,
+    "dbp": 54,
+    "temp": 39.2
+   },
+   "medications": [
+    "ceftriaxone",
+    "saline"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 15,
+  "transcript": "Bed ten, post-op day three. History of hypertension. Allergic to codeine. BP 140/90, heart rate 80, temperature 36.8. Amlodipine 5 mg orally once a day. Wound dressing due tomorrow.",
+  "gold": {
+   "vitals": {
+    "hr": 80,
+    "temp": 36.8,
+    "sbp": 140,
+    "dbp": 90
+   },
+   "medications": [
+    "amlodipine"
+   ],
+   "allergies": [
+    "codeine"
+   ]
+  }
+ },
+ {
+  "id": 16,
+  "transcript": "Patient in bed sixteen, anxious but stable. Respiratory rate 18, heart rate 90, oxygen saturation 97 percent. Lorazepam 0.5 mg sublingual as needed. Reassure the family and keep the call bell in reach.",
+  "gold": {
+   "vitals": {
+    "hr": 90,
+    "rr": 18,
+    "spo2": 97
+   },
+   "medications": [
+    "lorazepam"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 17,
+  "transcript": "Bed thirteen, newly admitted with abdominal pain. Pain score 7 out of 10. Heart rate 98, blood pressure 128 over 82, temperature 37.4. Given ondansetron 4 mg IV at 11 am. Surgical team to review this afternoon.",
+  "gold": {
+   "vitals": {
+    "hr": 98,
+    "sbp": 128,
+    "dbp": 82,
+    "temp": 37.4
+   },
+   "medications": [
+    "ondansetron"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 18,
+  "transcript": "Handing over bed six. Stable. Allergic to shellfish. Heart rate 68, blood pressure 116 over 74, sats 99 percent. Atorvastatin 20 mg at night. Check cholesterol results when available.",
+  "gold": {
+   "vitals": {
+    "hr": 68,
+    "spo2": 99,
+    "sbp": 116,
+    "dbp": 74
+   },
+   "medications": [
+    "atorvastatin"
+   ],
+   "allergies": [
+    "shellfish"
+   ]
+  }
+ },
+ {
+  "id": 19,
+  "transcript": "Bed seventeen, worsening breathlessness through the night. Respiratory rate 30, heart rate 118, oxygen saturation 88 percent on oxygen. Hydrocortisone 100 mg IV given. Call the doctor immediately if no improvement.",
+  "gold": {
+   "vitals": {
+    "hr": 118,
+    "rr": 30,
+    "spo2": 88
+   },
+   "medications": [
+    "hydrocortisone",
+    "oxygen"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 20,
+  "transcript": "Patient in bed eighteen, recovering well after surgery. Temperature 36.6, heart rate 74, blood pressure 120 over 80, oxygen saturation 98 percent. Omeprazole 20 mg orally every morning. Diet as tolerated.",
+  "gold": {
+   "vitals": {
+    "hr": 74,
+    "temp": 36.6,
+    "sbp": 120,
+    "dbp": 80,
+    "spo2": 98
+   },
+   "medications": [
+    "omeprazole"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 21,
+  "transcript": "Bed nineteen, known epileptic, no seizures this shift. No known drug allergies. Heart rate 70, blood pressure 118 over 72. Continue levetiracetam 500 mg orally twice a day. Seizure precautions in place.",
+  "gold": {
+   "vitals": {
+    "hr": 70,
+    "sbp": 118,
+    "dbp": 72
+   },
+   "medications": [
+    "levetiracetam"
+   ],
+   "allergies": [
+    "no known drug allergies"
+   ]
+  }
+ },
+ {
+  "id": 22,
+  "transcript": "Bed twenty, diabetic ketoacidosis day two. Blood sugar 14.5. Heart rate 100, respiratory rate 22, temperature 37.5. Insulin infusion running at 6 units per hour. Check blood sugar every hour.",
+  "gold": {
+   "vitals": {
+    "hr": 100,
+    "rr": 22,
+    "temp": 37.5
+   },
+   "medications": [
+    "insulin"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 23,
+  "transcript": "Bed twenty one, older gentleman with a fall. Allergic to ibuprofen. Heart rate 84, blood pressure 138 over 86, oxygen saturation 95 percent. Paracetamol 1 g orally every six hours for pain. Falls risk assessment completed.",
+  "gold": {
+   "vitals": {
+    "hr": 84,
+    "sbp": 138,
+    "dbp": 86,
+    "spo2": 95
+   },
+   "medications": [
+    "paracetamol"
+   ],
+   "allergies": [
+    "ibuprofen"
+   ]
+  }
+ },
+ {
+  "id": 24,
+  "transcript": "Bed twenty two, post-operative nausea settling. Temperature 37.1, heart rate 79, blood pressure 121 over 77. Dexamethasone 4 mg IV given at 9 am. Please check intake and output.",
+  "gold": {
+   "vitals": {
+    "hr": 79,
+    "temp": 37.1,
+    "sbp": 121,
+    "dbp": 77
+   },
+   "medications": [
+    "dexamethasone"
+   ],
+   "allergies": []
+  }
+ }
+]

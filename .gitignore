@@ -3,3 +3,6 @@ recordings/
 *.webm
 .DS_Store
 .venv/
+*.db
+code/backend/benchmarks/audio/
+.pytest_cache/

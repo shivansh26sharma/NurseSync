@@ -1,0 +1,144 @@
+[
+ {
+  "id": 1,
+  "transcript": "Mr Kumar in bed twenty three, day four of antibiotics for cellulitis. He says the leg is less painful. Obs this morning: temp 37.8, pulse 94, BP 126/78, RR 18, saturations 96 on room air. Flucloxacillin 1 g IV four times a day continues. Allergy to trimethoprim noted. Please review the cannula site.",
+  "gold": {
+   "vitals": {
+    "hr": 94,
+    "rr": 18,
+    "spo2": 96,
+    "temp": 37.8,
+    "sbp": 126,
+    "dbp": 78
+   },
+   "medications": [
+    "flucloxacillin"
+   ],
+   "allergies": [
+    "trimethoprim"
+   ]
+  }
+ },
+ {
+  "id": 2,
+  "transcript": "Handover on bed twenty four. Overnight she was restless but settled. Heart rate was 88 then 92, blood pressure 108 over 66, oxygen level 95 percent. We gave clonidine 100 micrograms orally at 3 am. No allergies.",
+  "gold": {
+   "vitals": {
+    "hr": 92,
+    "spo2": 95,
+    "sbp": 108,
+    "dbp": 66
+   },
+   "medications": [
+    "clonidine"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 3,
+  "transcript": "Bed twenty five, palliative, comfortable. Syringe driver running with midazolam and morphine. Respirations 14 per minute. Family at the bedside. Please continue comfort measures and call the on call doctor if agitated.",
+  "gold": {
+   "vitals": {
+    "rr": 14
+   },
+   "medications": [
+    "midazolam",
+    "morphine"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 4,
+  "transcript": "Bed twenty six, new admission with a COPD flare. Oxygen saturation 89 percent on air, heart rate 108, respiratory rate 26, temperature 37.6, BP 142 over 88. Started prednisolone 30 mg orally and nebulised ipratropium. Doctor to review within the hour.",
+  "gold": {
+   "vitals": {
+    "hr": 108,
+    "rr": 26,
+    "spo2": 89,
+    "temp": 37.6,
+    "sbp": 142,
+    "dbp": 88
+   },
+   "medications": [
+    "prednisolone",
+    "ipratropium"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 5,
+  "transcript": "Bed twenty seven. Post-op day one bowel resection. Pain score 4 out of 10. Temperature 36.9, heart rate 85, blood pressure 119 over 75, oxygen saturation 97 percent. Allergic to adhesive tape. Paracetamol 1 g and codeine 30 mg orally every six hours. Mobilise with physio.",
+  "gold": {
+   "vitals": {
+    "hr": 85,
+    "spo2": 97,
+    "temp": 36.9,
+    "sbp": 119,
+    "dbp": 75
+   },
+   "medications": [
+    "paracetamol",
+    "codeine"
+   ],
+   "allergies": [
+    "adhesive tape"
+   ]
+  }
+ },
+ {
+  "id": 6,
+  "transcript": "Bed twenty eight, febrile since midnight. Temperature 39.0, heart rate 122, blood pressure 94 over 60, respiratory rate 25. Blood cultures taken. Started piperacillin and gentamicin. Please repeat lactate in two hours and escalate if worse.",
+  "gold": {
+   "vitals": {
+    "hr": 122,
+    "rr": 25,
+    "temp": 39.0,
+    "sbp": 94,
+    "dbp": 60
+   },
+   "medications": [
+    "piperacillin",
+    "gentamicin"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 7,
+  "transcript": "Bed twenty nine, doing well. Walked to the bathroom independently. Pulse 66, BP 118/74, sats 99. Takes ramipril 5 mg every morning and simvastatin 20 mg at night. Allergic to peanuts. Discharge letter to be prepared.",
+  "gold": {
+   "vitals": {
+    "hr": 66,
+    "spo2": 99,
+    "sbp": 118,
+    "dbp": 74
+   },
+   "medications": [
+    "ramipril",
+    "simvastatin"
+   ],
+   "allergies": [
+    "peanuts"
+   ]
+  }
+ },
+ {
+  "id": 8,
+  "transcript": "Bed thirty, small bleed from the wound overnight, dressing changed. Heart rate 98, blood pressure 110 over 70, oxygen saturation 96 percent. Heparin held. Surgical registrar informed. Please recheck haemoglobin this afternoon.",
+  "gold": {
+   "vitals": {
+    "hr": 98,
+    "spo2": 96,
+    "sbp": 110,
+    "dbp": 70
+   },
+   "medications": [
+    "heparin"
+   ],
+   "allergies": []
+  }
+ }
+]

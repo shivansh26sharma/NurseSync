@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NurseSync AI — Login</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="brand"><span class="dot"></span>NurseSync AI</div>
+      <div class="tagline">Speak. Sync. Care.</div>
+      <form id="loginForm">
+        <div class="field-group"><label>Email</label>
+          <input type="email" id="email" placeholder="sarah@hospital.org" required autocomplete="username"></div>
+        <div class="field-group"><label>Password</label>
+          <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password"></div>
+        <button class="btn primary full" type="submit" id="loginBtn">Login</button>
+        <div class="login-error" id="loginError"></div>
+      </form>
+      <div class="login-note">Demo accounts are created by <code>python -m app.seed</code>.</div>
+    </div>
+  </div>
+  <script src="api.js"></script>
+  <script>
+    if (Auth.token) location.href = 'dashboard.html';
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('loginError'); err.textContent = '';
+      const btn = document.getElementById('loginBtn'); btn.disabled = true;
+      try {
+        const data = await api('/api/auth/login', { method: 'POST', json: { email: document.getElementById('email').value, password: document.getElementById('password').value } });
+        Auth.set(data.access_token, data.user);
+        location.href = 'dashboard.html';
+      } catch (ex) { err.textContent = ex.message; btn.disabled = false; }
+    });
+  </script>
+</body>
+</html>

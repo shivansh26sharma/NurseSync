@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NurseSync AI — Patients</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="page">
+      <h1 class="page-title">Patients</h1>
+      <p class="page-sub">All patients currently on your ward.</p>
+      <input class="search-bar" type="text" id="searchBox" placeholder="Search patient by name...">
+      <div id="patientList"></div>
+    </div>
+  </div>
+  <script src="api.js"></script>
+  <script>
+    if (requireLogin()) {
+      renderShell('patients');
+      const list = document.getElementById('patientList');
+      async function load(q) {
+        try {
+          const patients = await api('/api/patients' + (q ? '?q=' + encodeURIComponent(q) : ''));
+          list.innerHTML = patients.length ? patients.map((p) => `
+            <a href="patient.html?id=${p.id}"><div class="patient-card">
+              <div class="patient-info"><div class="patient-avatar">${esc(initials(p.name))}</div>
+                <div><div class="name">${esc(p.name)}</div><div class="meta">${esc(p.ward)}${p.bed ? ' · Bed ' + esc(p.bed) : ''} · ${esc(p.diagnosis)}</div></div></div>
+              ${badge(p.risk_level, p.risk_label)}
+            </div></a>`).join('') : '<div class="history-empty">No patients found.</div>';
+        } catch (e) { list.innerHTML = `<div class="history-empty">${esc(e.message)}</div>`; }
+      }
+      let t; document.getElementById('searchBox').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => load(e.target.value), 200); });
+      load('');
+    }
+  </script>
+</body>
+</html>

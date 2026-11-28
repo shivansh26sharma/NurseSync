@@ -20,6 +20,16 @@ Every diagram lives in its own folder under `docs/Diagrams/` with its PDF export
 
 [:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/SequenceDiagram_NurseSync/SequenceDiagram_NurseSync.pdf){ .md-button }
 
+## Collaboration Diagram - Record, Transcribe, Summarise
+![Collaboration diagram](assets/collaboration.png)
+
+[:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/CollaborationDiagram_NurseSync/CollaborationDiagram_NurseSync.pdf){ .md-button }
+
+## Deployment Diagram
+![Deployment diagram](assets/deployment.png)
+
+[:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/DeploymentDiagram_NurseSync/DeploymentDiagram_NurseSync.pdf){ .md-button }
+
 ## Other diagrams
 
 | Diagram | PDF |

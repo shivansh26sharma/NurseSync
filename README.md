@@ -18,7 +18,7 @@ Shift handoff is the moment a patient is most likely to fall through the cracks.
 
 Transcription runs **locally on the server** using an offline speech model. This is a deliberate privacy decision: a handoff contains protected patient health information, and routing that audio to a third-party cloud API would create an exposure no hospital could accept. The model is multilingual (English, Hindi, Punjabi, Tamil, Telugu and Bengali among ~99 languages), which matters where nursing staff do not all hand off in English.
 
-> **Status: prototype stage.** The speech-to-text pipeline works end to end. Database persistence, medical entity extraction, risk classification and authentication are designed but **not yet built**. Nothing in this repository is approved for clinical use.
+> **Status: final system.** Voice capture, on-premise transcription, SBAR structuring, vitals/medication/allergy extraction, explainable risk scoring, JWT authentication with nurse/doctor/admin roles, database persistence (SQLAlchemy + Alembic) and a web client are implemented in `code/backend` and `code/frontend`, with 28 automated tests. Speech-to-text word error rate is **not yet measured**; extraction was evaluated on small synthetic sets; the risk score is a heuristic. Run with `cd code/backend && pip install -r requirements.txt && python -m app.seed --demo && uvicorn app.main:app`. Nothing here is approved for clinical use.
 
 ---
 
@@ -91,6 +91,8 @@ NurseSync/
 │   │   ├── NurseSync_ER_Diagram/
 │   │   ├── NurseSync_Activity_Diagram/
 │   │   ├── SequenceDiagram_NurseSync/
+│   │   ├── CollaborationDiagram_NurseSync/
+│   │   ├── DeploymentDiagram_NurseSync/
 │   │   └── UseCaseDiagram_NurseSync/
 │   ├── NurseSync_Gantt_Chart.xlsx          # Project schedule
 │   ├── NurseSync_Gantt_Chart.pdf
@@ -102,7 +104,7 @@ NurseSync/
 │   └── 1024030941-pushp/journal.md
 ├── project-proposal/                       # LaTeX proposal (PDF + source)
 ├── project-report-prototype-stage/         # Prototype report (PDF + LaTeX), presentation
-├── project-report-final/                   # Reserved for the final report
+├── project-report-final/                   # Final report (LaTeX + PDF) and presentation deck
 ├── mkdocs.yml                              # MkDocs Material configuration
 ├── requirements-docs.txt
 ├── Makefile
@@ -121,6 +123,8 @@ NurseSync/
 | **Mid-Semester Prototype Presentation** | [PDF](project-report-prototype-stage/NurseSync_Prototype_Presentation.pdf) |
 | **UML Class Diagram** | [PDF](docs/Diagrams/Class_Diagram_NurseSync/Class_Diagram_NurseSync.pdf) |
 | **UML Sequence Diagram** | [PDF](docs/Diagrams/SequenceDiagram_NurseSync/SequenceDiagram_NurseSync.pdf) |
+| **UML Collaboration Diagram** | [PDF](docs/Diagrams/CollaborationDiagram_NurseSync/CollaborationDiagram_NurseSync.pdf) |
+| **UML Deployment Diagram** | [PDF](docs/Diagrams/DeploymentDiagram_NurseSync/DeploymentDiagram_NurseSync.pdf) |
 | **Entity-Relationship Diagram** | [PDF](docs/Diagrams/NurseSync_ER_Diagram/NurseSync_ER_Diagram.pdf) |
 | **UML Activity Diagram** | [PDF](docs/Diagrams/NurseSync_Activity_Diagram/NurseSync_Activity_Diagram.pdf) |
 | **Data Flow Diagrams (L0–L2)** | [PDF](docs/Diagrams/DataFlowDiagram_NurseSync/DataFlowDiagram_NurseSync.pdf) |

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NurseSync AI — Patient</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="page">
+      <div class="profile-header">
+        <div class="name" id="pName">—</div>
+        <span id="pBadge"></span>
+        <div class="profile-grid">
+          <div><div class="label">Age</div><div class="value" id="pAge">—</div></div>
+          <div><div class="label">Ward / Bed</div><div class="value" id="pWard">—</div></div>
+          <div><div class="label">Doctor</div><div class="value" id="pDoctor">—</div></div>
+          <div><div class="label">Diagnosis</div><div class="value" id="pDx">—</div></div>
+        </div>
+        <div style="margin-top:12px" id="pAllergies"></div>
+        <div class="action-row" id="recordRow">
+          <select class="lang-select" id="langSelect">
+            <option value="">Auto-detect language</option>
+            <option value="en">English</option><option value="hi">Hindi</option><option value="pa">Punjabi</option>
+            <option value="ta">Tamil</option><option value="te">Telugu</option><option value="bn">Bengali</option>
+          </select>
+          <button class="btn primary" id="recordBtn">🎤 Record Handoff</button>
+          <button class="btn secondary" id="typeBtn">Type instead</button>
+        </div>
+        <div id="status"></div>
+      </div>
+
+      <div id="reviewWrap" class="hidden">
+        <div class="section-title">New handoff — review and edit before saving</div>
+        <div class="grid-2">
+          <div class="card">
+            <textarea class="transcript-edit" id="liveTranscript" placeholder="Transcript appears here…"></textarea>
+            <div class="action-row" style="margin-top:14px;">
+              <button class="btn primary small" id="saveBtn">Save handoff</button>
+              <button class="btn secondary small" id="discardBtn">Discard</button>
+            </div>
+          </div>
+          <div class="card" id="livePreview"></div>
+        </div>
+      </div>
+
+      <div class="section-title">Current status</div>
+      <div class="grid-2">
+        <div class="card"><div id="riskBox"></div><div class="section-title" style="margin-top:18px">Latest vitals</div><div id="vitalsBox" class="vitals-grid"></div></div>
+        <div class="card"><div class="section-title" style="margin-top:0">Medications mentioned</div><div id="medsBox"></div></div>
+      </div>
+
+      <div class="section-title">Ask about this patient</div>
+      <div class="card">
+        <div class="ask-row"><input id="askInput" placeholder="e.g. What is the patient allergic to? What is planned overnight?"><button class="btn primary small" id="askBtn">Ask</button></div>
+        <div class="ask-answer" id="askAnswer"></div>
+      </div>
+
+      <div class="section-title">Patient timeline</div>
+      <div class="card"><ul class="timeline" id="timelineBox"></ul></div>
+
+      <div class="section-title">Handoff history</div>
+      <div class="card" id="historyCard"><div class="history-empty">Loading…</div></div>
+    </div>
+  </div>
+
+  <script src="api.js"></script>
+  <script>
+    if (!requireLogin()) throw new Error('login required');
+    renderShell('patients');
+    const patientId = new URLSearchParams(location.search).get('id');
+    if (!patientId) location.href = 'patients.html';
+    const canRecord = ['nurse', 'admin'].includes(Auth.user.role);
+    if (!canRecord) document.getElementById('recordRow').classList.add('hidden');
+
+    const $ = (id) => document.getElementById(id);
+    function setStatus(t, isErr) { $('status').textContent = t || ''; $('status').style.color = isErr ? '#e0405a' : '#6b8177'; }
+
+    function sbarHtml(summary) {
+      const names = { situation: 'SITUATION', background: 'BACKGROUND', assessment: 'ASSESSMENT', recommendation: 'RECOMMENDATION' };
+      const s = summary.sbar || {}, ent = summary.entities || {}, comp = summary.completeness || { score: 0, missing: [] };
+      let html = `<div class="label" style="font-size:12px;color:var(--text-muted)">Handoff completeness: ${comp.score}%</div>
+        <div class="meter"><div style="width:${comp.score}%"></div></div>`;
+      if (comp.missing && comp.missing.length) html += `<div style="margin-bottom:10px">${comp.missing.map((m) => `<span class="chip warn">Missing: ${esc(m)}</span>`).join('')}</div>`;
+      for (const k of Object.keys(names)) {
+        const items = s[k] || [];
+        html += `<div class="sbar-block"><h4>${names[k]}</h4>${items.length ? '<ul>' + items.map((i) => `<li>${esc(i)}</li>`).join('') + '</ul>' : '<div class="none">Not stated in this handoff.</div>'}</div>`;
+      }
+      const v = ent.vitals || {};
+      if (Object.keys(v).length) html += '<div>' + Object.entries(v).map(([k, val]) => `<span class="chip">${esc(k.replace(/_/g, ' '))}: ${esc(val)}</span>`).join('') + '</div>';
+      if ((ent.medications || []).length) html += '<div>' + ent.medications.map((m) => `<span class="chip">💊 ${esc([m.name, m.dose, m.route, m.timing].filter(Boolean).join(' '))}</span>`).join('') + '</div>';
+      if ((ent.allergies || []).length) html += '<div>' + ent.allergies.map((a) => `<span class="chip bad">Allergy: ${esc(a)}</span>`).join('') + '</div>';
+      return html;
+    }
+
+    async function loadPatient() {
+      const p = await api('/api/patients/' + patientId);
+      $('pName').textContent = p.name; $('pBadge').innerHTML = badge(p.risk_level, p.risk_label);
+      $('pAge').textContent = p.age; $('pWard').textContent = p.ward + (p.bed ? ' · Bed ' + p.bed : '');
+      $('pDoctor').textContent = p.doctor; $('pDx').textContent = p.diagnosis;
+      $('pAllergies').innerHTML = p.allergies ? `<span class="chip bad">Allergies: ${esc(p.allergies)}</span>` : '<span class="chip">No allergies recorded</span>';
+      $('riskBox').innerHTML = p.risk ? `<div>Risk score <strong>${p.risk.score}</strong> ${badge(p.risk.level, p.risk.label)}</div>
+        <ul class="explain">${p.risk.explanation.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
+        <div class="explain" style="list-style:none;padding:0">Rule-based early-warning score, not clinically validated.</div>`
+        : '<div class="history-empty">No risk assessment yet — record a handoff.</div>';
+      const v = p.latest_vitals;
+      $('vitalsBox').innerHTML = v ? [['Heart rate', v.heart_rate, 'bpm'], ['Resp. rate', v.respiratory_rate, '/min'], ['SpO₂', v.spo2, '%'],
+        ['Temp', v.temperature_c, '°C'], ['BP', v.systolic != null ? v.systolic + '/' + (v.diastolic ?? '?') : null, 'mmHg']]
+        .filter((x) => x[1] != null).map((x) => `<div class="vital"><div class="k">${x[0]}</div><div class="v">${esc(x[1])}<span style="font-size:12px;font-weight:500"> ${x[2]}</span></div></div>`).join('')
+        : '<div class="history-empty">No vitals recorded yet.</div>';
+    }
+
+    async function loadMeds() {
+      const meds = await api('/api/patients/' + patientId + '/medications');
+      $('medsBox').innerHTML = meds.length ? meds.map((m) => `<div class="history-item"><strong>${esc(m.name)}</strong> ${esc([m.dose, m.route, m.timing].filter(Boolean).join(' · '))}<div class="meta"><span>${esc(fmtTime(m.recorded_at))}</span></div></div>`).join('')
+        : '<div class="history-empty">No medications mentioned yet.</div>';
+    }
+
+    async function loadTimeline() {
+      const ev = await api('/api/patients/' + patientId + '/timeline');
+      $('timelineBox').innerHTML = ev.length ? ev.map((t) => `<li class="${esc(t.event_type)}">${esc(t.description)}<span class="when">${esc(t.event_type)} · ${esc(fmtTime(t.created_at))}</span></li>`).join('') : '<li>No events yet.</li>';
+    }
+
+    async function loadHistory() {
+      const hs = await api('/api/patients/' + patientId + '/handoffs');
+      $('historyCard').innerHTML = hs.length ? hs.map((h) => `
+        <div class="history-item">
+          <div class="meta"><span>${esc(fmtTime(h.created_at))}</span><span>by ${esc(h.author)}</span>
+            <span class="lang-tag">${esc(h.language || 'auto')}</span>${h.risk ? badge(h.risk.level, h.risk.label) : ''}</div>
+          ${sbarHtml(h.sbar)}
+          <details><summary style="cursor:pointer;color:var(--text-muted);font-size:13px">Original transcript</summary><p>${esc(h.transcript)}</p></details>
+          ${h.has_audio ? `<audio controls preload="none" data-audio="${h.id}" style="width:100%;margin-top:8px"></audio>` : ''}
+        </div>`).join('') : '<div class="history-empty">No saved handoffs yet.</div>';
+      // audio needs the auth header, so fetch as blob
+      document.querySelectorAll('audio[data-audio]').forEach(async (a) => {
+        try {
+          const r = await fetch('/api/handoffs/' + a.dataset.audio + '/audio', { headers: { Authorization: 'Bearer ' + Auth.token } });
+          if (r.ok) a.src = URL.createObjectURL(await r.blob());
+        } catch (e) {}
+      });
+    }
+
+    async function refreshAll() { await Promise.all([loadPatient(), loadMeds(), loadTimeline(), loadHistory()]); }
+
+    // ---------- recording ----------
+    let mediaRecorder = null, chunks = [], recording = false, lastLanguage = '', recordingFile = null;
+    const recordBtn = $('recordBtn');
+
+    function openReview(text, language, file) {
+      $('reviewWrap').classList.remove('hidden');
+      $('liveTranscript').value = text; $('liveTranscript').dataset.language = language || '';
+      recordingFile = file || null; previewSummary();
+      $('reviewWrap').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    let previewTimer;
+    function previewSummary() {
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(async () => {
+        const t = $('liveTranscript').value;
+        if (!t.trim()) { $('livePreview').innerHTML = '<div class="history-empty">Structured SBAR preview appears here.</div>'; return; }
+        try { $('livePreview').innerHTML = sbarHtml(await api('/api/summarise', { method: 'POST', json: { transcript: t } })); }
+        catch (e) { $('livePreview').innerHTML = `<div class="history-empty">${esc(e.message)}</div>`; }
+      }, 300);
+    }
+    $('liveTranscript').addEventListener('input', previewSummary);
+
+    async function startRecording() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = []; mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+        mediaRecorder.onstop = handleStop; mediaRecorder.start(); recording = true; lastLanguage = $('langSelect').value;
+        recordBtn.textContent = '⏹ Stop Recording'; recordBtn.classList.add('recording');
+        setStatus('Recording… speak the handoff, then click Stop.');
+      } catch (err) { setStatus('Microphone access denied or unavailable. Use "Type instead", or open this page via localhost/HTTPS.', true); }
+    }
+    function stopRecording() {
+      if (mediaRecorder && recording) {
+        mediaRecorder.stop(); mediaRecorder.stream.getTracks().forEach((t) => t.stop()); recording = false;
+        recordBtn.textContent = '🎤 Record Handoff'; recordBtn.classList.remove('recording');
+      }
+    }
+    async function handleStop() {
+      setStatus('Transcribing…');
+      const fd = new FormData();
+      fd.append('audio', new Blob(chunks, { type: 'audio/webm' }), 'handoff.webm');
+      if (lastLanguage) fd.append('language', lastLanguage);
+      try {
+        const d = await api('/api/transcribe', { method: 'POST', body: fd });
+        openReview(d.transcript === '(no speech detected)' ? '' : d.transcript, lastLanguage || d.detected_language, d.recording_file);
+        setStatus('Transcribed — review and edit, then save.');
+      } catch (err) { setStatus('Transcription failed: ' + err.message, true); }
+    }
+    recordBtn.addEventListener('click', () => (recording ? stopRecording() : startRecording()));
+    $('typeBtn').addEventListener('click', () => { openReview('', $('langSelect').value, null); $('liveTranscript').focus(); setStatus('Type or paste the handoff, then save.'); });
+
+    $('saveBtn').addEventListener('click', async () => {
+      const text = $('liveTranscript').value.trim(); if (!text) return;
+      const fd = new FormData(); fd.append('transcript', text); fd.append('language', $('liveTranscript').dataset.language || '');
+      if (recordingFile) fd.append('recording_file', recordingFile);
+      $('saveBtn').disabled = true;
+      try {
+        await api('/api/patients/' + patientId + '/handoffs', { method: 'POST', body: fd });
+        $('reviewWrap').classList.add('hidden'); $('liveTranscript').value = ''; recordingFile = null;
+        setStatus('Handoff saved.'); await refreshAll();
+      } catch (e) { setStatus('Could not save: ' + e.message, true); }
+      $('saveBtn').disabled = false;
+    });
+    $('discardBtn').addEventListener('click', () => { $('reviewWrap').classList.add('hidden'); $('liveTranscript').value = ''; recordingFile = null; setStatus(''); });
+
+    // ---------- ask ----------
+    async function ask() {
+      const q = $('askInput').value.trim(); if (q.length < 2) return;
+      $('askAnswer').textContent = 'Searching…';
+      try {
+        const a = await api('/api/patients/' + patientId + '/ask?q=' + encodeURIComponent(q));
+        $('askAnswer').innerHTML = esc(a.answer) + (a.sources.length ? `<div class="src">From handoff${a.sources.length > 1 ? 's' : ''} ${a.sources.map((s) => '#' + s.source + ' (' + esc(s.when.replace('T', ' ')) + ')').join(', ')}</div>` : '');
+      } catch (e) { $('askAnswer').textContent = e.message; }
+    }
+    $('askBtn').addEventListener('click', ask);
+    $('askInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') ask(); });
+
+    refreshAll().catch((e) => setStatus(e.message, true));
+  </script>
+</body>
+</html>

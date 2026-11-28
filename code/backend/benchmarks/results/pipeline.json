@@ -1,0 +1,41 @@
+{
+ "environment": {
+  "python": "3.10.12",
+  "platform": "Linux-6.8.0-149-generic-aarch64-with-glibc2.35",
+  "processor": "aarch64",
+  "cpu_count": 4,
+  "database": "SQLite in-memory",
+  "measured_on": "2026-11-28"
+ },
+ "transcripts": 32,
+ "sbar_and_entities": {
+  "n": 1600,
+  "mean_ms": 0.498,
+  "p50_ms": 0.491,
+  "p95_ms": 0.649,
+  "max_ms": 1.891
+ },
+ "risk_score": {
+  "n": 1600,
+  "mean_ms": 0.025,
+  "p50_ms": 0.024,
+  "p95_ms": 0.033,
+  "max_ms": 0.042
+ },
+ "login_one_call_ms": 31.4,
+ "save_handoff_api": {
+  "n": 320,
+  "mean_ms": 3.726,
+  "p50_ms": 3.602,
+  "p95_ms": 4.056,
+  "max_ms": 14.352
+ },
+ "get_patient_detail_mean_ms": 5.58,
+ "get_timeline": {
+  "n": 50,
+  "mean_ms": 13.005,
+  "p50_ms": 11.651,
+  "p95_ms": 21.224,
+  "max_ms": 21.834
+ }
+}
