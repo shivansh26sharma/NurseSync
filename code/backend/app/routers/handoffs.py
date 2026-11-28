@@ -12,7 +12,7 @@ from ..config import settings
 from ..database import get_db
 from ..deps import get_current_user, require_roles
 from ..schemas import SummariseIn
-from ..services import pipeline, sbar as sbar_svc, stt
+from ..services import llm, pipeline, sbar as sbar_svc, stt
 
 router = APIRouter(prefix="/api", tags=["handoffs"])
 
@@ -48,9 +48,31 @@ def summarise(body: SummariseIn, _: models.User = Depends(get_current_user)):
     return sbar_svc.summarise(body.transcript)
 
 
+@router.get("/ai-summary/status")
+def ai_status(_: models.User = Depends(get_current_user)):
+    return {"enabled": llm.is_enabled(), "model": settings.llm_model if llm.is_enabled() else None}
+
+
+@router.post("/ai-summary")
+def ai_summary(body: SummariseIn, _: models.User = Depends(require_roles("nurse", "admin"))):
+    """Optional: draft a short narrative summary with a local language model.
+
+    The draft is only a suggestion; the nurse edits it before it is saved.
+    """
+    if not llm.is_enabled():
+        raise HTTPException(503, "The language model is not enabled on this server")
+    if not body.transcript.strip():
+        raise HTTPException(422, "Transcript is empty")
+    try:
+        return llm.generate_summary(body.transcript)
+    except llm.LLMUnavailable as exc:
+        raise HTTPException(503, str(exc)) from exc
+
+
 @router.post("/patients/{patient_id}/handoffs", status_code=201)
 def create_handoff(patient_id: int, transcript: str = Form(...), language: str = Form(""),
-                   recording_file: Optional[str] = Form(None), db: Session = Depends(get_db),
+                   recording_file: Optional[str] = Form(None), ai_summary: str = Form(""),
+                   ai_model: str = Form(""), db: Session = Depends(get_db),
                    user: models.User = Depends(require_roles("nurse", "admin"))):
     patient = db.get(models.Patient, patient_id)
     if patient is None:
@@ -59,7 +81,8 @@ def create_handoff(patient_id: int, transcript: str = Form(...), language: str =
         raise HTTPException(422, "Transcript is empty")
     if recording_file and pipeline.resolve_recording(recording_file) is None:
         raise HTTPException(422, "Unknown recording")
-    handoff = pipeline.process_handoff(db, patient, user, transcript, language, recording_file)
+    handoff = pipeline.process_handoff(db, patient, user, transcript, language, recording_file,
+                                       ai_summary[:4000], ai_model[:80])
     return serializers.handoff_out(handoff)
 
 

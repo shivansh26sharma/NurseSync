@@ -18,6 +18,8 @@ from __future__ import annotations
 import re
 from typing import Dict, List
 
+from . import hindi
+
 # --------------------------------------------------------------------------
 # Clinical vocabulary
 #
@@ -106,7 +108,7 @@ TIME_PATTERN = re.compile(
     r"bd|tds|qds|od|prn|stat|nocte|morning|evening|night|overnight|tonight)\b", re.I)
 
 ALLERGY_PATTERN = re.compile(
-    r"\ballerg(?:ic|y|ies)\s*(?:to\s*)?([a-z\s,\-]{2,60}?)(?:\.|,|;|$|\band\b(?!\s*\w+\s*allerg))", re.I)
+    r"\ballerg(?:ic|y|ies)\s*(?:to\s*)?([a-z\u0900-\u097F\s,\-]{2,60}?)(?:\.|,|;|$|\band\b(?!\s*\w+\s*allerg))", re.I)
 
 NEGATION_PATTERN = re.compile(
     r"\b(?:no|not|without|denies|nil|none|negative\s*for|nkda)\b", re.I)
@@ -125,7 +127,18 @@ def split_sentences(text: str) -> List[str]:
     text = re.sub(r"\s+", " ", text.strip())
     if not text:
         return []
-    parts = re.split(r"(?<=[.!?])\s+", text)
+    parts = re.split(r"(?<=[.!?\u0964])\s+", text)
+    # Whisper often drops Hindi full stops, producing one long run-on. Break after common
+    # sentence-final verbs when a Devanagari sentence is long.
+    broken: List[str] = []
+    for part in parts:
+        if len(part.split()) > 16 and re.search(r"[\u0900-\u097F]", part):
+            part = re.sub(r"(?<![\u0900-\u097F])(है|हैं|दें|रखें|करें|बुलाएं)(?![\u0900-\u097F])\s*,?\s+(?=\S)",
+                          lambda m: m.group(1) + "\u0964\n", part)
+            broken.extend(x for x in part.split("\n") if x.strip())
+        else:
+            broken.append(part)
+    parts = broken
     out: List[str] = []
     for part in parts:
         # a long run-on clause is split further on discourse markers
@@ -220,32 +233,40 @@ def extract_medications(text: str) -> List[Dict[str, str]]:
 
     meds: List[Dict[str, str]] = []
     seen = set()
+
+    def is_drug(w: str) -> bool:
+        return w.lower() in KNOWN_DRUGS or w.lower().endswith(DRUG_SUFFIXES)
+
     for sentence in split_sentences(text):
         # skip the allergy clause itself
         if re.search(r"\ballerg(?:ic|y|ies)\b", sentence, re.I):
             continue
         words = re.findall(r"[A-Za-z][A-Za-z\-']+", sentence)
-        for word in words:
-            low = word.lower()
-            is_drug = low in KNOWN_DRUGS or low.endswith(DRUG_SUFFIXES)
-            if not is_drug or low in seen or low in allergy_terms:
-                continue
-            # "oxygen saturation" is a vital sign, not oxygen therapy
-            if low == "oxygen" and re.search(r"\boxygen\s+sat", sentence, re.I) and not re.search(
-                    r"\b(?:on|give|start|put on|titrate)\s+(?:supplemental\s+)?oxygen\b|\d\s*l(?:itres|iters)?\b", sentence, re.I):
-                continue
-            seen.add(low)
-            entry = {"name": word.title()}
-            dose = DOSE_PATTERN.search(sentence)
-            if dose:
-                entry["dose"] = f"{dose.group(1)} {dose.group(2).lower()}"
-            route = next((r for r in ROUTE_WORDS if re.search(rf"\b{re.escape(r)}\b", sentence, re.I)), None)
-            if route:
-                entry["route"] = route.upper() if len(route) <= 3 else route.title()
-            when = TIME_PATTERN.search(sentence)
-            if when:
-                entry["timing"] = when.group(1)
-            meds.append(entry)
+        # "give ceftriaxone 1 g IV and insulin 8 units" - each drug takes the dose, route
+        # and timing from its own clause, not from the first drug in the sentence.
+        n_drugs = len({w.lower() for w in words if is_drug(w)})
+        clauses = re.split(r"\s+(?:and|aur)\s+|;", sentence) if n_drugs > 1 else [sentence]
+        for clause in clauses:
+            for word in re.findall(r"[A-Za-z][A-Za-z\-']+", clause):
+                low = word.lower()
+                if not is_drug(word) or low in seen or low in allergy_terms:
+                    continue
+                # "oxygen saturation" is a vital sign, not oxygen therapy
+                if low == "oxygen" and re.search(r"\boxygen\s+sat", clause, re.I) and not re.search(
+                        r"\b(?:on|give|start|put on|titrate)\s+(?:supplemental\s+)?oxygen\b|\d\s*l(?:itres|iters)?\b", clause, re.I):
+                    continue
+                seen.add(low)
+                entry = {"name": word.title()}
+                dose = DOSE_PATTERN.search(clause)
+                if dose:
+                    entry["dose"] = f"{dose.group(1)} {dose.group(2).lower()}"
+                route = next((r for r in ROUTE_WORDS if re.search(rf"\b{re.escape(r)}\b", clause, re.I)), None)
+                if route:
+                    entry["route"] = route.upper() if len(route) <= 3 else route.title()
+                when = TIME_PATTERN.search(clause)
+                if when:
+                    entry["timing"] = when.group(1)
+                meds.append(entry)
     return meds
 
 
@@ -302,24 +323,33 @@ def summarise(transcript: str) -> Dict:
     sbar: Dict[str, List[str]] = {
         "situation": [], "background": [], "assessment": [], "recommendation": [],
     }
-    sentences = split_sentences(transcript)
-    for i, sentence in enumerate(sentences):
+    shown = split_sentences(transcript)
+    if hindi.needs_normalising(transcript):
+        # Hindi / Hinglish: analyse a normalised English rendering, but keep the
+        # nurse's own words for display.
+        analysed = [hindi.normalise(s) for s in shown]
+        analysis_text = ". ".join(a.rstrip(" .!?\u0964") for a in analysed if a.strip()) + "."
+    else:
+        analysed = shown
+        analysis_text = transcript
+    for i, (sentence, probe) in enumerate(zip(shown, analysed)):
         # By SBAR convention a handoff opens by identifying the patient, so the
         # first sentence is the Situation whenever it names a bed, ward, room or
         # admission. Without this, "post-op day two" pulls the opening line into
         # Background and Situation is wrongly reported as missing.
         if i == 0 and re.search(r"\b(?:bed|ward|room|patient|admitted|post[- ]?op|day\s+\w+)\b",
-                                sentence, re.I):
+                                probe, re.I):
             section = "situation"
         else:
-            section = classify(sentence)
-        sbar[section].append(sentence.rstrip(".") + ".")
+            section = classify(probe)
+        sbar[section].append(sentence.rstrip(".") + ("" if sentence.rstrip().endswith("\u0964") else "."))
 
     entities = {
-        "vitals": extract_vitals(transcript),
-        "medications": extract_medications(transcript),
-        "allergies": extract_allergies(transcript),
-        "tasks": extract_tasks(transcript),
+        "vitals": extract_vitals(analysis_text),
+        "medications": extract_medications(analysis_text),
+        "allergies": extract_allergies(analysis_text),
+        "tasks": [shown[i].rstrip(".") + "." for i, a in enumerate(analysed)
+                  if any(re.search(rf"\b{re.escape(cue)}\b", a.lower()) for cue in RECOMMENDATION_CUES)],
     }
 
     present, missing = [], []
@@ -332,6 +362,7 @@ def summarise(transcript: str) -> Dict:
         "entities": entities,
         "completeness": {"score": score, "present": present, "missing": missing},
         "narrative": build_narrative(sbar, entities),
+        "analysis_text": analysis_text,
     }
 
 

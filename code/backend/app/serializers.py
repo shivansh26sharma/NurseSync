@@ -70,5 +70,6 @@ def handoff_out(h: models.Handoff) -> dict:
     r = max(h.risks, key=lambda x: x.id) if h.risks else None
     return {"id": h.id, "patient_id": h.patient_id, "author": h.author.name if h.author else None,
             "transcript": h.transcript, "language": h.language, "sbar": h.sbar, "narrative": h.narrative,
+            "ai_summary": h.ai_summary or "", "ai_model": h.ai_model or "",
             "completeness": h.completeness, "created_at": iso(h.created_at),
             "has_audio": h.audio is not None, "risk": risk_out(r)}

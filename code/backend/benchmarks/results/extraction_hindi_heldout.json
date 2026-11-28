@@ -1,0 +1,92 @@
+{
+ "handoffs": 10,
+ "vitals": {
+  "tp": 56,
+  "fp": 0,
+  "fn": 4,
+  "precision": 1.0,
+  "recall": 0.933,
+  "f1": 0.966
+ },
+ "medications": {
+  "tp": 9,
+  "fp": 2,
+  "fn": 1,
+  "precision": 0.818,
+  "recall": 0.9,
+  "f1": 0.857
+ },
+ "allergies": {
+  "tp": 8,
+  "fp": 1,
+  "fn": 1,
+  "precision": 0.889,
+  "recall": 0.889,
+  "f1": 0.889
+ },
+ "errors": [
+  [
+   2,
+   "vital",
+   "spo2",
+   98.0,
+   null
+  ],
+  [
+   2,
+   "vital",
+   "systolic",
+   120.0,
+   null
+  ],
+  [
+   2,
+   "vital",
+   "diastolic",
+   80.0,
+   null
+  ],
+  [
+   2,
+   "vital",
+   "respiratory_rate",
+   16.0,
+   null
+  ],
+  [
+   2,
+   "med-extra",
+   "oxygen",
+   null,
+   null
+  ],
+  [
+   6,
+   "allergy-missed",
+   "penicillin",
+   null,
+   null
+  ],
+  [
+   6,
+   "allergy-extra",
+   "hai",
+   null,
+   null
+  ],
+  [
+   8,
+   "med-extra",
+   "morphine",
+   null,
+   null
+  ],
+  [
+   10,
+   "med-missed",
+   "piperacillin",
+   null,
+   null
+  ]
+ ]
+}

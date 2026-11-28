@@ -18,9 +18,15 @@ class Settings:
         self.token_minutes: int = int(os.getenv("TOKEN_MINUTES", "480"))
         self.upload_dir: Path = Path(os.getenv("UPLOAD_DIR", str(BASE_DIR / "recordings")))
         self.whisper_model: str = os.getenv("WHISPER_MODEL", "base")
+        self.whisper_prompt: bool = os.getenv("WHISPER_PROMPT", "true").lower() in ("1", "true", "yes")
         self.frontend_dir: Path = Path(os.getenv("FRONTEND_DIR", str(REPO_CODE_DIR / "frontend")))
         self.cors_origins = [o for o in os.getenv("CORS_ORIGINS", "").split(",") if o]
         self.pending_hours: int = int(os.getenv("PENDING_HOURS", "12"))
+        # Optional local language model (Ollama). Off by default so the app runs without it.
+        self.llm_enabled: bool = os.getenv("LLM_ENABLED", "false").lower() in ("1", "true", "yes")
+        self.ollama_url: str = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
+        self.llm_model: str = os.getenv("LLM_MODEL", "llama3.2:3b")
+        self.llm_timeout: int = int(os.getenv("LLM_TIMEOUT", "120"))
 
 
 settings = Settings()

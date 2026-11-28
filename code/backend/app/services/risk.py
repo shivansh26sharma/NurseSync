@@ -31,6 +31,19 @@ CONCERN = [
 ]
 
 
+# A sentence such as "call the doctor if she gets worse" is a contingency plan, not a
+# finding, so it must not add concern points. Markers are in the canonical form used by
+# hindi.normalise (no nukta).
+_CONDITIONAL = re.compile(
+    r"\b(?:if|in case|incase|should (?:he|she|it|they|the patient)|whenever|unless|if needed|as needed)\b|"
+    r"अगर|यदि|जरूरत पडने पर|जरूरत पडे|आवश्यकता पडने पर", re.I)
+
+
+def _without_contingencies(text: str) -> str:
+    sentences = re.split(r"(?<=[.!?\u0964])\s+", text)
+    return " ".join(s for s in sentences if not _CONDITIONAL.search(s))
+
+
 def _num(text: Optional[str]) -> Optional[float]:
     if not text:
         return None
@@ -99,12 +112,19 @@ def assess(vitals: Dict[str, Optional[float]], transcript: str) -> Dict:
         explanation.append("Altered consciousness mentioned: +3")
 
     concern_pts = 0
+    findings = _without_contingencies(transcript)
     for pattern, label in CONCERN:
-        if pattern.search(transcript) and concern_pts < 4:
+        if pattern.search(findings) and concern_pts < 4:
             concern_pts += 2
             explanation.append(f"{label}: +2")
     score += concern_pts
 
+    nothing_to_score = score == 0 and all(v is None for v in vitals.values())
+    if nothing_to_score:
+        # No vital signs and no concern phrases: saying "stable" would be a false
+        # reassurance, so report that the risk could not be assessed instead.
+        return {"score": 0, "level": "unknown",
+                "explanation": ["No vital signs were detected in this handoff, so risk was not assessed."]}
     if score >= 7:
         level = "high"
     elif score >= 5 or max_single == 3:
@@ -116,4 +136,5 @@ def assess(vitals: Dict[str, Optional[float]], transcript: str) -> Dict:
     return {"score": score, "level": level, "explanation": explanation}
 
 
-LEVEL_LABEL = {"high": "HIGH RISK", "medium": "MONITOR", "low": "STABLE", None: "PENDING HANDOFF"}
+LEVEL_LABEL = {"high": "HIGH RISK", "medium": "MONITOR", "low": "STABLE", "unknown": "NOT ASSESSED",
+               None: "PENDING HANDOFF"}

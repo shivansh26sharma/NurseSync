@@ -67,3 +67,21 @@ def test_single_extreme_parameter_is_at_least_medium():
 def test_fahrenheit_is_converted():
     nums = risk.parse_vitals({"temperature": "101°F"})
     assert 38 < nums["temperature_c"] < 39
+
+
+def test_contingency_plans_do_not_add_concern_points():
+    from app.services import risk, sbar
+    calm = "Patient in bed four. He is stable. Heart rate 72, oxygen saturation 98 percent. Please call the doctor if he gets worse."
+    out = sbar.summarise(calm)
+    rk = risk.assess(risk.parse_vitals(out["entities"]["vitals"]), out["analysis_text"])
+    assert rk["score"] == 0 and rk["level"] == "low"
+    urgent = "Patient in bed four. He is deteriorating. Heart rate 72. Please escalate to the doctor now."
+    out = sbar.summarise(urgent)
+    assert risk.assess(risk.parse_vitals(out["entities"]["vitals"]), out["analysis_text"])["score"] == 4
+
+
+def test_hindi_contingency_is_ignored():
+    from app.services import risk, sbar
+    t = "मरीज़ स्थिर है। हार्ट रेट 76। अगर सांस फूले तो डॉक्टर को बुलाएं।"
+    out = sbar.summarise(t)
+    assert risk.assess(risk.parse_vitals(out["entities"]["vitals"]), out["analysis_text"])["score"] == 0

@@ -5,17 +5,17 @@
 
 # :hospital: NurseSync AI: Voice-Driven Nurse Shift Handoff System
 
-<p class="hero-sub">Speak. Sync. Care. — Offline Multilingual Speech Capture, Automated Transcription & Structured Clinical Handoff Records</p>
+<p class="hero-sub">Speak. Sync. Care. — On-Premise Speech Capture, SBAR Structuring & Explainable Risk Flagging</p>
 
 <div class="badge-row" markdown>
-![Prototype](https://img.shields.io/badge/Prototype-v0.1_Active-success)
+![Prototype](https://img.shields.io/badge/Final_System-v1.0-success)
 ![Frontend](https://img.shields.io/badge/Frontend-HTML_%2F_CSS_%2F_JS-orange)
 ![Backend](https://img.shields.io/badge/Backend-FastAPI_%2F_Python-009688)
 ![ASR](https://img.shields.io/badge/ASR_Engine-faster--whisper-blue)
 ![Processing](https://img.shields.io/badge/Processing-100%25_On--Premise-critical)
 </div>
 
-[:material-microphone: Open the live demo page](https://shivansh26sharma.github.io/NurseSync/demo/patient.html){ .md-button .md-button--primary }
+[:material-file-pdf-box: Final report](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-final/NurseSync_Report_Final.pdf){ .md-button .md-button--primary }
 [:fontawesome-brands-github: View on GitHub](https://github.com/shivansh26sharma/NurseSync){ .md-button }
 
 ---
@@ -142,55 +142,44 @@ NurseSync AI separates audio capture, speech recognition, and clinical persisten
 
 ## :bar_chart: Engineering Targets & Current Verification Status
 
-The prototype is verified functionally end to end. Quantitative accuracy benchmarking is scheduled for the next development phase, and the table below distinguishes what has been measured from what remains a target.
+Everything below was measured by scripts in `code/backend/benchmarks/` and `code/backend/tests/`. Items not yet measured are labelled as such.
 
-| Evaluation Metric | Target Specification | Prototype Status | Verification Scope |
+| Evaluation Metric | Result | Status | Scope |
 |---|---|---|---|
-| **End-to-End Pipeline** | Record → transcribe → display | <span class="status-done">Verified</span> | Confirmed `200 OK` across repeated multilingual runs |
-| **Cold-Start Latency** | Model load on first request | <span class="status-done">~10–20 s</span> | One-time cost; cached for all subsequent requests |
-| **Warm Transcription Latency** | ≤ 5 s for a typical handoff clip | <span class="status-active">Observed, not benchmarked</span> | Formal timing measurement pending |
-| **Language Coverage** | ≥ 6 Indian + English | <span class="status-done">6 + auto-detect</span> | English, Hindi, Punjabi, Tamil, Telugu, Bengali |
-| **Word Error Rate (WER)** | ≤ 15% on clinical speech | <span class="status-planned">Not yet measured</span> | Requires an annotated handoff test set |
-| **Handoff Persistence** | PostgreSQL-backed | <span class="status-planned">Browser storage only</span> | Schema modelled; implementation is Phase 4 |
-| **SBAR Auto-Summarisation** | Structured clinical format | <span class="status-planned">Designed only</span> | Specified in the proposal; not yet built |
+| **Automated tests** | 53 passing | <span class="status-done">Measured</span> | Auth, RBAC, full handoff pipeline, uploads, error handling |
+| **SBAR + extraction latency** | 0.50 ms mean | <span class="status-done">Measured</span> | In-memory SQLite, 4 CPU cores; excludes transcription |
+| **Save-handoff API latency** | 3.73 ms mean | <span class="status-done">Measured</span> | Authenticated request incl. database writes |
+| **Extraction F1, held-out set** | Vitals 95.5%, medications 75.0%, allergies 66.7% | <span class="status-active">Small synthetic set (8)</span> | Development set (24) scores 100% but was used for tuning |
+| **Database** | 9 tables, Alembic migration | <span class="status-done">Verified on SQLite</span> | PostgreSQL supported via `DATABASE_URL`, not tested |
+| **Hindi/Hinglish extraction F1** | Held-out: vitals 96.6%, medications 85.7%, allergies 77.8% | <span class="status-active">Small synthetic set (10)</span> | Glossary-based; allergy figure is pre-fix (later rule change makes the set no longer clean); Hindi speech accuracy not measured; Punjabi unsupported |
+| **Word Error Rate (WER)** | Not yet measured | <span class="status-planned">Pending</span> | Needs recorded handoffs; run `benchmarks/bench_stt.py` |
+| **Clinical validation** | None | <span class="status-planned">Not done</span> | Risk score is a heuristic; English-only structuring |
 
 !!! warning "Scope Disclaimer"
 
-    This system is an academic prototype. It has not been clinically validated and is **not approved for use in patient care**.
+    This system is an academic project. It has not been clinically validated and is **not approved for use in patient care**.
 
 ---
 
-## :rocket: Interactive Prototype Demonstration
+## :rocket: Running the Final System
 
-### 1. Running the Application
+The application runs on your own machine; this site hosts the documentation only.
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/shivansh26sharma/NurseSync.git
-cd NurseSync/code/speech-to-text-demo
-
-# 2. Create an environment and install dependencies
-python3 -m venv .venv
-source .venv/bin/activate
+cd NurseSync/code/backend
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-
-# 3. Launch the transcription server
-uvicorn server:app
+python -m app.seed --demo        # demo users, patients and handoffs
+uvicorn app.main:app             # open http://127.0.0.1:8000
+python -m pytest -q              # 53 tests
 ```
 
-Wait for `Application startup complete`, then confirm the server is live at `http://127.0.0.1:8000`. Open `index.html` through a local web server and click **Record Handoff**.
+!!! tip "Setup notes"
 
-!!! danger "The hosted demo page still needs the backend running locally"
+    Microphone access needs `localhost` or HTTPS. The first transcription downloads the Whisper model, so allow 10–20 s. Seed users and passwords are listed in `code/backend/README.md`.
 
-    The page published at `/demo/` is static. Transcription happens on `http://127.0.0.1:8000`, which only exists on your own machine, so **the hosted page cannot transcribe on its own** — you must start `uvicorn` locally first. Some browsers additionally block an HTTPS page from calling `http://127.0.0.1` as mixed content. For a reliable demonstration, serve the page locally over HTTPS with [mkcert](https://github.com/FiloSottile/mkcert) rather than relying on the hosted copy.
-
-!!! tip "Two setup details that will cost you an evening otherwise"
-
-    **Do not use `--reload` unscoped.** It watches the entire virtualenv, restarting the server continuously and discarding the loaded recognition model each time. If you need it while editing: `uvicorn server:app --reload --reload-exclude '.venv/*'`.
-
-    **Microphone access requires a secure context.** Browsers only expose `getUserMedia` over HTTPS or on `localhost`, so opening the page as a `file://` URL blocks recording outright.
-
-### 2. Live Evaluation Demonstration Scenarios
+## :clipboard: Live Evaluation Demonstration Scenarios
 
 === ":stethoscope: Scenario 1: Standard English Handoff"
 
@@ -229,6 +218,7 @@ Wait for `Application startup complete`, then confirm the server is live at `htt
 | **Project Proposal Deck** | Project pitch presentation | [:material-file-pdf-box: View Pitch Deck PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/NurseSync_Proposal_ppt.pdf) |
 | **Mid-Semester Prototype Report** | LaTeX evaluation report covering the speech-to-text prototype | [:material-file-pdf-box: View Prototype Report PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-prototype-stage/NurseSync_Report_Prototype.pdf) |
 | **Mid-Semester Prototype Presentation** | Progress deck for the prototype-stage evaluation | [:material-file-pdf-box: View Prototype Deck PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-prototype-stage/NurseSync_Prototype_Presentation.pdf) |
+| **Final Report & Presentation** | LaTeX final report (26 pages) and final presentation deck | [Report PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-final/NurseSync_Report_Final.pdf) • [LaTeX source](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-final/NurseSync_Report_Final.tex) • [Deck PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-final/NurseSync_Final_Presentation.pdf) |
 | **UML Class Diagram** | Structural model of the system's classes and associations | [:material-file-pdf-box: View Class Diagram PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/Class_Diagram_NurseSync/Class_Diagram_NurseSync.pdf) |
 | **UML Sequence Diagram** | Record, transcribe and summarise interaction flow | [:material-file-pdf-box: View Sequence Diagram PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/SequenceDiagram_NurseSync/SequenceDiagram_NurseSync.pdf) |
 | **UML Collaboration Diagram** | Object links and numbered messages for the record, transcribe and summarise flow | [:material-file-pdf-box: View Collaboration PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/CollaborationDiagram_NurseSync/CollaborationDiagram_NurseSync.pdf) |
@@ -248,9 +238,9 @@ Wait for `Application startup complete`, then confirm the server is live at `htt
 |---|---|---|---|
 | **Phase 1: Inception** | Project ideation, clinical problem research, stack definition, repository and Git pipeline setup | Aug 03 – Aug 23, 2026 | <span class="status-done">Completed</span> |
 | **Phase 2: Requirements & Modelling** | LaTeX project proposal, UML use case diagram, Level 0 & Level 1 DFDs, activity diagram | Aug 24 – Sep 06, 2026 | <span class="status-done">Completed</span> |
-| **Phase 3: Prototype & Evaluation** | Working speech-to-text prototype, ER model, GitHub Pages deployment, evaluation deck | Sep 07 – Sep 20, 2026 | <span class="status-active">Active Milestone</span> |
-| **Phase 4: Persistence & Structuring** | PostgreSQL-backed handoff persistence, automated SBAR summarisation, patient timeline population | Sep 21 – Oct 25, 2026 | <span class="status-active">Delivered (WER benchmark pending)</span> |
-| **Phase 5: Final Delivery** | Risk-flagging model, authentication and role-based access, WER benchmarking, final report and defence deck | Oct 26 – Nov 25, 2026 | <span class="status-active">Delivered (WER benchmark pending)</span> |
+| **Phase 3: Prototype & Evaluation** | Working speech-to-text prototype, ER model, GitHub Pages deployment, evaluation deck | Sep 07 – Sep 20, 2026 | <span class="status-done">Completed</span> |
+| **Phase 4: Persistence & Structuring** | PostgreSQL-backed handoff persistence, automated SBAR summarisation, patient timeline population | Sep 21 – Oct 25, 2026 | <span class="status-done">Completed</span> |
+| **Phase 5: Final Delivery** | Risk-flagging model, authentication and role-based access, WER benchmarking, final report and defence deck | Oct 26 – Nov 25, 2026 | <span class="status-active">Delivered; WER benchmark pending</span> |
 
 ---
 

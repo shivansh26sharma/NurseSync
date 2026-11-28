@@ -1,0 +1,791 @@
+\documentclass[11pt,a4paper]{report}
+
+% ---------------------------------------------------------------------------
+% Packages
+% ---------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{a4paper,left=1in,right=1in,top=1in,bottom=1in}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{parskip}
+\usepackage[hidelinks,colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{multirow}
+\graphicspath{{figures/}}
+\input{generated/bench_tables.tex}
+
+% ---------------------------------------------------------------------------
+% Colours (matches the project's teal / navy palette used across the deck,
+% documentation site and ER diagram)
+% ---------------------------------------------------------------------------
+\definecolor{nsteal}{HTML}{1F7A6C}
+\definecolor{nstealfill}{HTML}{EAFAF7}
+\definecolor{nsnavy}{HTML}{333F70}
+\definecolor{nsamber}{HTML}{C98A1E}
+\definecolor{nsamberfill}{HTML}{FFF8EA}
+\definecolor{nsgrey}{HTML}{6B8177}
+
+% ---------------------------------------------------------------------------
+% Section styling
+% ---------------------------------------------------------------------------
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{nsnavy}}
+  {\chaptertitlename\ \thechapter}{18pt}{\Huge}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{nsnavy}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{nsteal}}{\thesubsection}{1em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small UCS503P -- Software Engineering Project}
+\fancyhead[R]{\small NurseSync AI Final Report}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------------------------------------------------------------------------
+% Helper: architecture / pipeline boxes
+% ---------------------------------------------------------------------------
+\tikzset{
+  block/.style={rectangle, rounded corners=2pt, draw=nsteal, fill=nstealfill,
+    thick, minimum width=3.6cm, minimum height=1.05cm, align=center,
+    font=\small},
+  navyblock/.style={rectangle, rounded corners=2pt, draw=nsnavy, fill=white,
+    thick, minimum width=3.6cm, minimum height=1.05cm, align=center,
+    font=\small},
+  amberblock/.style={rectangle, rounded corners=2pt, draw=nsamber, fill=nsamberfill,
+    thick, minimum width=3.6cm, minimum height=1.05cm, align=center,
+    font=\small},
+  arrlabel/.style={font=\scriptsize, midway, above, text width=2.4cm, align=center},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=nsgrey},
+}
+
+\begin{document}
+
+% ===========================================================================
+% TITLE PAGE
+% ===========================================================================
+\begin{titlepage}
+\centering
+\vspace*{0.6cm}
+{\large UCS503P -- Software Engineering Project}\\[2pt]
+{\large Academic Year 2026--2027}\\[1.4cm]
+
+{\Huge\bfseries\color{nsnavy} NurseSync AI}\\[6pt]
+{\Large Voice-Driven Nurse Shift Handoff System}\\[10pt]
+{\large\itshape Speech Capture, SBAR Structuring and Deterioration-Risk Flagging for Clinical Handoffs}\\[1.6cm]
+
+\begin{minipage}{0.75\textwidth}
+\centering
+{\large Submitted by:}\\[8pt]
+\begin{tabular}{@{}l l@{}}
+1024030732 & Shivansh Sharma \\
+1024030950 & Ishaan Bhalla \\
+1024030941 & Pushp Batheja \\
+\end{tabular}\\[10pt]
+{\normalsize B.E. Third Year, Computer Science \& Engineering}
+\end{minipage}
+
+\vspace{1.4cm}
+{\large Submitted to:}\\[6pt]
+{\large \textit{[Academic Supervisor Name]}}\\
+{\normalsize Department of Computer Science and Engineering}
+
+\vfill
+
+{\large\bfseries Final Project Report}\\[10pt]
+{\normalsize Computer Science and Engineering Department}\\
+{\normalsize Thapar Institute of Engineering and Technology, Patiala}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+% ===========================================================================
+\chapter{Introduction}
+% ===========================================================================
+
+\section{Background and Motivation}
+
+Nursing shift handoff is the point at which responsibility for a patient's care
+passes from one clinician to the next, and it is the point at which clinically
+important information is most likely to be lost. The exchange is verbal, rushed
+and usually undocumented until later. The Joint Commission identifies
+hand-off communication failure as a recurring contributor to preventable patient
+harm~\cite{joint-commission}. The two documentation options open to a nurse both
+fail in practice: a free-text note typed after the shift is written from memory,
+while a structured form is thorough but too slow to complete mid-shift and is
+therefore skipped.
+
+\textbf{NurseSync AI} removes the trade-off. The nurse speaks the handoff in her
+own words and language; the system transcribes it on the hospital's own server,
+organises it into the standard \emph{SBAR} (Situation, Background, Assessment,
+Recommendation) format, extracts vital signs, medications and allergies, scores
+the patient's deterioration risk with an explainable rule set, and files
+everything against the right patient in a database. The incoming nurse opens a
+complete, searchable record instead of relying on memory.
+
+\section{Objectives}
+\begin{enumerate}[leftmargin=*]
+  \item Capture a spoken handoff in the browser and transcribe it \emph{locally},
+        so protected health information never reaches a third-party service.
+  \item Support English and major Indian languages for transcription, with
+        automatic language detection.
+  \item Convert each transcript into an SBAR record and report how complete the
+        handoff was.
+  \item Extract vital signs, medications (with dose, route and timing) and
+        allergies into structured records.
+  \item Flag deteriorating patients with a transparent, explainable risk score.
+  \item Persist patients, handoffs, vitals, medications, risk assessments and a
+        patient timeline in a relational database.
+  \item Protect access with authentication and role-based authorisation.
+  \item Keep the nurse in control: every transcript is editable before it is
+        saved.
+\end{enumerate}
+
+\section{Scope}
+The delivered system covers the full path from microphone to database and
+back to a reviewing clinician: voice capture, transcription, SBAR structuring,
+entity extraction, risk scoring, patient timeline, role-based login, an
+extractive question-answering assistant over a patient's own handoffs, and a
+documentation site. The following are \emph{outside} the scope of this academic
+project and are listed honestly in Chapter~\ref{chap:limits}: integration with
+hospital information systems (HL7/FHIR), clinical validation, non-English
+structuring, encryption of stored audio, and audit logging.
+
+\section{Summary of Contributions}
+\begin{itemize}[leftmargin=*]
+  \item An end-to-end, working prototype of 9 database tables, 18 REST
+        operations and a four-page web client.
+  \item A deterministic SBAR and entity-extraction engine with an evaluation on
+        a development set and a separate held-out set, including the failures.
+  \item An explainable early-warning score modelled on the structure of
+        NEWS2~\cite{news2}.
+  \item A 28-test automated suite, a continuous-integration workflow, and
+        reproducible benchmark scripts.
+\end{itemize}
+
+\section{Report Organisation}
+Chapter~2 states the requirements and analysis models. Chapter~3 presents the
+design. Chapter~4 describes the implementation. Chapter~5 reports testing and
+evaluation, using measured results only. Chapter~6 collects the UML diagrams, Gantt chart and test cases. Chapter~7 discusses
+limitations, ethics and future work, and Chapter~8 concludes.
+
+% ===========================================================================
+\chapter{Requirements and Analysis}
+% ===========================================================================
+
+\section{Stakeholders and Users}
+\begin{table}[H]
+\centering
+\caption{User roles and what each may do.}
+\begin{tabular}{@{}l p{9.5cm}@{}}
+\toprule
+Role & Permissions \\ \midrule
+Nurse & Record and save handoffs; view all patients, timelines, vitals, medications; ask questions. \\
+Doctor & Read everything; admit patients. Cannot record handoffs. \\
+Administrator & All of the above, plus creating user accounts. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Functional Requirements}
+\begin{longtable}{@{}l p{9.2cm} l@{}}
+\caption{Functional requirements and where each is verified.}\\
+\toprule ID & Requirement & Verified by \\ \midrule \endfirsthead
+\toprule ID & Requirement & Verified by \\ \midrule \endhead
+FR1 & Users shall log in with email and password and receive a time-limited token. & API tests \\
+FR2 & Access to every patient endpoint shall require a valid token; some actions shall be restricted by role. & API tests \\
+FR3 & A nurse shall record audio in the browser and obtain a transcript, with explicit language selection or auto-detection. & Manual + stubbed API test \\
+FR4 & The nurse shall be able to edit the transcript before saving. & Manual UI check \\
+FR5 & The system shall structure each transcript into SBAR sections and report a completeness score. & Unit tests \\
+FR6 & The system shall extract vital signs, medications (dose, route, timing) and allergies. & Unit tests, benchmark \\
+FR7 & A drug named only as an allergy shall never appear as a medication. & Unit test \\
+FR8 & The system shall compute and store a risk score with a human-readable explanation. & Unit + API tests \\
+FR9 & Each saved handoff shall create timeline events (handoff, vitals, medications, allergies, risk-level changes). & API tests \\
+FR10 & The system shall provide a dashboard of ward counts and recent handoffs. & API test \\
+FR11 & A user shall be able to ask a question about a patient and receive an answer traceable to specific handoffs. & API test \\
+FR12 & Failures in transcription shall surface as readable messages rather than silent errors. & API test \\
+\bottomrule
+\end{longtable}
+
+\section{Non-Functional Requirements}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Privacy.} Transcription and structuring run on the application
+        server; no patient text or audio is sent to an external API.
+  \item \textbf{Explainability.} Every risk point and every SBAR sentence can be
+        traced to a stated cue; there is no opaque model.
+  \item \textbf{Usability.} One page to record, review and save; a typed-input
+        fallback when no microphone is available.
+  \item \textbf{Maintainability.} Layered code, automated tests and database
+        migrations.
+  \item \textbf{Portability.} Runs on a laptop with SQLite and no setup;
+        PostgreSQL is selected by changing one environment variable.
+\end{itemize}
+
+\section{Analysis Models}
+The analysis models produced during requirements work are reproduced here. The
+Level~0 data-flow diagram (Figure~\ref{fig:dfd0}) shows the system boundary and
+the Level~1 diagram (Figure~\ref{fig:dfd1}) decomposes it into processes. The
+entity--relationship model (Figure~\ref{fig:er}) defines the eight entities that
+the database implements.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{dfd0.png}
+\caption{Level 0 data-flow (context) diagram.}\label{fig:dfd0}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{dfd1.png}
+\caption{Level 1 data-flow diagram.}\label{fig:dfd1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{er.png}
+\caption{Entity--relationship diagram.}\label{fig:er}
+\end{figure}
+
+% ===========================================================================
+\chapter{System Design}
+% ===========================================================================
+
+\section{Architecture}
+NurseSync AI is a three-tier web application (Figure~\ref{fig:arch}). The
+browser client captures audio and renders results. A FastAPI service
+orchestrates a pipeline of four local services: speech-to-text, SBAR
+structuring and entity extraction, risk scoring, and persistence. A relational
+database stores all records. A single process serves both the API and the static
+client, which keeps deployment to one command and avoids cross-origin and
+mixed-content problems.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=1.0cm and 1.2cm]
+  \node[navyblock, minimum width=3.2cm] (ui) {Browser client\\[-1pt]\scriptsize HTML / CSS / JS\\[-2pt]\scriptsize MediaRecorder};
+  \node[block, right=of ui, minimum width=3.4cm] (api) {FastAPI service\\[-1pt]\scriptsize JWT auth, RBAC\\[-2pt]\scriptsize 18 REST operations};
+  \node[amberblock, right=of api, minimum width=3.4cm, yshift=1.35cm] (stt) {Speech-to-text\\[-1pt]\scriptsize faster-whisper\\[-2pt]\scriptsize CPU, int8};
+  \node[amberblock, right=of api, minimum width=3.4cm] (sbar) {SBAR + entities\\[-1pt]\scriptsize rule-based, local};
+  \node[amberblock, right=of api, minimum width=3.4cm, yshift=-1.35cm] (risk) {Risk scoring\\[-1pt]\scriptsize explainable rules};
+  \node[navyblock, below=1.2cm of api, minimum width=3.4cm] (db) {Relational database\\[-1pt]\scriptsize SQLite / PostgreSQL};
+  \node[navyblock, below=1.2cm of stt, xshift=0cm, minimum width=3.4cm, yshift=-5.3cm] (fs) {Audio store\\[-1pt]\scriptsize recordings/};
+  \draw[arr,<->] (ui) -- node[arrlabel, yshift=2pt]{HTTPS\\JSON} (api);
+  \draw[arr] (api.north east) |- (stt.west);
+  \draw[arr] (api) -- (sbar);
+  \draw[arr] (api.south east) |- (risk.west);
+  \draw[arr,<->] (api) -- node[arrlabel,right,text width=1.8cm]{SQLAlchemy} (db);
+  \draw[arr] (api.south) ++(0.9,0) |- ++(0,-0.2) -| (fs.south);
+\end{tikzpicture}}
+\caption{Logical architecture of NurseSync AI.}\label{fig:arch}
+\end{figure}
+
+The deployment view (Figure~\ref{fig:deploy}) places the browser on the ward
+workstation, the application and database servers on the hospital network, and
+only the documentation site on GitHub Pages.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{deployment.png}
+\caption{Deployment diagram of the final system.}\label{fig:deploy}
+\end{figure}
+
+\section{The Handoff Pipeline}
+Saving a handoff executes one sequence of steps inside a single database
+transaction (Figure~\ref{fig:seq}). The same sequence is shown as a
+collaboration diagram in Figure~\ref{fig:collab}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{sequence.png}
+\caption{Sequence diagram: record, transcribe, summarise, review and save.}\label{fig:seq}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{collaboration.png}
+\caption{Collaboration diagram of the same interaction.}\label{fig:collab}
+\end{figure}
+
+The transcription step is deliberately separated from saving. \texttt{POST /api/transcribe} returns a transcript, a live SBAR preview and an opaque
+recording identifier \emph{without} creating a record. The nurse edits the text,
+the preview refreshes as she types, and only \texttt{POST} \texttt{/api/patients/\{id\}\allowbreak/handoffs} commits. This guarantees that unreviewed
+machine output never enters the clinical record.
+
+\section{Database Design}
+The ER model of Figure~\ref{fig:er} is implemented with SQLAlchemy~2.0. The
+many-to-many ``Triggers'' relationship between handoffs and risk assessments is
+realised by the link table \texttt{handoff\_risk}.
+
+\begin{table}[H]
+\centering
+\caption{Database tables.}
+\small
+\begin{tabular}{@{}l p{4.2cm} p{6.4cm}@{}}
+\toprule
+Table & Key columns & Notes \\ \midrule
+\texttt{users} & email (unique), role & PBKDF2-hashed password. \\
+\texttt{patients} & name, date\_of\_birth, ward, bed, allergies & Age is derived from the date of birth, not stored. \\
+\texttt{handoffs} & patient\_id, user\_id, transcript, sbar\_json & Stores the SBAR record, narrative and completeness score. \\
+\texttt{audio\_recordings} & handoff\_id (unique) & One recording per handoff. \\
+\texttt{vitals} & patient\_id, handoff\_id & HR, RR, SpO$_2$, temperature, BP; nullable when not stated. \\
+\texttt{medications} & patient\_id, handoff\_id & Name, dose, route, timing. \\
+\texttt{timeline\_events} & patient\_id, event\_type & handoff, vitals, medication, allergy, risk, admission. \\
+\texttt{risk\_assessments} & patient\_id, score, level & Explanation stored as a list of strings. \\
+\texttt{handoff\_risk} & handoff\_id, risk\_id & Link table for the many-to-many relation. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Schema changes are managed with Alembic; the first revision creates all nine
+tables from the models.
+
+\section{Security Design}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Authentication.} Passwords are hashed with PBKDF2-HMAC-SHA256
+        (200\,000 iterations, per-user salt) and compared in constant time.
+        A successful login returns a signed JWT that expires after eight hours.
+  \item \textbf{Authorisation.} Endpoints declare the roles they accept;
+        a doctor cannot create a handoff and a nurse cannot admit a patient or
+        create users (verified by tests).
+  \item \textbf{Input handling.} Recording identifiers are validated against the
+        exact \texttt{uuid\_filename} pattern the server generates, blocking path
+        traversal; uploads are size-limited; the client escapes all
+        server-supplied text before inserting it into the page.
+  \item \textbf{Privacy by architecture.} Audio and text never leave the
+        application server.
+\end{itemize}
+
+% ===========================================================================
+\chapter{Implementation}
+% ===========================================================================
+
+\section{Technology Stack}
+\begin{table}[H]
+\centering
+\caption{Technology choices.}
+\begin{tabular}{@{}l l p{6.2cm}@{}}
+\toprule
+Layer & Technology & Reason \\ \midrule
+Client & HTML, CSS, JavaScript & No build step; \texttt{MediaRecorder} for capture. \\
+API & FastAPI, Uvicorn & Typed, automatic OpenAPI documentation, multipart uploads. \\
+Speech & faster-whisper (\texttt{base}) & Local, multilingual, runs on CPU with int8 quantisation~\cite{whisper,ctranslate2}. \\
+Persistence & SQLAlchemy 2.0, Alembic & One model definition for SQLite and PostgreSQL; versioned migrations. \\
+Auth & PyJWT, standard-library PBKDF2 & No extra password library. \\
+Testing & pytest, httpx & In-process API tests with an in-memory database. \\
+CI and docs & GitHub Actions, MkDocs Material & Tests on every push; documentation site on GitHub Pages. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Speech-to-Text Service}
+The Whisper model is loaded lazily and cached in a module-level variable, since
+reloading it on every request makes transcription unacceptably slow. The call
+uses beam search (beam size~5) and an optional ISO-639-1 language code; when no
+code is given the model detects the language and returns a probability. The
+service sits behind a one-function interface, which allows the test suite to
+substitute a deterministic stub and lets the system start on machines where the
+model has not yet been downloaded.
+
+\section{SBAR Structuring}
+The summariser splits the transcript into sentences, breaking long run-on
+clauses on discourse markers such as ``please'' or ``continue'', and assigns
+each sentence to one SBAR section by cue-phrase scoring. Each section has a cue
+vocabulary (for example \emph{history of}, \emph{diagnosed} for Background;
+\emph{stable}, \emph{deteriorating}, \emph{alert} for Assessment;
+\emph{continue}, \emph{monitor}, \emph{escalate} for Recommendation). Cues
+match as whole words, because a substring test lets ``checking in'' trigger the
+cue ``check''. A drug with a dose, route or timing is treated as an instruction
+for the incoming nurse and placed in Recommendation unless the sentence is more
+strongly an assessment, and the opening sentence is the Situation whenever it
+names a bed, ward or admission, following the SBAR convention.
+
+The \emph{completeness score} is the percentage of seven items present:
+the four SBAR sections, vital signs, medications and allergy status. Missing
+items are listed to the nurse before she saves.
+
+\section{Entity Extraction}
+Vital signs are extracted with regular expressions that accept both spoken and
+written forms (``blood pressure 90 over 60'', ``BP 90/60'', ``sats 93\%'',
+``oxygen saturation 93 percent''). Medications are found by a list of common
+generics plus drug-name suffixes (\emph{-cillin}, \emph{-olol}, \emph{-statin}
+and so on), with dose, route and timing taken from the same sentence. Three
+rules came directly from failures found during testing:
+\begin{itemize}[leftmargin=*]
+  \item a drug named only in an allergy clause is excluded from medications;
+  \item ``oxygen saturation'' is a vital sign, not oxygen therapy;
+  \item devices such as a nebuliser are not drugs.
+\end{itemize}
+
+\section{Hindi and Hinglish Support}
+Speech recognition already covers Hindi, but the structuring rules are English. A glossary-based normaliser (\texttt{services/hindi.py}) rewrites a Hindi (Devanagari) or Hinglish (Hindi in Roman letters) handoff into canonical English clinical terms \emph{for analysis only}: vital-sign names (\emph{heart rate}, \emph{bata} for ``over'', \emph{pratishat} for ``percent'', all written in Devanagari), drug names in Devanagari, units and routes, clock times (``raat 10 baje'' becomes ``10 pm''), allergy phrases (``penicillin se allergy'' becomes ``allergic to penicillin''), and the cue words used to place sentences into SBAR sections. The existing extraction and risk code then runs unchanged on the normalised text. The nurse's original words are what is displayed and stored; the normalised text is never shown as her speech. Spoken Hindi number words (0--999, such as ``ek sau chaar'' for 104) are converted to digits when they follow a vital-sign name, and a short list of common Whisper misspellings is corrected; both additions were derived from a real mis-transcription and are not part of the held-out measurements. For Hindi the recogniser is also given a short clinical example as Whisper's initial prompt to favour digits and medical terms. Hinglish is detected when at least two common markers (such as \emph{hai}, \emph{baje}, \emph{dena}) appear.
+
+\section{Risk Scoring}
+The score follows the structure of the NHS NEWS2 chart~\cite{news2}: each vital
+sign falls in a band that contributes points, and the points are summed.
+Table~\ref{tab:risk} lists the bands used. Two additions reflect what nurses
+actually say: supplemental oxygen (+2) and altered consciousness (+3), plus up
+to +4 for phrases such as ``deteriorating'', ``chest pain'' or ``escalate''.
+If a handoff contains no vital signs and no concern phrases, the score is not computed at all, because ``stable'' would be a false reassurance; the patient keeps their previous risk and the timeline records ``risk not updated''. A sentence that states a contingency (``call the doctor \emph{if} she gets worse'') is ignored when matching concern phrases, so a routine plan does not raise the score. A total of 7 or more is \textsc{high}; 5--6, or any single parameter scoring 3,
+is \textsc{medium}; otherwise \textsc{low}. Every point is returned as a line of
+explanation, for example ``\textit{SpO2 90\%: +3}''.
+
+\begin{table}[H]
+\centering
+\caption{Scoring bands (points in brackets).}\label{tab:risk}
+\small
+\begin{tabular}{@{}l p{10.8cm}@{}}
+\toprule
+Parameter & Bands \\ \midrule
+Respiratory rate (/min) & $\le$8 (3); 9--11 (1); 12--20 (0); 21--24 (2); $\ge$25 (3) \\
+SpO$_2$ (\%) & $\le$91 (3); 92--93 (2); 94--95 (1); $\ge$96 (0) \\
+Systolic BP (mmHg) & $\le$90 (3); 91--100 (2); 101--110 (1); 111--219 (0); $\ge$220 (3) \\
+Heart rate (bpm) & $\le$40 (3); 41--50 (1); 51--90 (0); 91--110 (1); 111--130 (2); $\ge$131 (3) \\
+Temperature ($^\circ$C) & $\le$35.0 (3); 35.1--36.0 (1); 36.1--38.0 (0); 38.1--39.0 (1); $\ge$39.1 (2) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The score is a transparent heuristic. It has not been clinically validated and
+is not a substitute for clinical judgement.
+
+\section{Optional Language-Model Summary}
+On top of the rule-based structuring, a nurse can request a short narrative draft from a language model served locally by Ollama (default \texttt{llama3.2:3b}), so no patient text leaves the server. The feature is off unless \texttt{LLM\_ENABLED} is set. The prompt instructs the model to use only facts in the transcript and to copy numbers and drug names exactly, and decoding is deterministic (temperature 0). Because a model can state things that were never said, every number in the draft is checked against the transcript and unmatched numbers are shown to the nurse as warnings. The draft is editable, is stored in separate fields from the SBAR record, and is saved only if the nurse keeps it. If the model is unreachable the application continues to work. The accuracy and faithfulness of the generated summaries have \emph{not} been evaluated; the tests exercise the surrounding logic with a stub model.
+
+\section{Patient Timeline and Question Answering}
+Each saved handoff appends events to the patient timeline: the handoff itself,
+vitals, each medication, any new allergy, and a risk event \emph{only when the
+risk level changes}. The ``Ask'' box answers allergy and medication questions
+from structured data and otherwise ranks the sentences of the patient's handoffs
+by TF--IDF overlap with the question. It is extractive: it never generates text,
+and every answer lists the handoff it came from.
+
+\section{Web Client}
+The client has four pages: login, dashboard, patient list and patient detail.
+The patient page shows the risk badge with its explanation, latest vitals,
+medications, timeline and handoff history with an audio player. Recording
+produces an editable transcript beside a live SBAR preview that refreshes as the
+nurse corrects the text; a ``Type instead'' button covers the case where no
+microphone is available. The dashboard reports ward counts, high-risk patients,
+patients with no handoff in the last twelve hours, and recent handoffs.
+
+\section{Repository, CI and Documentation}
+The repository follows the course template: code in \texttt{code/}, diagrams in
+\texttt{docs/Diagrams/}, reports and proposals in their own folders, and weekly
+journals per member. A GitHub Actions workflow runs the test suite, the
+extraction benchmark and the migrations on every push; a second workflow builds
+the MkDocs site in strict mode and deploys it to GitHub Pages.
+
+% ===========================================================================
+\chapter{Testing and Evaluation}\label{chap:eval}
+% ===========================================================================
+
+All figures in this chapter were produced by the scripts in
+\texttt{code/backend/benchmarks/} and \texttt{code/backend/tests/}; each can be
+re-run with one command.
+
+\section{Automated Tests}
+The suite contains 53 tests, all passing at the time of writing. Twenty-eight are unit
+tests of SBAR structuring, entity extraction and risk scoring; twenty-five are API
+tests that exercise authentication, role-based access control, the complete
+handoff pipeline against an in-memory database, audio upload and retrieval,
+path-traversal rejection, error surfacing and the dashboard.
+
+\begin{table}[H]
+\centering
+\caption{Behaviours covered by the test suite.}
+\small
+\begin{tabular}{@{}l p{10cm}@{}}
+\toprule
+Area & Examples \\ \midrule
+Authentication & valid login; wrong password rejected; missing or forged token rejected \\
+Authorisation & nurse cannot admit patients; doctor cannot record handoffs; only admin creates users \\
+Pipeline & one handoff creates SBAR, vitals, medication, allergy and risk records and five timeline event types \\
+Safety rules & allergy drug not listed as medication; ``oxygen saturation'' not treated as therapy \\
+Robustness & empty audio rejected; empty transcript rejected; path-traversal recording name rejected; transcription failure returns a readable message \\
+Behaviour & risk-level change logged once, not on every handoff; history returned newest first \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Entity-Extraction Accuracy}
+Extraction was evaluated on synthetic handoffs written by the team (no real
+patient data). A \emph{development set} of 24 handoffs was used while building
+the extractor, and a \emph{held-out set} of 8 handoffs with different phrasing
+was written afterwards and \emph{not} used to change the code. Both are small,
+and the held-out figures are the more honest estimate of behaviour on unseen
+speech.
+
+\begin{table}[H]
+\centering
+\caption{Extraction precision, recall and F1.}\label{tab:extraction}
+\small
+\extractiontable
+\end{table}
+
+On the development set every item is extracted correctly, which mostly shows that
+the rules fit the wording they were tuned on. On the held-out set vital signs
+remain strong (recall 91\%), but medications (F1 75\%) and allergies (F1 67\%)
+fall. The recorded errors show why: a clause such as ``allergy to trimethoprim
+noted'' is captured with the trailing word, an oxygen-saturation phrase can be
+misread as oxygen therapy when the wording differs from the patterns, drug names
+missing from the vocabulary (clonidine, midazolam, ipratropium) are not found,
+and two readings of the same vital in one handoff (``88 then 92'') are
+ambiguous. These are inherent limits of a rule-based extractor and motivate the
+future work in Section~\ref{sec:future}.
+
+\section{Hindi and Hinglish Extraction Accuracy}
+The same measurements were repeated on handoffs written in Hindi and Hinglish (Table~\ref{tab:hindi}). The development set (11 handoffs) was used while building the glossary. The held-out set (10 handoffs) was written afterwards with different phrasing and was \emph{not} used to change the code. Both were written by the authors, not by nurses, and are small.
+
+\begin{table}[H]
+\centering
+\caption{Extraction precision, recall and F1 for Hindi and Hinglish.}\label{tab:hindi}
+\small
+\hinditable
+\end{table}
+
+On the held-out set, vital signs remain strong (F1 96.6\%), while medications (85.7\%) and allergies (77.8\%) fall. The recorded errors are instructive: a sulfa-class allergy and piperacillin are not in the glossary; a dotted spelling of ``BP'' and an abbreviated respiratory rate are missed; an oxygen saturation spoken as just ``oxygen 98 percent'' was read as oxygen therapy; the Hinglish phrase ``penicillin ki allergy hai'' is not matched; and an instruction to stop morphine lists morphine as a medication. These are the limits of a vocabulary approach. A later fix for drug-class allergies (``sulfa drugs'') was motivated by one of these held-out errors, so re-running the benchmark now gives an allergy F1 of 88.9\% on this set; that figure is no longer a clean held-out estimate, and Table~\ref{tab:hindi} keeps the figures measured before the fix. Hindi \emph{speech recognition} accuracy has not been measured, and in informal use the \texttt{base} Whisper model garbled Hindi drug names, so a larger model (\texttt{small} or \texttt{medium}) is recommended.
+
+\section{Latency After Transcription}
+Table~\ref{tab:latency} reports the time taken by everything that happens after
+the audio has been transcribed, including the full authenticated API call that
+writes a handoff and its derived records to the database. Measurements were made
+on \latencyenv. The SQLite database was held in memory, so disk and network
+latency are not included; a deployment on PostgreSQL over a network will be
+slower.
+
+\begin{table}[H]
+\centering
+\caption{Processing latency after transcription.}\label{tab:latency}
+\small
+\latencytable
+\end{table}
+
+Structuring, extraction and scoring together take about half a millisecond, so
+the end-to-end latency a nurse experiences is dominated by transcription.
+
+\section{Speech-to-Text Accuracy and Speed}
+Word error rate and transcription speed depend on the model, the microphone,
+the speaker and the language, and must be measured on real recordings. The
+script \texttt{benchmarks/bench\_stt.py} computes them from a folder of
+recordings with reference transcripts. Whisper's model download is blocked in
+the environment where this report's other measurements were made, so the table
+below reflects what has been measured so far.
+
+\begin{table}[H]
+\centering
+\caption{Speech-to-text metrics.}\label{tab:stt}
+\small
+\stttable
+\end{table}
+
+\section{Functional Verification of the Client}
+The web client was exercised end to end by driving the real pages against a
+running server: signing in (including a rejected wrong password), listing
+patients, entering a handoff, previewing its SBAR structure, saving it, and
+confirming that the risk badge changed to high risk, that the allergy,
+vitals, medication and timeline panels updated, that the question box returned
+the recorded allergy, and that the dashboard counts changed. No script errors
+were raised. This was an automated DOM-level run, not a usability study; no
+nurses have used the system.
+
+% ===========================================================================
+\chapter{Project Documentation: UML Diagrams, Gantt Chart and Test Cases}\label{chap:docs}
+% ===========================================================================
+This chapter collects the design and planning artefacts of the project in one place:
+the eight UML and analysis diagrams, the project schedule, and the system test cases.
+The source files are in the \texttt{docs/} folder of the repository.
+
+\section{UML and Analysis Diagrams}
+\subsection{Use Case Diagram}
+\begin{figure}[H]\centering
+\includegraphics[width=0.62\textwidth]{uml/usecase.pdf}
+\caption{Use case diagram.}\label{fig:uml-usecase}
+\end{figure}
+
+\subsection{Class Diagram}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{uml/class.pdf}
+\caption{Class diagram.}\label{fig:uml-class}
+\end{figure}
+
+\subsection{Sequence Diagram}
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{uml/sequence.pdf}
+\caption{Sequence diagram of the handoff flow.}\label{fig:uml-sequence}
+\end{figure}
+
+\subsection{Collaboration Diagram}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{uml/collaboration.pdf}
+\caption{Collaboration diagram.}\label{fig:uml-collab}
+\end{figure}
+
+\subsection{Activity Diagram}
+\begin{figure}[H]\centering
+\includegraphics[height=0.82\textheight]{uml/activity.pdf}
+\caption{Activity diagram.}\label{fig:uml-activity}
+\end{figure}
+
+\subsection{Data Flow Diagrams (Levels 0, 1 and 2)}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth,page=1]{uml/dfd.pdf}
+\caption{Data flow diagram, page 1 of the DFD set.}\label{fig:uml-dfd1}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth,page=2]{uml/dfd.pdf}
+\caption{Data flow diagram, page 2 of the DFD set.}\label{fig:uml-dfd2}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth,page=3]{uml/dfd.pdf}
+\caption{Data flow diagram, page 3 of the DFD set.}\label{fig:uml-dfd3}
+\end{figure}
+
+\subsection{Deployment Diagram}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{uml/deployment.pdf}
+\caption{Deployment diagram.}\label{fig:uml-deploy}
+\end{figure}
+
+\subsection{Entity--Relationship Diagram}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{uml/er.pdf}
+\caption{Entity--relationship diagram.}\label{fig:uml-er}
+\end{figure}
+
+\section{Gantt Chart}
+\begin{figure}[H]\centering
+\includegraphics[angle=90,width=0.78\textheight,page=1]{uml/gantt.pdf}
+\caption{Project Gantt chart (rotated).}\label{fig:gantt}
+\end{figure}
+
+\section{System Test Cases}\label{sec:testcases}
+Six system test cases were written in the course test-case template and executed against
+the running application by \texttt{benchmarks/run\_test\_cases.py}, which records the
+actual result of each case. All six passed. They complement the 53 automated unit and API
+tests of Chapter~\ref{chap:eval}; the full sheet is \texttt{docs/NurseSync\_Test\_Cases.pdf}
+(and \texttt{.xlsx}). These cases test the application logic with typed transcripts; they do
+not include live microphone input or clinical validation.
+
+\input{generated/testcases.tex}
+
+% ===========================================================================
+\chapter{Limitations, Ethics and Future Work}\label{chap:limits}
+% ===========================================================================
+
+\section{Limitations}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Not clinically validated.} The risk score and extraction rules
+        have not been tested on real clinical data or by clinicians.
+  \item \textbf{Language coverage.} Structuring supports English, Hindi (Devanagari) and Hinglish
+        through a glossary; it is a vocabulary, not a translator. Unlisted drug names, English
+        number words written in Devanagari and badly mis-transcribed speech are not recovered
+        (Table~\ref{tab:hindi}). Punjabi and other languages are transcribed but not structured.
+  \item \textbf{Rule-based extraction.} Unseen wording and unlisted drugs are
+        missed (Table~\ref{tab:extraction}). Numbers spoken as words (``one
+        twenty over eighty'') depend on the transcriber writing digits.
+  \item \textbf{Small evaluation sets} written by the authors, not by nurses.
+  \item \textbf{Security scope.} Stored audio is not encrypted at rest, there is
+        no audit log or rate limiting, the token is kept in browser storage, and
+        TLS is expected to be provided by a reverse proxy.
+  \item \textbf{Database coverage.} Tests and benchmarks ran on SQLite;
+        PostgreSQL is supported through the connection string but was not part
+        of the automated suite.
+  \item \textbf{Language-model summary unevaluated.} The optional Ollama summary has not been measured for faithfulness, and its number check does not catch invented drug names or numbers spoken as words.
+  \item \textbf{Extractive assistant.} The ``Ask'' feature retrieves sentences;
+        it does not reason or summarise across handoffs.
+\end{itemize}
+
+\section{Ethical Considerations}
+Handoffs contain protected health information, which is why transcription runs
+on the institution's server and why no cloud API is used. The nurse reviews and
+corrects every transcript before it is stored, so automated recognition assists
+the clinician and never silently writes to the record. Risk scores are always
+accompanied by their reasons so that they can be questioned. The system is an
+academic prototype and must not be used for patient care.
+
+\section{Future Work}\label{sec:future}
+\begin{itemize}[leftmargin=*]
+  \item Measure word error rate on a recorded set of multilingual handoffs and
+        compare Whisper model sizes.
+  \item Replace or augment rule-based extraction with a clinical named-entity
+        model, evaluated on a larger held-out set annotated by clinicians.
+  \item Extend the glossary or use a multilingual language model for Punjabi and other languages, and measure Hindi speech recognition on real recordings.
+  \item Encrypt stored audio, add audit logging, rate limiting and
+        refresh-token handling.
+  \item Integrate with hospital systems through HL7 FHIR.
+  \item Run a usability study with practising nurses.
+\end{itemize}
+
+% ===========================================================================
+\chapter{Conclusion}
+% ===========================================================================
+NurseSync AI shows that a spoken handoff can be captured, transcribed on
+premises, structured into SBAR, enriched with extracted vitals, medications and
+allergies, scored for deterioration risk and stored against a patient, with the
+nurse reviewing every step. The delivered system is covered by 53 automated
+tests, a migration-managed database, role-based access and a CI pipeline, and
+its behaviour after transcription is fast and reproducible. The evaluation also
+shows where it falls short: extraction generalises imperfectly to unseen
+phrasing, Hindi support is vocabulary-based and Punjabi is unsupported, and speech-recognition accuracy still has
+to be measured on real recordings. These limits are stated openly because they
+define the next steps rather than undermine the result.
+
+% ===========================================================================
+\appendix
+\chapter{Running the System}
+% ===========================================================================
+\begin{verbatim}
+cd code/backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m app.seed --demo
+uvicorn app.main:app          # open http://127.0.0.1:8000
+python -m pytest -q           # run the test suite
+python benchmarks/bench_stt.py  # WER on your own recordings
+\end{verbatim}
+
+\chapter{Team Contributions}
+\begin{table}[H]
+\centering
+\caption{Responsibilities (see the weekly journals for week-by-week detail).}
+\begin{tabular}{@{}l l p{7.4cm}@{}}
+\toprule
+Member & Roll no. & Focus \\ \midrule
+Shivansh Sharma & 1024030732 & Documentation and diagrams, speech-to-text backend, deployment \\
+Ishaan Bhalla & 1024030950 & Requirements documentation, system modelling, backend integration \\
+Pushp Batheja & 1024030941 & UML and behavioural modelling, frontend \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\begin{thebibliography}{9}
+\bibitem{joint-commission} The Joint Commission, \emph{Sentinel Event Alert 58: Inadequate hand-off communication}, 2017.
+\bibitem{whisper} A.~Radford \emph{et al.}, ``Robust Speech Recognition via Large-Scale Weak Supervision,'' arXiv:2212.04356, 2022.
+\bibitem{ctranslate2} G.~Klein \emph{et al.}, \emph{CTranslate2: fast inference engine for Transformer models}, \url{https://github.com/OpenNMT/CTranslate2}.
+\bibitem{news2} Royal College of Physicians, \emph{National Early Warning Score (NEWS) 2}, London, 2017.
+\bibitem{sbar} M.~Leonard, S.~Graham and D.~Bonacum, ``The human factor: the critical importance of effective teamwork and communication in providing safe care,'' \emph{Quality and Safety in Health Care}, 13(suppl 1), 2004.
+\end{thebibliography}
+
+\end{document}

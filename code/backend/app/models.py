@@ -74,6 +74,8 @@ class Handoff(Base):
     language: Mapped[str] = mapped_column(String(10), default="")
     sbar_json: Mapped[str] = mapped_column(Text, default="{}")
     narrative: Mapped[str] = mapped_column(Text, default="")
+    ai_summary: Mapped[str] = mapped_column(Text, default="")  # nurse-reviewed LLM summary, optional
+    ai_model: Mapped[str] = mapped_column(String(80), default="")
     completeness: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow, index=True)
 

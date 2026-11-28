@@ -139,3 +139,16 @@ def test_risk_change_is_logged_once(client, nurse):
     client.post("/api/patients/1/handoffs", data={"transcript": "Comfortable again. Heart rate 72."}, headers=nurse)
     events = [t for t in client.get("/api/patients/1/timeline", headers=nurse).json() if t["event_type"] == "risk"]
     assert len(events) == 1
+
+
+def test_handoff_without_vitals_does_not_reset_risk_to_stable(client, nurse):
+    pid = client.get("/api/patients", headers=nurse).json()[0]["id"]
+    high = client.post(f"/api/patients/{pid}/handoffs", headers=nurse, data={"transcript": NOTE}).json()
+    assert high["risk"]["level"] == "high"
+    vague = client.post(f"/api/patients/{pid}/handoffs", headers=nurse,
+                        data={"transcript": "Patient in bed four. He ate breakfast and slept well."}).json()
+    assert vague["risk"] is None                                   # nothing was assessed
+    patient = client.get(f"/api/patients/{pid}", headers=nurse).json()
+    assert patient["risk"]["level"] == "high"                      # previous risk kept
+    events = [t["description"] for t in client.get(f"/api/patients/{pid}/timeline", headers=nurse).json()]
+    assert any("Risk not updated" in e for e in events)

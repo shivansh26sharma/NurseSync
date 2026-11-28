@@ -1,0 +1,199 @@
+[
+ {
+  "id": 1,
+  "transcript": "बेड 12 पर मरीज़ संजय वर्मा भर्ती हैं, सांस की बीमारी के लिए। उन्हें सल्फा दवाओं से एलर्जी है। आज हालत थोड़ी खराब लग रही है। पल्स 108, SpO2 91%, BP 104/66, टेम्परेचर 38.2, RR 24। नेबुलाइज़र चल रहा है। सालब्यूटामोल दिन में तीन बार जारी रखें। कृपया सांस पर नज़र रखें।",
+  "gold": {
+   "vitals": {
+    "hr": 108,
+    "spo2": 91,
+    "temp": 38.2,
+    "sbp": 104,
+    "dbp": 66,
+    "rr": 24
+   },
+   "medications": [
+    "salbutamol"
+   ],
+   "allergies": [
+    "sulfa"
+   ]
+  }
+ },
+ {
+  "id": 2,
+  "transcript": "मरीज़ कमरा 4 में है, पेट के ऑपरेशन के बाद तीसरा दिन। दवा से कोई एलर्जी नहीं। मरीज़ ठीक है, खाना खा रहा है। नब्ज़ 72, ऑक्सीजन 98 प्रतिशत, बी.पी. 120/80, बुखार 98.6 फारेनहाइट, सांस 16। पैरासिटामोल 650 मिलीग्राम ज़रूरत पड़ने पर दें।",
+  "gold": {
+   "vitals": {
+    "hr": 72,
+    "spo2": 98,
+    "temp": 37.0,
+    "sbp": 120,
+    "dbp": 80,
+    "rr": 16
+   },
+   "medications": [
+    "paracetamol"
+   ],
+   "allergies": [
+    "no known drug allergies"
+   ]
+  }
+ },
+ {
+  "id": 3,
+  "transcript": "बेड सात, उम्र पैंसठ साल की महिला, हार्ट फेल का पुराना इतिहास। एस्पिरिन से एलर्जी है। मरीज़ को सांस लेने में दिक्कत है। हार्ट रेट 114, सैचुरेशन 89 प्रतिशत, ब्लड प्रेशर 142 बटा 90, तापमान 37.1, रेस्पिरेटरी रेट 28। फ्यूरोसेमाइड 40 मिलीग्राम आईवी अभी दें। डॉक्टर को तुरंत बता दें।",
+  "gold": {
+   "vitals": {
+    "hr": 114,
+    "spo2": 89,
+    "temp": 37.1,
+    "sbp": 142,
+    "dbp": 90,
+    "rr": 28
+   },
+   "medications": [
+    "furosemide"
+   ],
+   "allergies": [
+    "aspirin"
+   ]
+  }
+ },
+ {
+  "id": 4,
+  "transcript": "Bed eleven par patient Deepak, dengue ke liye admit hai. Koi allergy nahi hai. Bukhar 38.9, pulse 100, BP 110 by 70, saturation 95 percent, respiratory rate 20. Paracetamol 500 mg har 6 ghante pe dena. Platelet check karna please.",
+  "gold": {
+   "vitals": {
+    "hr": 100,
+    "spo2": 95,
+    "temp": 38.9,
+    "sbp": 110,
+    "dbp": 70,
+    "rr": 20
+   },
+   "medications": [
+    "paracetamol"
+   ],
+   "allergies": [
+    "no known drug allergies"
+   ]
+  }
+ },
+ {
+  "id": 5,
+  "transcript": "बेड तीन की मरीज़ पूजा, डिलीवरी के बाद पहला दिन। सेफ्ट्रियाक्सोन से एलर्जी है। हालत स्थिर है, दर्द कम है। हार्ट रेट 84, एसपीओ2 99 प्रतिशत, ब्लड प्रेशर 116 बटा 74, तापमान 36.8, रेस्पिरेटरी रेट 18। आयरन की गोली दिन में एक बार दें।",
+  "gold": {
+   "vitals": {
+    "hr": 84,
+    "spo2": 99,
+    "temp": 36.8,
+    "sbp": 116,
+    "dbp": 74,
+    "rr": 18
+   },
+   "medications": [],
+   "allergies": [
+    "ceftriaxone"
+   ]
+  }
+ },
+ {
+  "id": 6,
+  "transcript": "Bed nine par mareez ki tabiyat bigad rahi hai, confusion hai. Penicillin ki allergy hai. Heart rate 128, oxygen saturation 90 percent, blood pressure 90 over 54, temperature 39.4, respiratory rate 27. Oxygen lagi hui hai. Doctor ko abhi bulayein. Vancomycin 1 g IV raat 10 baje dena.",
+  "gold": {
+   "vitals": {
+    "hr": 128,
+    "spo2": 90,
+    "temp": 39.4,
+    "sbp": 90,
+    "dbp": 54,
+    "rr": 27
+   },
+   "medications": [
+    "oxygen",
+    "vancomycin"
+   ],
+   "allergies": [
+    "penicillin"
+   ]
+  }
+ },
+ {
+  "id": 7,
+  "transcript": "मरीज़ बेड दो पर, डायबिटीज़ का इतिहास। कोई एलर्जी नहीं है। शुगर 210। हार्ट रेट 92, ऑक्सीजन सैचुरेशन 97 प्रतिशत, ब्लड प्रेशर 130 बटा 84, तापमान 37.3, रेस्पिरेटरी रेट 19। इंसुलिन 8 यूनिट सुबह 7 बजे दें। ध्यान रखें कि शुगर दोबारा चेक करें।",
+  "gold": {
+   "vitals": {
+    "hr": 92,
+    "spo2": 97,
+    "temp": 37.3,
+    "sbp": 130,
+    "dbp": 84,
+    "rr": 19
+   },
+   "medications": [
+    "insulin"
+   ],
+   "allergies": [
+    "no known drug allergies"
+   ]
+  }
+ },
+ {
+  "id": 8,
+  "transcript": "आईसीयू में बेड पाँच, मरीज़ सुस्त है और कम बोल रहा है। हार्ट रेट 48, एसपीओ2 92 प्रतिशत, ब्लड प्रेशर 88 बटा 56, तापमान 35.2, रेस्पिरेटरी रेट 10। ऑक्सीजन पर है। मॉर्फिन अभी बंद करें। डॉक्टर को बुलाएं।",
+  "gold": {
+   "vitals": {
+    "hr": 48,
+    "spo2": 92,
+    "temp": 35.2,
+    "sbp": 88,
+    "dbp": 56,
+    "rr": 10
+   },
+   "medications": [
+    "oxygen"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 9,
+  "transcript": "Bed one par patient Rekha, appendix ke operation ke baad. Sulfa se allergy hai. Condition improving hai. Heart rate 80, SpO2 98 percent, BP 118 over 76, temperature 36.9, respiratory rate 17. Ibuprofen 400 mg orally din mein teen baar dena. Wound dekhte rahein.",
+  "gold": {
+   "vitals": {
+    "hr": 80,
+    "spo2": 98,
+    "temp": 36.9,
+    "sbp": 118,
+    "dbp": 76,
+    "rr": 17
+   },
+   "medications": [
+    "ibuprofen"
+   ],
+   "allergies": [
+    "sulfa"
+   ]
+  }
+ },
+ {
+  "id": 10,
+  "transcript": "बेड छह पर मरीज़ इरफ़ान, निमोनिया से भर्ती, पेनिसिलिन से एलर्जी। रात भर खांसी रही, हालत में कोई सुधार नहीं। हार्ट रेट 110, ऑक्सीजन सैचुरेशन 93 प्रतिशत, ब्लड प्रेशर 106 बटा 68, तापमान 38.6, रेस्पिरेटरी रेट 23। पिपेरासिलिन आईवी हर 8 घंटे दें।",
+  "gold": {
+   "vitals": {
+    "hr": 110,
+    "spo2": 93,
+    "temp": 38.6,
+    "sbp": 106,
+    "dbp": 68,
+    "rr": 23
+   },
+   "medications": [
+    "piperacillin"
+   ],
+   "allergies": [
+    "penicillin"
+   ]
+  }
+ }
+]

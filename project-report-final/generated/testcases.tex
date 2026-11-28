@@ -1,0 +1,12 @@
+{\scriptsize
+\begin{longtable}{|p{2.1cm}|p{2.6cm}|p{1.3cm}|p{3.7cm}|p{4.0cm}|p{0.9cm}|}
+\hline
+\textbf{ID} & \textbf{Scenario} & \textbf{Type} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \hline \endhead
+NS-AUTH-001 & Reject login with a wrong password & Negative & Login is rejected with HTTP 401 and no access token is issued. The patient list without a token is also rejected with HTTP 401. & Login returned HTTP 401; no token issued. Patient list without a token returned HTTP 401. & Pass \\ \hline
+NS-RBAC-001 & Doctor role cannot save a nurse handoff & Negative & Save is rejected with HTTP 403. No handoff is stored for patient 1. & Save returned HTTP 403. Handoffs stored for patient 1: 0. & Pass \\ \hline
+NS-HANDOFF-001 & Save an English handoff and run the full pipeline & Positive & HTTP 201. Risk is HIGH. Patient shows HIGH RISK, allergy penicillin, SpO2 90. Medication list contains only ceftriaxone. Timeline has handoff, vitals, medication, risk and allergy events. & HTTP 201. Risk high (score 10), completeness 100\%. Patient label HIGH RISK; allergies 'Penicillin'; SpO2 90; medications ['Ceftriaxone']. Timeline event types: allergy, handoff, medication, risk, vitals. & Pass \\ \hline
+NS-RISK-001 & Handoff without vitals must not reset a HIGH risk & Boundary & No new risk is computed (risk is null). The patient's risk stays HIGH. The timeline records that risk was not updated because no vital signs were detected. & Second handoff risk object: None. Patient risk after it: high. Timeline contains 'Risk not updated' entry: True. & Pass \\ \hline
+NS-HINDI-001 & Hindi handoff is structured correctly and original text is kept & Positive & Completeness 100\%. All five vitals extracted. Two medications with their own doses and routes. Allergy penicillin. Risk score 2 (LOW) because the contingency sentence adds no points. Stored transcript is identical to the Devanagari input. & HTTP 201. Completeness 100\%; risk low (score 2). Vitals HR 96, SpO2 94, BP 138/86, Temp 37.4, RR 20. Medications \{'amlodipine': '5 mg Orally 8 pm', 'furosemide': '40 mg IV 8 am'\}. Allergy 'Penicillin'. Original Devanagari transcript stored unchanged: True. & Pass \\ \hline
+NS-SBAR-001 & An allergy drug is not listed as a medication & Positive & Medications: only paracetamol. Allergies: only penicillin. & Medications extracted: ['paracetamol']. Allergies extracted: ['penicillin']. & Pass \\ \hline
+\end{longtable}
+}

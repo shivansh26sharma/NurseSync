@@ -1,0 +1,239 @@
+[
+ {
+  "id": 1,
+  "transcript": "बेड नंबर चार पर मरीज़ राम कुमार, निमोनिया के लिए भर्ती। पेनिसिलिन से एलर्जी है। रात में हालत बिगड़ रही है। हार्ट रेट 118, ऑक्सीजन सैचुरेशन 90 प्रतिशत, ब्लड प्रेशर 95 बटा 60, तापमान 38.6, रेस्पिरेटरी रेट 26। ऑक्सीजन चल रही है। सेफ्ट्रियाक्सोन 1 ग्राम आईवी रात 10 बजे दें। कृपया ध्यान रखें और ज़रूरत पड़ने पर डॉक्टर को बुलाएं।",
+  "gold": {
+   "vitals": {
+    "hr": 118,
+    "spo2": 90,
+    "temp": 38.6,
+    "sbp": 95,
+    "dbp": 60,
+    "rr": 26
+   },
+   "medications": [
+    "ceftriaxone",
+    "oxygen"
+   ],
+   "allergies": [
+    "penicillin"
+   ]
+  }
+ },
+ {
+  "id": 2,
+  "transcript": "वार्ड तीन में बेड दो की मरीज़ सीमा शर्मा, घुटने की सर्जरी के बाद दूसरा दिन। कोई एलर्जी नहीं है। मरीज़ स्थिर है और होश में है। पल्स 76, एसपीओ2 98 प्रतिशत, बीपी 122 बटा 78, तापमान 36.8, सांस की दर 16। पैरासिटामोल 500 मिलीग्राम मुंह से हर 6 घंटे पर जारी रखें।",
+  "gold": {
+   "vitals": {
+    "hr": 76,
+    "spo2": 98,
+    "temp": 36.8,
+    "sbp": 122,
+    "dbp": 78,
+    "rr": 16
+   },
+   "medications": [
+    "paracetamol"
+   ],
+   "allergies": [
+    "no known drug allergies"
+   ]
+  }
+ },
+ {
+  "id": 3,
+  "transcript": "बेड पाँच पर मरीज़ मोहन लाल, डायबिटीज का इतिहास है। एमोक्सिसिलिन से एलर्जी है। आज बुखार है और तबीयत खराब है। दिल की धड़कन 104, ऑक्सीजन स्तर 94 प्रतिशत, रक्तचाप 108 बटा 70, तापमान 38.4, रेस्पिरेटरी रेट 22। इंसुलिन 10 यूनिट सुबह 8 बजे दें।",
+  "gold": {
+   "vitals": {
+    "hr": 104,
+    "spo2": 94,
+    "temp": 38.4,
+    "sbp": 108,
+    "dbp": 70,
+    "rr": 22
+   },
+   "medications": [
+    "insulin"
+   ],
+   "allergies": [
+    "amoxicillin"
+   ]
+  }
+ },
+ {
+  "id": 4,
+  "transcript": "आईसीयू बेड एक, मरीज़ बेहोश है और साँस लेने में तकलीफ है। हार्ट रेट 132, एसपीओ2 88 प्रतिशत, ब्लड प्रेशर 86 बटा 50, तापमान 39.2, रेस्पिरेटरी रेट 30। ऑक्सीजन लगी है। डॉक्टर को तुरंत बुलाएं।",
+  "gold": {
+   "vitals": {
+    "hr": 132,
+    "spo2": 88,
+    "temp": 39.2,
+    "sbp": 86,
+    "dbp": 50,
+    "rr": 30
+   },
+   "medications": [
+    "oxygen"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 5,
+  "transcript": "बेड सात पर मरीज़ गीता देवी, निमोनिया से ठीक हो रही हैं, हालत में सुधार है। कोई ज्ञात एलर्जी नहीं। हार्ट रेट 82, सैचुरेशन 97 प्रतिशत, बीपी 118 बटा 76, तापमान 37.0, रेस्पिरेटरी रेट 18। एज़िथ्रोमाइसिन 500 मिलीग्राम मुंह से शाम 6 बजे दें।",
+  "gold": {
+   "vitals": {
+    "hr": 82,
+    "spo2": 97,
+    "temp": 37.0,
+    "sbp": 118,
+    "dbp": 76,
+    "rr": 18
+   },
+   "medications": [
+    "azithromycin"
+   ],
+   "allergies": [
+    "no known drug allergies"
+   ]
+  }
+ },
+ {
+  "id": 6,
+  "transcript": "Bed six par patient Anil Kumar, chest infection ke liye admit. Aspirin se allergy hai. Condition stable hai. Heart rate 88, oxygen saturation 96 percent, blood pressure 126 over 82, temperature 37.2, respiratory rate 18. Paracetamol 500 mg orally subah 8 baje dena. Please monitor closely.",
+  "gold": {
+   "vitals": {
+    "hr": 88,
+    "spo2": 96,
+    "temp": 37.2,
+    "sbp": 126,
+    "dbp": 82,
+    "rr": 18
+   },
+   "medications": [
+    "paracetamol"
+   ],
+   "allergies": [
+    "aspirin"
+   ]
+  }
+ },
+ {
+  "id": 7,
+  "transcript": "Bed two par mareez Sunita, haalat kharab ho rahi hai. Koi allergy nahi hai. Heart rate 120, oxygen saturation 91 percent, blood pressure 98 over 62, temperature 38.8, respiratory rate 26. Oxygen chal rahi hai. Doctor ko turant bulao. Ceftriaxone 1 g IV raat 9 baje dena.",
+  "gold": {
+   "vitals": {
+    "hr": 120,
+    "spo2": 91,
+    "temp": 38.8,
+    "sbp": 98,
+    "dbp": 62,
+    "rr": 26
+   },
+   "medications": [
+    "oxygen",
+    "ceftriaxone"
+   ],
+   "allergies": [
+    "no known drug allergies"
+   ]
+  }
+ },
+ {
+  "id": 8,
+  "transcript": "मरीज़ बेड आठ पर है, पोस्ट ऑप दिन एक। पेनिसिलिन की एलर्जी है। दर्द कम है। हार्ट रेट 90, ऑक्सीजन सैचुरेशन 95 प्रतिशत, ब्लड प्रेशर 112 बटा 72, तापमान 37.4, रेस्पिरेटरी रेट 20। ट्रामाडोल 50 मिलीग्राम दिन में दो बार दें। कृपया घाव पर नज़र रखें।",
+  "gold": {
+   "vitals": {
+    "hr": 90,
+    "spo2": 95,
+    "temp": 37.4,
+    "sbp": 112,
+    "dbp": 72,
+    "rr": 20
+   },
+   "medications": [
+    "tramadol"
+   ],
+   "allergies": [
+    "penicillin"
+   ]
+  }
+ },
+ {
+  "id": 9,
+  "transcript": "बेड नौ की मरीज़ राधा, खून बह रहा है और हालत गंभीर है। हेपरिन चल रही है। हार्ट रेट 126, एसपीओ2 93 प्रतिशत, ब्लड प्रेशर 92 बटा 58, तापमान 36.5, रेस्पिरेटरी रेट 24। मॉर्फिन 2 मिलीग्राम आईवी रात 11 बजे दें। डॉक्टर को सूचित करें।",
+  "gold": {
+   "vitals": {
+    "hr": 126,
+    "spo2": 93,
+    "temp": 36.5,
+    "sbp": 92,
+    "dbp": 58,
+    "rr": 24
+   },
+   "medications": [
+    "heparin",
+    "morphine"
+   ],
+   "allergies": []
+  }
+ },
+ {
+  "id": 10,
+  "transcript": "Bed three par patient Ramesh, post-op day two. Sulfa se allergy hai. Stable hai aur alert hai. Heart rate 74, oxygen saturation 98 percent, blood pressure 120 over 80, temperature 36.7, respiratory rate 16. Pantoprazole 40 mg orally subah 7 baje dena. Dhyan rakhein.",
+  "gold": {
+   "vitals": {
+    "hr": 74,
+    "spo2": 98,
+    "temp": 36.7,
+    "sbp": 120,
+    "dbp": 80,
+    "rr": 16
+   },
+   "medications": [
+    "pantoprazole"
+   ],
+   "allergies": [
+    "sulfa"
+   ]
+  }
+ },
+ {
+  "id": 11,
+  "transcript": "बेड दस पर मरीज़ अशोक, उच्च रक्तचाप का इतिहास है। कोई एलर्जी नहीं है। मरीज़ सतर्क है। हार्ट रेट 96, एसपीओ2 96 प्रतिशत, ब्लड प्रेशर 150 बटा 94, तापमान 36.9, रेस्पिरेटरी रेट 17। एम्लोडिपिन 5 मिलीग्राम मुंह से रात 8 बजे दें।",
+  "gold": {
+   "vitals": {
+    "hr": 96,
+    "spo2": 96,
+    "temp": 36.9,
+    "sbp": 150,
+    "dbp": 94,
+    "rr": 17
+   },
+   "medications": [
+    "amlodipine"
+   ],
+   "allergies": [
+    "no known drug allergies"
+   ]
+  }
+ },
+ {
+  "id": 12,
+  "transcript": "Bed four par mareez Kavita ko seene mein dard hai aur saans phool rahi hai. Heart rate 112, oxygen saturation 92 percent, blood pressure 100 over 64, temperature 37.8, respiratory rate 25. Salbutamol 2 puffs dena. Please doctor ko call karein.",
+  "gold": {
+   "vitals": {
+    "hr": 112,
+    "spo2": 92,
+    "temp": 37.8,
+    "sbp": 100,
+    "dbp": 64,
+    "rr": 25
+   },
+   "medications": [
+    "salbutamol"
+   ],
+   "allergies": []
+  }
+ }
+]

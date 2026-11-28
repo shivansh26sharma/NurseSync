@@ -30,7 +30,8 @@ def resolve_recording(name: str) -> Optional[Path]:
 
 
 def process_handoff(db: Session, patient: models.Patient, user: models.User, transcript: str,
-                    language: str = "", recording_file: Optional[str] = None) -> models.Handoff:
+                    language: str = "", recording_file: Optional[str] = None,
+                    ai_summary: str = "", ai_model: str = "") -> models.Handoff:
     result = sbar_svc.summarise(transcript)
     entities = result["entities"]
 
@@ -38,7 +39,8 @@ def process_handoff(db: Session, patient: models.Patient, user: models.User, tra
         patient_id=patient.id, user_id=user.id, transcript=transcript.strip(), language=language or "",
         sbar_json=json.dumps({"sbar": result["sbar"], "entities": entities,
                               "completeness": result["completeness"]}),
-        narrative=result["narrative"], completeness=result["completeness"]["score"])
+        narrative=result["narrative"], ai_summary=(ai_summary or "").strip(),
+        ai_model=ai_model if (ai_summary or "").strip() else "", completeness=result["completeness"]["score"])
     db.add(handoff)
     db.flush()
 
@@ -82,17 +84,23 @@ def process_handoff(db: Session, patient: models.Patient, user: models.User, tra
             db.add(models.TimelineEvent(patient_id=patient.id, handoff_id=handoff.id, event_type="allergy",
                                         description=f"Allergy noted: {allergy}"))
 
-    assessment = risk_svc.assess(nums, transcript)
-    ra = models.RiskAssessment(patient_id=patient.id, score=assessment["score"], level=assessment["level"],
-                               explanation_json=json.dumps(assessment["explanation"]))
-    db.add(ra)
-    db.flush()
-    handoff.risks.append(ra)
-    if prev_risk is None or prev_risk.level != ra.level:
-        before = prev_risk.level.upper() if prev_risk else "none"
+    assessment = risk_svc.assess(nums, result.get("analysis_text", transcript))
+    if assessment["level"] == "unknown":
+        # Keep the patient's previous risk rather than overwriting it with "not assessed".
         db.add(models.TimelineEvent(
             patient_id=patient.id, handoff_id=handoff.id, event_type="risk",
-            description=f"Risk level {before} -> {ra.level.upper()} (score {ra.score})"))
+            description="Risk not updated: no vital signs were detected in this handoff"))
+    else:
+        ra = models.RiskAssessment(patient_id=patient.id, score=assessment["score"], level=assessment["level"],
+                                   explanation_json=json.dumps(assessment["explanation"]))
+        db.add(ra)
+        db.flush()
+        handoff.risks.append(ra)
+        if prev_risk is None or prev_risk.level != ra.level:
+            before = prev_risk.level.upper() if prev_risk else "none"
+            db.add(models.TimelineEvent(
+                patient_id=patient.id, handoff_id=handoff.id, event_type="risk",
+                description=f"Risk level {before} -> {ra.level.upper()} (score {ra.score})"))
 
     db.commit()
     db.refresh(handoff)

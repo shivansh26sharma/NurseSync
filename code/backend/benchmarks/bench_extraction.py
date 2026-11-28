@@ -71,3 +71,7 @@ if __name__ == "__main__":
     main("gold_handoffs", "extraction")
     print("== held-out set (written after the extractor was frozen) ==")
     main("heldout_handoffs", "extraction_heldout")
+    print("== Hindi / Hinglish development set ==")
+    main("gold_hindi", "extraction_hindi")
+    print("== Hindi / Hinglish held-out set (written after the glossary was frozen, never tuned on) ==")
+    main("heldout_hindi", "extraction_hindi_heldout")

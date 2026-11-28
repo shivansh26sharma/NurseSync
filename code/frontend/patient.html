@@ -39,6 +39,12 @@
             <div class="action-row" style="margin-top:14px;">
               <button class="btn primary small" id="saveBtn">Save handoff</button>
               <button class="btn secondary small" id="discardBtn">Discard</button>
+              <button class="btn secondary small hidden" id="aiBtn">Draft AI summary</button>
+            </div>
+            <div id="aiBox" class="hidden" style="margin-top:14px">
+              <div style="font-size:13px;color:var(--text-muted);margin-bottom:6px">AI-drafted summary &mdash; edit or delete before saving. Check every number and drug name.</div>
+              <textarea class="transcript-edit" id="aiText" style="min-height:90px"></textarea>
+              <div id="aiWarn" style="font-size:13px;color:#e0405a;margin-top:6px"></div>
             </div>
           </div>
           <div class="card" id="livePreview"></div>
@@ -89,6 +95,10 @@
       }
       const v = ent.vitals || {};
       if (Object.keys(v).length) html += '<div>' + Object.entries(v).map(([k, val]) => `<span class="chip">${esc(k.replace(/_/g, ' '))}: ${esc(val)}</span>`).join('') + '</div>';
+      const core = { heart_rate: 'heart rate', spo2: 'SpO2', blood_pressure: 'blood pressure', temperature: 'temperature', respiratory_rate: 'respiratory rate' };
+      const gone = Object.keys(core).filter((k) => !v[k]).map((k) => core[k]);
+      if (gone.length === 5) html += '<div><span class="chip warn">No vital signs detected - check the transcript for numbers</span></div>';
+      else if (gone.length) html += `<div><span class="chip warn">Not detected: ${esc(gone.join(', '))} - check the transcript if these were said</span></div>`;
       if ((ent.medications || []).length) html += '<div>' + ent.medications.map((m) => `<span class="chip">💊 ${esc([m.name, m.dose, m.route, m.timing].filter(Boolean).join(' '))}</span>`).join('') + '</div>';
       if ((ent.allergies || []).length) html += '<div>' + ent.allergies.map((a) => `<span class="chip bad">Allergy: ${esc(a)}</span>`).join('') + '</div>';
       return html;
@@ -129,6 +139,7 @@
           <div class="meta"><span>${esc(fmtTime(h.created_at))}</span><span>by ${esc(h.author)}</span>
             <span class="lang-tag">${esc(h.language || 'auto')}</span>${h.risk ? badge(h.risk.level, h.risk.label) : ''}</div>
           ${sbarHtml(h.sbar)}
+          ${h.ai_summary ? `<div style="margin-top:8px;font-size:14px"><b>AI summary</b> <span class="lang-tag">${esc(h.ai_model || 'LLM')}, nurse-reviewed</span><p>${esc(h.ai_summary)}</p></div>` : ''}
           <details><summary style="cursor:pointer;color:var(--text-muted);font-size:13px">Original transcript</summary><p>${esc(h.transcript)}</p></details>
           ${h.has_audio ? `<audio controls preload="none" data-audio="${h.id}" style="width:100%;margin-top:8px"></audio>` : ''}
         </div>`).join('') : '<div class="history-empty">No saved handoffs yet.</div>';
@@ -200,15 +211,32 @@
       const text = $('liveTranscript').value.trim(); if (!text) return;
       const fd = new FormData(); fd.append('transcript', text); fd.append('language', $('liveTranscript').dataset.language || '');
       if (recordingFile) fd.append('recording_file', recordingFile);
+      if ($('aiText').value.trim()) { fd.append('ai_summary', $('aiText').value.trim()); fd.append('ai_model', aiModel); }
       $('saveBtn').disabled = true;
       try {
         await api('/api/patients/' + patientId + '/handoffs', { method: 'POST', body: fd });
-        $('reviewWrap').classList.add('hidden'); $('liveTranscript').value = ''; recordingFile = null;
+        $('reviewWrap').classList.add('hidden'); $('liveTranscript').value = ''; recordingFile = null; resetAi();
         setStatus('Handoff saved.'); await refreshAll();
       } catch (e) { setStatus('Could not save: ' + e.message, true); }
       $('saveBtn').disabled = false;
     });
-    $('discardBtn').addEventListener('click', () => { $('reviewWrap').classList.add('hidden'); $('liveTranscript').value = ''; recordingFile = null; setStatus(''); });
+    $('discardBtn').addEventListener('click', () => { $('reviewWrap').classList.add('hidden'); $('liveTranscript').value = ''; recordingFile = null; resetAi(); setStatus(''); });
+
+    // ---------- optional AI summary (local language model) ----------
+    let aiModel = '';
+    function resetAi() { $('aiText').value = ''; $('aiWarn').textContent = ''; $('aiBox').classList.add('hidden'); aiModel = ''; }
+    api('/api/ai-summary/status').then((s) => { if (s.enabled) $('aiBtn').classList.remove('hidden'); }).catch(() => {});
+    $('aiBtn').addEventListener('click', async () => {
+      const t = $('liveTranscript').value.trim(); if (!t) return;
+      $('aiBtn').disabled = true; setStatus('Drafting summary with the local model\u2026');
+      try {
+        const r = await api('/api/ai-summary', { method: 'POST', json: { transcript: t } });
+        $('aiText').value = r.summary; aiModel = r.model || '';
+        $('aiWarn').textContent = (r.warnings || []).join(' \u2022 ');
+        $('aiBox').classList.remove('hidden'); setStatus('Summary drafted - review it before saving.');
+      } catch (e) { setStatus('AI summary unavailable: ' + e.message, true); }
+      $('aiBtn').disabled = false;
+    });
 
     // ---------- ask ----------
     async function ask() {

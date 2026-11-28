@@ -9,7 +9,7 @@ import datetime as dt
 
 from sqlalchemy import select
 
-from .database import Base, SessionLocal, engine
+from .database import SessionLocal, init_db
 from .models import Patient, TimelineEvent, User
 from .security import hash_password
 
@@ -26,7 +26,7 @@ PATIENTS = [
 
 
 def seed() -> None:
-    Base.metadata.create_all(bind=engine)
+    init_db()
     with SessionLocal() as db:
         for name, email, pw, role in USERS:
             if not db.scalars(select(User).where(User.email == email)).first():
