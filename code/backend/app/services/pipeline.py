@@ -21,6 +21,18 @@ from .. import serializers
 RECORDING_NAME = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}_[\w.\-]{1,80}$")
 
 
+def sniff_audio_type(path: Path) -> str:
+    """Browsers differ: Chrome records WebM/Opus, Safari records MP4/AAC. Detect from the file header."""
+    head = path.read_bytes()[:12]
+    if head[4:8] == b"ftyp":
+        return "audio/mp4"
+    if head[:4] == b"OggS":
+        return "audio/ogg"
+    if head[:4] == b"RIFF":
+        return "audio/wav"
+    return "audio/webm"
+
+
 def resolve_recording(name: str) -> Optional[Path]:
     """Only accept names this server generated: blocks path traversal."""
     if not RECORDING_NAME.match(name or ""):
@@ -48,7 +60,7 @@ def process_handoff(db: Session, patient: models.Patient, user: models.User, tra
         path = resolve_recording(recording_file)
         if path:
             db.add(models.AudioRecording(handoff_id=handoff.id, file_name=path.name,
-                                         size_bytes=path.stat().st_size, content_type="audio/webm"))
+                                         size_bytes=path.stat().st_size, content_type=sniff_audio_type(path)))
 
     prev_risk = serializers.latest_risk(db, patient.id)
     db.add(models.TimelineEvent(

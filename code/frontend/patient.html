@@ -71,8 +71,8 @@
     </div>
   </div>
 
-  <script src="i18n.js?v=20261129"></script>
-  <script src="api.js?v=20261129"></script>
+  <script src="i18n.js?v=20261201"></script>
+  <script src="api.js?v=20261201"></script>
   <script>
     if (!requireLogin()) throw new Error('login required');
     renderShell('patients'); applyI18n();
@@ -102,17 +102,17 @@
       const gone = Object.keys(core).filter((k) => !v[k]).map((k) => vitalName(core[k]));
       if (gone.length === 5) html += `<div><span class="chip warn">${esc(t('sbar.novitals'))}</span></div>`;
       else if (gone.length) html += `<div><span class="chip warn">${esc(t('sbar.notdet', { list: gone.join(', ') }))}</span></div>`;
-      if ((ent.medications || []).length) html += '<div>' + ent.medications.map((m) => `<span class="chip">💊 ${esc([m.name, m.dose, m.route, m.timing].filter(Boolean).join(' '))}</span>`).join('') + '</div>';
+      if ((ent.medications || []).length) html += '<div>' + ent.medications.map((m) => `<span class="chip">💊 ${esc([tData(m.name), m.dose, m.route, m.timing].filter(Boolean).join(' '))}</span>`).join('') + '</div>';
       if ((ent.allergies || []).length) html += '<div>' + ent.allergies.map((a) => `<span class="chip bad">${esc(t('sbar.allergy', { a }))}</span>`).join('') + '</div>';
       return html;
     }
 
     async function loadPatient() {
       const p = await api('/api/patients/' + patientId);
-      $('pName').textContent = p.name; $('pBadge').innerHTML = badge(p.risk_level, p.risk_label);
-      $('pAge').textContent = p.age; $('pWard').textContent = p.ward + (p.bed ? ' · ' + t('bed', { n: p.bed }) : '');
+      $('pName').textContent = tData(p.name); $('pBadge').innerHTML = badge(p.risk_level, p.risk_label);
+      $('pAge').textContent = p.age; $('pWard').textContent = tData(p.ward) + (p.bed ? ' · ' + t('bed', { n: p.bed }) : '');
       $('pNurses').textContent = (p.nurses || []).join(', ') || '—';
-      $('pDoctor').textContent = p.doctor; $('pDx').textContent = p.diagnosis;
+      $('pDoctor').textContent = tData(p.doctor); $('pDx').textContent = tData(p.diagnosis);
       $('pAllergies').innerHTML = p.allergies ? `<span class="chip bad">${esc(t('p.allergies', { a: p.allergies }))}</span>` : `<span class="chip">${esc(t('p.noallergy'))}</span>`;
       $('riskBox').innerHTML = p.risk ? `<div>${esc(t('risk.score'))} <strong>${p.risk.score}</strong> ${badge(p.risk.level, p.risk.label)}</div>
         <ul class="explain">${p.risk.explanation.map((e) => `<li>${esc(tSrv(e))}</li>`).join('')}</ul>
@@ -127,7 +127,7 @@
 
     async function loadMeds() {
       const meds = await api('/api/patients/' + patientId + '/medications');
-      $('medsBox').innerHTML = meds.length ? meds.map((m) => `<div class="history-item"><strong>${esc(m.name)}</strong> ${esc([m.dose, m.route, m.timing].filter(Boolean).join(' · '))}<div class="meta"><span>${esc(fmtTime(m.recorded_at))}</span></div></div>`).join('')
+      $('medsBox').innerHTML = meds.length ? meds.map((m) => `<div class="history-item"><strong>${esc(tData(m.name))}</strong> ${esc([m.dose, m.route, m.timing].filter(Boolean).join(' · '))}<div class="meta"><span>${esc(fmtTime(m.recorded_at))}</span></div></div>`).join('')
         : `<div class="history-empty">${esc(t('meds.none'))}</div>`;
     }
 
@@ -152,6 +152,7 @@
         try {
           const r = await fetch('/api/handoffs/' + a.dataset.audio + '/audio', { headers: { Authorization: 'Bearer ' + Auth.token } });
           if (r.ok) a.src = URL.createObjectURL(await r.blob());
+          else a.insertAdjacentHTML('afterend', '<div class="muted" style="font-size:12px">' + esc(t('audio.unavail')) + '</div>');
         } catch (e) {}
       });
     }
@@ -200,7 +201,9 @@
     async function handleStop() {
       setStatus(t('st.transcribing'));
       const fd = new FormData();
-      fd.append('audio', new Blob(chunks, { type: 'audio/webm' }), 'handoff.webm');
+      const mime = (mediaRecorder && mediaRecorder.mimeType) || 'audio/webm';
+      const ext = mime.includes('mp4') ? 'm4a' : mime.includes('ogg') ? 'ogg' : mime.includes('wav') ? 'wav' : 'webm';
+      fd.append('audio', new Blob(chunks, { type: mime }), 'handoff.' + ext);
       if (lastLanguage) fd.append('language', lastLanguage);
       try {
         const d = await api('/api/transcribe', { method: 'POST', body: fd });

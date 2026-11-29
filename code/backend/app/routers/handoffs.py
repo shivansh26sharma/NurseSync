@@ -12,6 +12,7 @@ from ..config import settings
 from ..database import get_db
 from ..deps import can_view_patient, get_current_user, require_roles
 from ..schemas import SummariseIn
+from ..services import audit
 from ..services import llm, pipeline, sbar as sbar_svc, stt
 
 router = APIRouter(prefix="/api", tags=["handoffs"])
@@ -83,6 +84,7 @@ def create_handoff(patient_id: int, transcript: str = Form(...), language: str =
         raise HTTPException(422, "Unknown recording")
     handoff = pipeline.process_handoff(db, patient, user, transcript, language, recording_file,
                                        ai_summary[:4000], ai_model[:80])
+    audit.record(db, user, "handoff.create", patient.name, f"handoff {handoff.id}, {'with audio' if recording_file else 'text only'}")
     return serializers.handoff_out(handoff)
 
 
@@ -102,7 +104,8 @@ def get_audio(handoff_id: int, db: Session = Depends(get_db), user: models.User 
     path = pipeline.resolve_recording(h.audio.file_name)
     if path is None:
         raise HTTPException(404, "Audio file is missing from storage")
-    return FileResponse(path, media_type=h.audio.content_type or "audio/webm")
+    audit.record(db, user, "audio.play", h.patient.name, f"handoff {h.id}")
+    return FileResponse(path, media_type=pipeline.sniff_audio_type(path))
 
 
 @router.get("/dashboard")

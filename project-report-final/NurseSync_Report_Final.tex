@@ -169,7 +169,7 @@ extractive question-answering assistant over a patient's own handoffs, and a
 documentation site. The following are \emph{outside} the scope of this academic
 project and are listed honestly in Chapter~\ref{chap:limits}: integration with
 hospital information systems (HL7/FHIR), clinical validation, non-English
-structuring, encryption of stored audio, and audit logging.
+structuring and encryption of stored audio.
 
 \section{Summary of Contributions}
 \begin{itemize}[leftmargin=*]
@@ -455,7 +455,7 @@ produces an editable transcript beside a live SBAR preview that refreshes as the
 nurse corrects the text; a ``Type instead'' button covers the case where no
 microphone is available. The dashboard reports ward counts, high-risk patients,
 patients with no handoff in the last twelve hours, and recent handoffs.
-A language picker (login page and sidebar) switches the whole interface between English and Hindi; the choice is stored in the browser and also preselects the speech language. Only interface text and the standard server messages are translated; patient names, diagnoses, transcripts and SBAR sentences stay as recorded, and the Hindi wording has not been reviewed by a native clinical translator.
+Administrators also have an audit-log page listing sign-ins, patient access, saved handoffs and assignment changes. A language picker (login page and sidebar) switches the whole interface between English and Hindi; the choice is stored in the browser and also preselects the speech language. Only interface text and the standard server messages are translated; patient names, diagnoses, transcripts and SBAR sentences stay as recorded, and the Hindi wording has not been reviewed by a native clinical translator.
 
 \section{Repository, CI and Documentation}
 The repository follows the course template: code in \texttt{code/}, diagrams in
@@ -473,8 +473,8 @@ All figures in this chapter were produced by the scripts in
 re-run with one command.
 
 \section{Automated Tests}
-The suite contains 64 tests, all passing at the time of writing. Thirty-one are unit
-tests of SBAR structuring, entity extraction and risk scoring; thirty-three are API
+The suite contains 67 tests, all passing at the time of writing. Thirty-one are unit
+tests of SBAR structuring, entity extraction and risk scoring; thirty-six are API
 tests that exercise authentication, role-based access control, the complete
 handoff pipeline against an in-memory database, audio upload and retrieval,
 path-traversal rejection, error surfacing and the dashboard.
@@ -652,7 +652,7 @@ The 12 most important system test cases were written in the course test-case tem
 against the running application by \texttt{benchmarks/run\_test\_cases.py}, which records the actual
 result of each case; 12 of 12 passed. They cover authentication, role-based access, the handoff
 pipeline and audio handling, entity extraction, risk scoring, Hindi support and the language-model
-grounding check. They complement the 64 automated unit and API tests of Chapter~\ref{chap:eval}. The
+grounding check. They complement the 67 automated unit and API tests of Chapter~\ref{chap:eval}. The
 table lists each case; the preconditions, test data, steps, expected and actual results are in
 \texttt{docs/NurseSync\_Test\_Cases.pdf} (editable copy in \texttt{assets/source/}). These cases use
 typed transcripts and a stubbed speech engine; they do not include live microphone input or clinical
@@ -677,7 +677,7 @@ validation.
         twenty over eighty'') depend on the transcriber writing digits.
   \item \textbf{Small evaluation sets} written by the authors, not by nurses.
   \item \textbf{Security scope.} Stored audio is not encrypted at rest, there is
-        no audit log or rate limiting, the token is kept in browser storage, and
+        no rate limiting (an append-only audit log records sign-ins, patient access, handoffs and administrator changes), the token is kept in browser storage, and
         TLS is expected to be provided by a reverse proxy.
   \item \textbf{Database coverage.} Tests and benchmarks ran on SQLite;
         PostgreSQL is supported through the connection string but was not part
@@ -702,7 +702,7 @@ academic prototype and must not be used for patient care.
   \item Replace or augment rule-based extraction with a clinical named-entity
         model, evaluated on a larger held-out set annotated by clinicians.
   \item Extend the glossary or use a multilingual language model for Punjabi and other languages, and measure Hindi speech recognition on real recordings.
-  \item Encrypt stored audio, add audit logging, rate limiting and
+  \item Encrypt stored audio, add rate limiting and
         refresh-token handling.
   \item Integrate with hospital systems through HL7 FHIR.
   \item Run a usability study with practising nurses.
@@ -714,7 +714,7 @@ academic prototype and must not be used for patient care.
 NurseSync AI shows that a spoken handoff can be captured, transcribed on
 premises, structured into SBAR, enriched with extracted vitals, medications and
 allergies, scored for deterioration risk and stored against a patient, with the
-nurse reviewing every step. The delivered system is covered by 64 automated
+nurse reviewing every step. The delivered system is covered by 67 automated
 tests, a migration-managed database, role-based access and a CI pipeline, and
 its behaviour after transcription is fast and reproducible. The evaluation also
 shows where it falls short: extraction generalises imperfectly to unseen

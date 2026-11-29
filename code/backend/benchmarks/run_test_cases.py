@@ -28,8 +28,11 @@ HINGLISH = ("Bed four par patient Ram Kumar. Penicillin se allergy hai. Conditio
 def fresh():
     Base.metadata.drop_all(c.engine); Base.metadata.create_all(c.engine)
     s = c.TestingSession()
+    icu = models.Ward(name="ICU"); s.add(icu)
     for n, e, p, r in [("Sarah", "sarah@t.org", "nurse123", "nurse"), ("Dr W", "doc@t.org", "doctor123", "doctor"), ("Admin", "admin@t.org", "admin123", "admin")]:
-        s.add(models.User(name=n, email=e, password_hash=hash_password(p), role=r))
+        u = models.User(name=n, email=e, password_hash=hash_password(p), role=r)
+        if r == "nurse": u.wards = [icu]
+        s.add(u)
     s.add(models.Patient(name="John Smith", date_of_birth=dt.date(1962, 3, 14), ward="ICU", bed="4", doctor="Dr W", diagnosis="Pneumonia"))
     s.commit()
     app.dependency_overrides[get_db] = lambda: s

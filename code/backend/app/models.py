@@ -176,3 +176,16 @@ class RiskAssessment(Base):
     @property
     def explanation(self) -> list:
         return json.loads(self.explanation_json or "[]")
+
+
+class AuditLog(Base):
+    """Append-only record of security-relevant actions: who did what, to what, and when."""
+    __tablename__ = "audit_log"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow, index=True)
+    user_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    user_name: Mapped[str] = mapped_column(String(120), default="")
+    role: Mapped[str] = mapped_column(String(20), default="")
+    action: Mapped[str] = mapped_column(String(40), index=True)
+    target: Mapped[str] = mapped_column(String(120), default="")
+    detail: Mapped[str] = mapped_column(String(300), default="")

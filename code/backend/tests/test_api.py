@@ -255,3 +255,30 @@ def test_hindi_questions_reach_the_structured_answers(client, nurse):
     assert a["method"] == "structured" and "penicillin" in a["answer"].lower()
     m = client.get("/api/patients/1/ask", params={"q": "कौन सी दवा दी गई?"}, headers=nurse).json()
     assert m["method"] == "structured" and "ceftriaxone" in m["answer"].lower()
+
+
+def test_audit_log_records_logins_views_handoffs_and_admin_changes(client, nurse, admin, db):
+    client.post("/api/auth/login", json={"email": "sarah@t.org", "password": "wrong"})
+    client.get("/api/patients/1", headers=nurse)
+    client.post("/api/patients/1/handoffs", data={"transcript": NOTE}, headers=nurse)
+    client.patch("/api/admin/patients/1", json={"doctor": "Dr W"}, headers=admin)
+    rows = client.get("/api/admin/audit", headers=admin).json()
+    actions = [r["action"] for r in rows]
+    for a in ("login", "login.failed", "patient.view", "handoff.create", "patient.assign"):
+        assert a in actions, a
+    assert rows[0]["time"] >= rows[-1]["time"]                       # newest first
+    only = client.get("/api/admin/audit?action=login.failed", headers=admin).json()
+    assert only and all(r["action"] == "login.failed" for r in only)
+
+
+def test_audit_log_is_admin_only(client, nurse, doctor):
+    assert client.get("/api/admin/audit", headers=nurse).status_code == 403
+    assert client.get("/api/admin/audit", headers=doctor).status_code == 403
+    assert client.get("/api/admin/audit").status_code == 401
+
+
+def test_audio_type_is_detected_from_file_header(tmp_path):
+    from app.services.pipeline import sniff_audio_type
+    mp4 = tmp_path / "a.webm"; mp4.write_bytes(b"\x00\x00\x00\x18ftypM4A " + b"\x00" * 8)
+    webm = tmp_path / "b.webm"; webm.write_bytes(b"\x1aE\xdf\xa3" + b"\x00" * 8)
+    assert sniff_audio_type(mp4) == "audio/mp4" and sniff_audio_type(webm) == "audio/webm"

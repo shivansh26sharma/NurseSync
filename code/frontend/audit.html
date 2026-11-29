@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title data-i18n-title="nav.audit">NurseSync AI — Audit log</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  table.grid { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.grid th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  table.grid td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.grid tr:last-child td { border-bottom: none; }
+  .muted { color: var(--text-muted); font-size: 12px; }
+  select.mini { padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+  <div class="app">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="page">
+      <h1 class="page-title" data-i18n="aud.title">Audit log</h1>
+      <p class="page-sub" data-i18n="aud.sub"></p>
+      <select class="mini" id="actFilter"></select>
+      <div class="card" style="overflow-x:auto"><table class="grid" id="auditTable"></table></div>
+    </div>
+  </div>
+  <script src="i18n.js?v=20261201"></script>
+  <script src="api.js?v=20261201"></script>
+  <script>
+    if (requireLogin()) {
+      renderShell('audit'); applyI18n();
+      const ACTIONS = ['login', 'login.failed', 'patient.view', 'handoff.create', 'audio.play', 'patient.assign', 'nurse.wards', 'user.create'];
+      const filter = document.getElementById('actFilter');
+      filter.innerHTML = `<option value="">${esc(t('aud.all'))}</option>` + ACTIONS.map((a) => `<option value="${a}">${esc(t('act.' + a))}</option>`).join('');
+      async function load() {
+        const rows = await api('/api/admin/audit?limit=300' + (filter.value ? '&action=' + encodeURIComponent(filter.value) : ''));
+        document.getElementById('auditTable').innerHTML = `<tr><th>${esc(t('aud.time'))}</th><th>${esc(t('aud.user'))}</th><th>${esc(t('aud.action'))}</th><th>${esc(t('aud.target'))}</th><th>${esc(t('aud.detail'))}</th></tr>` +
+          (rows.length ? rows.map((r) => `<tr><td>${esc(fmtTime(r.time))}</td><td><b>${esc(tData(r.user))}</b><div class="muted">${esc(r.role ? t('role.' + r.role) : '')}</div></td><td>${esc(t('act.' + r.action))}</td><td>${esc(tData(r.target))}</td><td class="muted">${esc(r.detail)}</td></tr>`).join('')
+            : `<tr><td colspan="5" class="muted">${esc(t('aud.empty'))}</td></tr>`);
+      }
+      filter.addEventListener('change', load);
+      load().catch((e) => { document.getElementById('auditTable').innerHTML = `<tr><td>${esc(e.message)}</td></tr>`; });
+    }
+  </script>
+</body>
+</html>

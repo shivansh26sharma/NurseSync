@@ -41,10 +41,11 @@ function renderShell(active) {
       <a href="dashboard.html" class="${active === 'dashboard' ? 'active' : ''}">${esc(t('nav.dashboard'))}</a>
       <a href="patients.html" class="${active === 'patients' ? 'active' : ''}">${esc(t('nav.patients'))}</a>
       ${u.role === 'admin' ? `<a href="admin.html" class="${active === 'admin' ? 'active' : ''}">${esc(t('nav.assignments'))}</a>` : ''}
+      ${u.role === 'admin' ? `<a href="audit.html" class="${active === 'audit' ? 'active' : ''}">${esc(t('nav.audit'))}</a>` : ''}
     </div>
     <div style="margin-bottom:14px">${langPicker()}</div>
-    <div class="user-chip"><div class="avatar">${esc(initials(u.name))}</div>
-      <div>${esc(u.name)} · ${esc(t('role.' + u.role))}<br><a href="#" id="logoutLink" style="font-size:12px;color:var(--text-muted)">${esc(t('signout'))}</a></div></div>`;
+    <div class="user-chip"><div class="avatar">${esc(initials(tData(u.name)))}</div>
+      <div>${esc(tData(u.name))} · ${esc(t('role.' + u.role))}<br><a href="#" id="logoutLink" style="font-size:12px;color:var(--text-muted)">${esc(t('signout'))}</a></div></div>`;
   document.getElementById('logoutLink').addEventListener('click', (e) => { e.preventDefault(); Auth.clear(); location.href = 'login.html'; });
 }
 

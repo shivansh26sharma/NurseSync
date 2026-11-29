@@ -5,7 +5,9 @@
 const I18N = {
   en: {
     tagline: 'Speak. Sync. Care.', email: 'Email', password: 'Password', login: 'Login', 'login.note': 'Demo accounts are created by python -m app.seed.',
-    'nav.dashboard': 'Dashboard', 'nav.patients': 'Patients', 'nav.assignments': 'Assignments', signout: 'Sign out',
+    'nav.dashboard': 'Dashboard', 'nav.patients': 'Patients', 'nav.assignments': 'Assignments', 'nav.audit': 'Audit log',
+    'aud.title': 'Audit log', 'aud.sub': 'A record of who signed in, which patients were opened, which handoffs were saved and what administrators changed. Newest first.', 'aud.time': 'Time', 'aud.user': 'User', 'aud.action': 'Action', 'aud.target': 'Target', 'aud.detail': 'Details', 'aud.all': 'All actions', 'aud.empty': 'No entries yet.',
+    'act.login': 'Signed in', 'act.login.failed': 'Failed sign-in', 'act.patient.view': 'Opened patient', 'act.handoff.create': 'Saved handoff', 'act.audio.play': 'Played audio', 'act.patient.assign': 'Changed patient assignment', 'act.nurse.wards': 'Changed nurse wards', 'act.user.create': 'Created user', signout: 'Sign out',
     'role.nurse': 'nurse', 'role.doctor': 'doctor', 'role.admin': 'admin', 'lang.label': 'Language',
     'dash.hello': 'Hello, {name}', 'dash.sub': "Here's what's happening on your ward today.", 'dash.patients': 'Patients', 'dash.critical': 'High-risk patients',
     'dash.pending': 'Pending handoffs', 'dash.pendingWin': 'No handoff in {h} h', 'dash.today': 'Handoffs today', 'dash.recent': 'Recent handoffs',
@@ -17,7 +19,7 @@ const I18N = {
     'rv.aiNote': 'AI-drafted summary — edit or delete before saving. Check every number and drug name.', 'rv.preview': 'Structured SBAR preview appears here.',
     'cur.title': 'Current status', 'cur.vitals': 'Latest vitals', 'cur.meds': 'Medications mentioned', 'ask.title': 'Ask about this patient',
     'ask.ph': 'e.g. What is the patient allergic to? What is planned overnight?', 'ask.btn': 'Ask', 'ask.search': 'Searching…', 'ask.from': 'From handoff {s}',
-    'tl.title': 'Patient timeline', 'hist.title': 'Handoff history', 'hist.none': 'No saved handoffs yet.', 'hist.by': 'by {name}', 'hist.orig': 'Original transcript',
+    'tl.title': 'Patient timeline', 'hist.title': 'Handoff history', 'hist.none': 'No saved handoffs yet.', 'audio.unavail': 'Audio could not be loaded.', 'hist.by': 'by {name}', 'hist.orig': 'Original transcript',
     'ai.summary': 'AI summary', 'ai.reviewed': '{m}, nurse-reviewed',
     'risk.score': 'Risk score', 'risk.note': 'Rule-based early-warning score, not clinically validated.', 'risk.none': 'No risk assessment yet — record a handoff.',
     'vit.hr': 'Heart rate', 'vit.rr': 'Resp. rate', 'vit.spo2s': 'SpO₂', 'vit.temp': 'Temp', 'vit.bp': 'BP', 'vit.none': 'No vitals recorded yet.', 'meds.none': 'No medications mentioned yet.', 'tl.none': 'No events yet.',
@@ -39,7 +41,9 @@ const I18N = {
   },
   hi: {
     tagline: 'बोलिए। साझा कीजिए। देखभाल कीजिए।', email: 'ईमेल', password: 'पासवर्ड', login: 'लॉग इन', 'login.note': 'डेमो खाते python -m app.seed से बनते हैं।',
-    'nav.dashboard': 'डैशबोर्ड', 'nav.patients': 'मरीज़', 'nav.assignments': 'असाइनमेंट', signout: 'साइन आउट',
+    'nav.dashboard': 'डैशबोर्ड', 'nav.patients': 'मरीज़', 'nav.assignments': 'असाइनमेंट', 'nav.audit': 'ऑडिट लॉग',
+    'aud.title': 'ऑडिट लॉग', 'aud.sub': 'किसने साइन इन किया, कौन-से मरीज़ खोले गए, कौन-से हैंडऑफ़ सेव हुए और एडमिन ने क्या बदला, इसका रिकॉर्ड। सबसे नया ऊपर।', 'aud.time': 'समय', 'aud.user': 'उपयोगकर्ता', 'aud.action': 'कार्रवाई', 'aud.target': 'विषय', 'aud.detail': 'विवरण', 'aud.all': 'सभी कार्रवाइयाँ', 'aud.empty': 'अभी कोई प्रविष्टि नहीं।',
+    'act.login': 'साइन इन किया', 'act.login.failed': 'साइन इन विफल', 'act.patient.view': 'मरीज़ खोला', 'act.handoff.create': 'हैंडऑफ़ सेव किया', 'act.audio.play': 'ऑडियो चलाया', 'act.patient.assign': 'मरीज़ का असाइनमेंट बदला', 'act.nurse.wards': 'नर्स के वार्ड बदले', 'act.user.create': 'उपयोगकर्ता बनाया', signout: 'साइन आउट',
     'role.nurse': 'नर्स', 'role.doctor': 'डॉक्टर', 'role.admin': 'एडमिन', 'lang.label': 'भाषा',
     'dash.hello': 'नमस्ते, {name}', 'dash.sub': 'आज आपके वार्ड में क्या चल रहा है।', 'dash.patients': 'मरीज़', 'dash.critical': 'उच्च-जोखिम मरीज़',
     'dash.pending': 'लंबित हैंडऑफ़', 'dash.pendingWin': '{h} घंटे में कोई हैंडऑफ़ नहीं', 'dash.today': 'आज के हैंडऑफ़', 'dash.recent': 'हाल के हैंडऑफ़',
@@ -51,7 +55,7 @@ const I18N = {
     'rv.aiNote': 'AI द्वारा बनाया गया सारांश — सेव करने से पहले संपादित करें या हटाएँ। हर संख्या और दवा का नाम जाँचें।', 'rv.preview': 'संरचित SBAR पूर्वावलोकन यहाँ दिखेगा।',
     'cur.title': 'वर्तमान स्थिति', 'cur.vitals': 'नवीनतम वाइटल्स', 'cur.meds': 'उल्लिखित दवाएँ', 'ask.title': 'इस मरीज़ के बारे में पूछें',
     'ask.ph': 'जैसे: मरीज़ को किस चीज़ से एलर्जी है? रात के लिए क्या योजना है?', 'ask.btn': 'पूछें', 'ask.search': 'खोज रहे हैं…', 'ask.from': 'हैंडऑफ़ से {s}',
-    'tl.title': 'मरीज़ की टाइमलाइन', 'hist.title': 'हैंडऑफ़ इतिहास', 'hist.none': 'अभी तक कोई सेव किया हुआ हैंडऑफ़ नहीं।', 'hist.by': '{name} द्वारा', 'hist.orig': 'मूल ट्रांसक्रिप्ट',
+    'tl.title': 'मरीज़ की टाइमलाइन', 'hist.title': 'हैंडऑफ़ इतिहास', 'hist.none': 'अभी तक कोई सेव किया हुआ हैंडऑफ़ नहीं।', 'audio.unavail': 'ऑडियो लोड नहीं हो सका।', 'hist.by': '{name} द्वारा', 'hist.orig': 'मूल ट्रांसक्रिप्ट',
     'ai.summary': 'AI सारांश', 'ai.reviewed': '{m}, नर्स द्वारा जाँचा गया',
     'risk.score': 'जोखिम स्कोर', 'risk.note': 'नियम-आधारित प्रारंभिक चेतावनी स्कोर, चिकित्सकीय रूप से सत्यापित नहीं।', 'risk.none': 'अभी तक कोई जोखिम आकलन नहीं — हैंडऑफ़ रिकॉर्ड करें।',
     'vit.hr': 'हृदय गति', 'vit.rr': 'श्वसन दर', 'vit.spo2s': 'SpO₂', 'vit.temp': 'तापमान', 'vit.bp': 'बीपी', 'vit.none': 'अभी तक कोई वाइटल्स दर्ज नहीं।', 'meds.none': 'अभी तक कोई दवा उल्लिखित नहीं।', 'tl.none': 'अभी तक कोई घटना नहीं।',
@@ -139,4 +143,36 @@ function applyI18n() {
 function langPicker(extra) {
   return `<select class="lang-pick" aria-label="${t('lang.label')}" onchange="setLang(this.value)" ${extra || ''}>
     <option value="en" ${LANG === 'en' ? 'selected' : ''}>English</option><option value="hi" ${LANG === 'hi' ? 'selected' : ''}>हिन्दी</option></select>`;
+}
+
+/* ---- Data display translation (names, wards, diagnoses, medicines) ----
+   Display only: stored data stays as entered. Known terms are replaced from a
+   glossary; anything not in the glossary is shown unchanged. */
+const DATA_HI = {
+  names: {
+    'John Smith':'जॉन स्मिथ','Robert Johnson':'रॉबर्ट जॉनसन','David Miller':'डेविड मिलर','Emily Brown':'एमिली ब्राउन',
+    'Priya Nair':'प्रिया नायर','Anjali Mehta':'अंजलि मेहता','Michael Lee':'माइकल ली','Aisha Khan':'आयशा खान',
+    'Karan Singh':'करण सिंह','Ramesh Chandra':'रमेश चंद्र','Sunita Verma':'सुनीता वर्मा','Mohan Lal':'मोहन लाल',
+    'Sarah R.':'सारा आर.','Meera Iyer':'मीरा अय्यर','Daniel Okafor':'डेनियल ओकाफोर','Kavita Singh':'कविता सिंह',
+    'Dr. Williams':'डॉ. विलियम्स','Dr. Patel':'डॉ. पटेल','Dr. Chen':'डॉ. चेन','Dr. Sharma':'डॉ. शर्मा','Admin':'एडमिन'
+  },
+  terms: {
+    'Ward':'वार्ड','ICU':'आईसीयू',
+    'Post-op recovery':'ऑपरेशन के बाद रिकवरी','appendectomy':'अपेंडिक्स की सर्जरी','Post-op cholecystectomy':'पित्ताशय सर्जरी के बाद',
+    'Pneumonia':'निमोनिया','COPD exacerbation':'सीओपीडी का बढ़ना','Sepsis':'सेप्सिस','under observation':'निगरानी में',
+    'Diabetic ketoacidosis':'डायबिटिक कीटोएसिडोसिस','Acute asthma':'तीव्र अस्थमा','Chest pain':'सीने में दर्द','observation':'निगरानी',
+    'Urinary tract infection':'मूत्र मार्ग संक्रमण','Femur fracture':'जांघ की हड्डी का फ्रैक्चर','post-op':'ऑपरेशन के बाद',
+    'Heart failure':'हृदय गति रुकना','Diabetes with foot infection':'मधुमेह के साथ पैर का संक्रमण','Diabetes':'मधुमेह',
+    'Hypertension':'उच्च रक्तचाप','Fever':'बुखार','Anaemia':'एनीमिया','Anemia':'एनीमिया',
+    'Paracetamol':'पैरासिटामोल','Insulin':'इंसुलिन','Metformin':'मेटफॉर्मिन','Aspirin':'एस्पिरिन','Amoxicillin':'एमोक्सिसिलिन',
+    'Ceftriaxone':'सेफ्ट्रियाक्सोन','Furosemide':'फ्यूरोसेमाइड','Salbutamol':'सैल्बुटामोल','Morphine':'मॉर्फिन','Penicillin':'पेनिसिलिन'
+  }
+};
+const _hiKeys = Object.keys(DATA_HI.names).concat(Object.keys(DATA_HI.terms)).sort((a, b) => b.length - a.length);
+const _hiMap = Object.assign({}, DATA_HI.terms, DATA_HI.names);
+const _hiRe = new RegExp('(?<![A-Za-z])(' + _hiKeys.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z])', 'gi');
+const _hiLower = {}; Object.keys(_hiMap).forEach((k) => { _hiLower[k.toLowerCase()] = _hiMap[k]; });
+function tData(s) {
+  if (LANG !== 'hi' || s == null) return s;
+  return String(s).replace(_hiRe, (m) => _hiLower[m.toLowerCase()] || m);
 }

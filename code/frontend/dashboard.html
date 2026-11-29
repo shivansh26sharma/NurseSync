@@ -21,8 +21,8 @@
       <div class="card" id="recent"><div class="history-empty" data-i18n="loading">Loading…</div></div>
     </div>
   </div>
-  <script src="i18n.js?v=20261129"></script>
-  <script src="api.js?v=20261129"></script>
+  <script src="i18n.js?v=20261201"></script>
+  <script src="api.js?v=20261201"></script>
   <script>
     if (requireLogin()) {
       renderShell('dashboard'); applyI18n();
@@ -33,7 +33,7 @@
         sPendingLabel.textContent = t('dash.pendingWin', { h: d.pending_window_hours });
         recent.innerHTML = d.recent.length ? d.recent.map((h) => `
           <a href="patient.html?id=${h.patient_id}"><div class="history-item">
-            <div class="meta"><strong>${esc(h.patient_name)}</strong><span>${esc(fmtTime(h.created_at))}</span>
+            <div class="meta"><strong>${esc(tData(h.patient_name))}</strong><span>${esc(fmtTime(h.created_at))}</span>
               ${h.risk ? badge(h.risk.level, h.risk.label) : ''}<span class="lang-tag">${esc(t('dash.complete', { n: h.completeness }))}</span></div>
             <div>${esc(h.transcript.length > 240 ? h.transcript.slice(0, 240) + '…' : h.transcript)}</div>
           </div></a>`).join('') : `<div class="history-empty">${esc(t('dash.none'))}</div>`;

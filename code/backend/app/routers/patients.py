@@ -6,7 +6,7 @@ from .. import models, serializers
 from ..database import get_db
 from ..deps import can_view_patient, get_current_user, require_roles
 from ..schemas import PatientCreate
-from ..services import assistant
+from ..services import assistant, audit
 
 router = APIRouter(prefix="/api/patients", tags=["patients"], dependencies=[Depends(get_current_user)])
 
@@ -48,7 +48,9 @@ def create_patient(body: PatientCreate, db: Session = Depends(get_db),
 
 @router.get("/{patient_id}")
 def get_patient(patient_id: int, db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
-    return serializers.patient_out(db, _get_patient(db, patient_id, user), detail=True)
+    patient = _get_patient(db, patient_id, user)
+    audit.record(db, user, "patient.view", patient.name, f"id {patient.id}")
+    return serializers.patient_out(db, patient, detail=True)
 
 
 @router.get("/{patient_id}/timeline")

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from .. import models
 from ..database import get_db
 from ..deps import require_roles
+from ..services import audit
 
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(require_roles("admin"))])
 
@@ -49,7 +50,8 @@ def assignments(db: Session = Depends(get_db)):
 
 
 @router.put("/nurses/{user_id}/wards")
-def set_nurse_wards(user_id: int, body: NurseWards, db: Session = Depends(get_db)):
+def set_nurse_wards(user_id: int, body: NurseWards, db: Session = Depends(get_db),
+                    actor: models.User = Depends(require_roles("admin"))):
     nurse = db.get(models.User, user_id)
     if nurse is None or nurse.role != "nurse":
         raise HTTPException(404, "Nurse not found")
@@ -62,11 +64,13 @@ def set_nurse_wards(user_id: int, body: NurseWards, db: Session = Depends(get_db
             found.append(w)
     nurse.wards = found
     db.commit()
+    audit.record(db, actor, "nurse.wards", nurse.name, ", ".join(w.name for w in found) or "no wards")
     return {"id": nurse.id, "name": nurse.name, "wards": sorted(w.name for w in nurse.wards)}
 
 
 @router.patch("/patients/{patient_id}")
-def assign_patient(patient_id: int, body: PatientAssignment, db: Session = Depends(get_db)):
+def assign_patient(patient_id: int, body: PatientAssignment, db: Session = Depends(get_db),
+                   actor: models.User = Depends(require_roles("admin"))):
     p = db.get(models.Patient, patient_id)
     if p is None:
         raise HTTPException(404, "Patient not found")
@@ -81,4 +85,15 @@ def assign_patient(patient_id: int, body: PatientAssignment, db: Session = Depen
             raise HTTPException(422, f"Unknown ward: {body.ward}")
         p.ward = w.name
     db.commit()
+    audit.record(db, actor, "patient.assign", p.name, f"doctor {p.doctor}, ward {p.ward}")
     return {"id": p.id, "name": p.name, "ward": p.ward, "doctor": p.doctor}
+
+
+@router.get("/audit")
+def audit_log(limit: int = 200, action: str = "", db: Session = Depends(get_db)):
+    q = select(models.AuditLog).order_by(models.AuditLog.id.desc()).limit(max(1, min(limit, 1000)))
+    if action:
+        q = q.where(models.AuditLog.action == action)
+    rows = db.scalars(q).all()
+    return [{"id": r.id, "time": r.created_at.isoformat(), "user": r.user_name, "role": r.role,
+             "action": r.action, "target": r.target, "detail": r.detail} for r in rows]
