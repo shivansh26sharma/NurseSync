@@ -105,3 +105,43 @@ def test_two_english_drugs_in_one_sentence():
     t = "Give ceftriaxone 1 g IV at 9 pm and insulin 8 units at 7 am."
     meds = {m["name"]: m for m in sbar.summarise(t)["entities"]["medications"]}
     assert meds["Ceftriaxone"]["dose"] == "1 g" and meds["Insulin"]["dose"] == "8 units"
+
+
+def test_unsupported_detected_language_is_retried_as_hindi(monkeypatch):
+    from types import SimpleNamespace as NS
+    from app.services import stt
+    calls = []
+
+    class FakeModel:
+        def transcribe(self, path, beam_size, language, initial_prompt):
+            calls.append(language)
+            lang = language or "th"
+            return [NS(text="हार्ट रेट 96" if language == "hi" else "garbage")], NS(language=lang, language_probability=0.5)
+
+    monkeypatch.setattr(stt, "_get_model", lambda: FakeModel())
+    stt.set_transcriber(None)
+    text, lang, _ = stt.transcribe_file("x.wav", None)
+    assert calls == [None, "hi"] and text == "हार्ट रेट 96" and lang == "hi"
+    calls.clear()
+    stt.transcribe_file("x.wav", "en")           # an explicit choice is never overridden
+    assert calls == ["en"]
+
+
+def test_english_number_words_written_in_devanagari():
+    """A real Whisper transcript where the numbers were spoken in English inside Hindi sentences."""
+    t = ("पैनिसिलिन से एलर्जी है। हार्ट रेट वन वन तु, बलड प्रेश्षर वन रेट बता सेवंटी सिक्स, ताप्मान थाटी एट वन फोष, "
+         "रेस्पिरेटरी रेट त्वेंटी, सेफ्ट्रिक्या क्या जोन वन ग्राम, अईवी राट तेन बजे दें।")
+    e = sbar.summarise(t)["entities"]
+    v = e["vitals"]
+    assert v["heart_rate"] == "112 bpm" and v["blood_pressure"] == "118/76 mmHg"
+    assert v["temperature"] == "38.4\u00b0C" and v["respiratory_rate"] == "20 /min"
+    assert e["allergies"] == ["Penicillin"]
+    m = e["medications"][0]
+    assert (m["name"], m["dose"], m["route"], m["timing"]) == ("Ceftriaxone", "1 g", "IV", "10 pm")
+
+
+def test_english_number_word_rules():
+    n = hindi.normalise
+    assert "heart rate 112" in n("हार्ट रेट वन वन टू")
+    assert "blood pressure 120" in n("ब्लड प्रेशर वन ट्वेंटी बटा एटी")
+    assert "temperature 37.2" in n("तापमान थर्टी सेवन पॉइंट टू")

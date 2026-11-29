@@ -105,7 +105,7 @@ NurseSync AI separates audio capture, speech recognition, and clinical persisten
 
     - Patient context header: name, age, ward, attending doctor, diagnosis.
     - Microphone capture via the browser `MediaRecorder` API.
-    - Language selector with auto-detect fallback.
+    - Language selector (English, Hindi and other Whisper languages).
     - Live recording and transcription state indicators.
     - Editable transcript field with per-patient handoff history.
 
@@ -146,7 +146,7 @@ Everything below was measured by scripts in `code/backend/benchmarks/` and `code
 
 | Evaluation Metric | Result | Status | Scope |
 |---|---|---|---|
-| **Automated tests** | 53 passing | <span class="status-done">Measured</span> | Auth, RBAC, full handoff pipeline, uploads, error handling |
+| **Automated tests** | 56 passing | <span class="status-done">Measured</span> | Auth, RBAC, full handoff pipeline, uploads, error handling |
 | **SBAR + extraction latency** | 0.50 ms mean | <span class="status-done">Measured</span> | In-memory SQLite, 4 CPU cores; excludes transcription |
 | **Save-handoff API latency** | 3.73 ms mean | <span class="status-done">Measured</span> | Authenticated request incl. database writes |
 | **Extraction F1, held-out set** | Vitals 95.5%, medications 75.0%, allergies 66.7% | <span class="status-active">Small synthetic set (8)</span> | Development set (24) scores 100% but was used for tuning |
@@ -172,7 +172,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python -m app.seed --demo        # demo users, patients and handoffs
 uvicorn app.main:app             # open http://127.0.0.1:8000
-python -m pytest -q              # 53 tests
+python -m pytest -q              # 56 tests
 ```
 
 !!! tip "Setup notes"
@@ -188,12 +188,12 @@ python -m pytest -q              # 53 tests
     - **Expected Result:** Transcript returned with `detected_language: en` and high confidence, rendered in the editable review field.
     - **Demonstrates:** The core capture-transcribe-review loop.
 
-=== ":globe_with_meridians: Scenario 2: Hindi Handoff with Auto-Detection"
+=== ":globe_with_meridians: Scenario 2: Hindi Handoff"
 
-    - **Setup:** Leave the selector on `Auto-detect language`.
+    - **Setup:** Set the language selector to `Hindi`.
     - **Spoken Input:** A handoff delivered in Hindi.
-    - **Expected Result:** The engine identifies the language without being told, returning `detected_language: hi` alongside its probability score.
-    - **Demonstrates:** Multilingual support relevant to a real Indian clinical setting, with no configuration burden on the nurse.
+    - **Expected Result:** The transcript is produced in Hindi and the handoff is structured with vitals, medications, allergy and an explainable risk score; the original Devanagari words are kept for display.
+    - **Demonstrates:** Multilingual support relevant to a real Indian clinical setting, with the original wording preserved.
 
 === ":memo: Scenario 3: Nurse Review & Correction"
 

@@ -18,7 +18,7 @@ Shift handoff is the moment a patient is most likely to fall through the cracks.
 
 Transcription runs **locally on the server** using an offline speech model. This is a deliberate privacy decision: a handoff contains protected patient health information, and routing that audio to a third-party cloud API would create an exposure no hospital could accept. The model is multilingual (English, Hindi, Punjabi, Tamil, Telugu and Bengali among ~99 languages), which matters where nursing staff do not all hand off in English.
 
-> **Status: final system.** Voice capture, on-premise transcription, SBAR structuring, vitals/medication/allergy extraction, explainable risk scoring, JWT authentication with nurse/doctor/admin roles, database persistence (SQLAlchemy + Alembic) and a web client are implemented in `code/backend` and `code/frontend`, with 53 automated tests (English and Hindi/Hinglish). Speech-to-text word error rate is **not yet measured**; extraction was evaluated on small synthetic sets; the risk score is a heuristic. Run with `cd code/backend && pip install -r requirements.txt && python -m app.seed --demo && uvicorn app.main:app`. Nothing here is approved for clinical use.
+> **Status: final system.** Voice capture, on-premise transcription, SBAR structuring, vitals/medication/allergy extraction, explainable risk scoring, JWT authentication with nurse/doctor/admin roles, database persistence (SQLAlchemy + Alembic) and a web client are implemented in `code/backend` and `code/frontend`, with 56 automated tests (English and Hindi/Hinglish). Speech-to-text word error rate is **not yet measured**; extraction was evaluated on small synthetic sets; the risk score is a heuristic. Run with `cd code/backend && pip install -r requirements.txt && python -m app.seed --demo && uvicorn app.main:app`. Nothing here is approved for clinical use.
 
 ---
 
@@ -27,7 +27,7 @@ Transcription runs **locally on the server** using an offline speech model. This
 - **🎙️ In-Browser Voice Capture:** `MediaRecorder` records the handoff with live `Recording…` / `Transcribing…` state feedback.
 - **📡 `/transcribe` API:** FastAPI endpoint accepting multipart audio with an optional language code; returns the transcript, detected language and confidence.
 - **🧠 Offline faster-whisper Engine:** `base` model on CPU with int8 quantisation, loaded once and cached in memory.
-- **🌐 Multilingual with Auto-Detect:** choose a language explicitly or let the model detect it.
+- **🌐 Multilingual:** the nurse chooses the spoken language (English or Hindi are structured; other languages are transcribed only).
 - **✏️ Editable Review Step:** the nurse corrects the transcript before saving.
 - **🗂️ Per-Patient Handoff History:** stored in browser `localStorage` in the demo.
 - **🚨 Readable Error Handling:** backend failures surface as plain messages in the UI.

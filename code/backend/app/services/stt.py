@@ -20,6 +20,10 @@ PROMPTS = {
            "इंसुलिन। पेनिसिलिन से एलर्जी है।"),
 }
 
+# Languages the structuring pipeline understands. When the language is left on auto-detect and
+# Whisper guesses something else (Thai, Russian, ... on accented Hindi), re-run as Hindi.
+SUPPORTED = {"en", "hi"}
+
 _model = None
 _override: Optional[Transcriber] = None
 
@@ -43,5 +47,8 @@ def transcribe_file(path: str, language: Optional[str] = None) -> Tuple[str, str
     model = _get_model()
     segments, info = model.transcribe(path, beam_size=5, language=language or None,
                                       initial_prompt=PROMPTS.get(language or "") if settings.whisper_prompt else None)
+    if not language and info.language not in SUPPORTED:
+        segments, info = model.transcribe(path, beam_size=5, language="hi",
+                                          initial_prompt=PROMPTS["hi"] if settings.whisper_prompt else None)
     text = " ".join(s.text.strip() for s in segments).strip()
     return text, info.language, round(float(info.language_probability), 3)

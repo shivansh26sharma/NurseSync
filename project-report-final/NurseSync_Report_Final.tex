@@ -469,7 +469,7 @@ All figures in this chapter were produced by the scripts in
 re-run with one command.
 
 \section{Automated Tests}
-The suite contains 53 tests, all passing at the time of writing. Twenty-eight are unit
+The suite contains 56 tests, all passing at the time of writing. Thirty-one are unit
 tests of SBAR structuring, entity extraction and risk scoring; twenty-five are API
 tests that exercise authentication, role-based access control, the complete
 handoff pipeline against an in-memory database, audio upload and retrieval,
@@ -648,7 +648,7 @@ The 12 most important system test cases were written in the course test-case tem
 against the running application by \texttt{benchmarks/run\_test\_cases.py}, which records the actual
 result of each case; 12 of 12 passed. They cover authentication, role-based access, the handoff
 pipeline and audio handling, entity extraction, risk scoring, Hindi support and the language-model
-grounding check. They complement the 53 automated unit and API tests of Chapter~\ref{chap:eval}. The
+grounding check. They complement the 56 automated unit and API tests of Chapter~\ref{chap:eval}. The
 table lists each case; the preconditions, test data, steps, expected and actual results are in
 \texttt{docs/NurseSync\_Test\_Cases.pdf} (editable copy in \texttt{assets/source/}). These cases use
 typed transcripts and a stubbed speech engine; they do not include live microphone input or clinical
@@ -710,7 +710,7 @@ academic prototype and must not be used for patient care.
 NurseSync AI shows that a spoken handoff can be captured, transcribed on
 premises, structured into SBAR, enriched with extracted vitals, medications and
 allergies, scored for deterioration risk and stored against a patient, with the
-nurse reviewing every step. The delivered system is covered by 53 automated
+nurse reviewing every step. The delivered system is covered by 56 automated
 tests, a migration-managed database, role-based access and a CI pipeline, and
 its behaviour after transcription is fast and reproducible. The evaluation also
 shows where it falls short: extraction generalises imperfectly to unseen

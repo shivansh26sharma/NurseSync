@@ -198,6 +198,8 @@ _SPELL = [
     ("अक्सिलिन", "एमोक्सिसिलिन"), ("अमॉक्सिसिलिन", "एमोक्सिसिलिन"), ("एमॉक्सिसिलिन", "एमोक्सिसिलिन"),
     ("अलरजी", "एलर्जी"), ("अलर्जी", "एलर्जी"), ("एलरजी", "एलर्जी"),
     ("बेट ", "बेड "), ("बलड", "ब्लड"), ("सैटूरेशन", "सैचुरेशन"), ("सेट्रिक्या जोन", "सेफ्ट्रियाक्सोन"), ("सेट्रिक्सोन", "सेफ्ट्रियाक्सोन"), ("सेफ्ट्रिक्सोन", "सेफ्ट्रियाक्सोन"), ("सेफ्ट्रियाजोन", "सेफ्ट्रियाक्सोन"), ("उनट", "यूनिट"), ("सुभा", "सुबह"), ("साथ बजे", "सात बजे"), ("भिगड", "बिगड"), ("डुक्तर", "डॉक्टर"), ("आईवे", "आईवी"), ("गंते", "घंटे"), ("निग्रानी", "निगरानी"), ("इन्सुलिन", "इंसुलिन"), ("क्रिया हर", "कृपया हर"), ("तक्लीफ", "तकलीफ"), ("प्रतिषत", "प्रतिशत"), ("दाईबीटीज", "डायबिटीज"), ("तब्यत", "तबीयत"), ("तबीअत", "तबीयत"), ("तभीद", "तबीयत"), ("तबियत", "तबीयत"), ("मरीज", "मरीज़"),
+    ("प्रेश्षर", "प्रेशर"), ("प्रेषर", "प्रेशर"), ("साचुरेशिन", "सैचुरेशन"), ("साचुरेशन", "सैचुरेशन"), ("अख्सिजन", "ऑक्सीजन"),
+    ("सेफ्ट्रिक्या क्या जोन", "सेफ्ट्रियाक्सोन"), ("तिक्या जोन", "सेफ्ट्रियाक्सोन"), ("अईवी", "आईवी"), ("राट", "रात"), ("पैनिसिलिन", "पेनिसिलिन"), ("बलड", "ब्लड"), ("वन रेट बता", "वन एटीन बटा"), ("तेन बजे", "10 बजे"), ("टेन बजे", "10 बजे"),
 ]
 _SPELL = [(canon(a), canon(b)) for a, b in _SPELL]
 
@@ -218,9 +220,17 @@ _UNITS = {
     "अट्ठासी": 88, "नवासी": 89, "नब्बे": 90, "इक्यानवे": 91, "बानवे": 92, "तिरानवे": 93, "चौरानवे": 94,
     "पंचानवे": 95, "छियानवे": 96, "सत्तानवे": 97, "अट्ठानवे": 98, "निन्यानवे": 99,
 }
-_HUNDRED = {"सौ": 100, "सो": 100}
+# English number words as Whisper writes them in Devanagari when a nurse says the numbers in English
+_EN_DIGITS = {"जीरो": 0, "ज़ीरो": 0, "वन": 1, "टू": 2, "तु": 2, "टु": 2, "थ्री": 3, "फोर": 4, "फॉर": 4, "फोष": 4,
+              "फाइव": 5, "फाईव": 5, "सिक्स": 6, "सेवन": 7, "एट": 8, "एइट": 8, "नाइन": 9, "नाईन": 9}
+_EN_OTHER = {"टेन": 10, "तेन": 10, "इलेवन": 11, "ट्वेल्व": 12, "थर्टीन": 13, "फोर्टीन": 14, "फिफ्टीन": 15, "सिक्सटीन": 16,
+             "सेवंटीन": 17, "एटीन": 18, "नाइनटीन": 19, "ट्वेंटी": 20, "त्वेंटी": 20, "थर्टी": 30, "थाटी": 30, "फोर्टी": 40,
+             "फिफ्टी": 50, "सिक्सटी": 60, "सेवंटी": 70, "सेवेंटी": 70, "एटी": 80, "नाइंटी": 90, "नाइनटी": 90}
+_UNITS.update(_EN_DIGITS); _UNITS.update(_EN_OTHER)
+_HUNDRED = {"सौ": 100, "सो": 100, "हंड्रेड": 100}
 _FUSED = {"एकसो": (1, 100), "एकसौ": (1, 100), "दोसौ": (2, 100), "दोसो": (2, 100), "डेढ़सौ": (1.5, 100)}
 _U = {canon(k): v for k, v in _UNITS.items()}
+_ENG = {canon(k) for k in _EN_DIGITS}
 _F = {canon(k): v for k, v in _FUSED.items()}
 _H = {canon(k) for k in _HUNDRED}
 _NW = sorted(set(_U) | set(_F) | _H | {canon("डेढ़")}, key=len, reverse=True)
@@ -234,6 +244,12 @@ _PHRASE = re.compile(
 
 def _value(tokens: List[str]) -> int:
     """Value of a spoken number 0-999: 'एक सौ चार' -> 104, 'चौरानवे' -> 94."""
+    if len(tokens) >= 2 and all(t in _ENG for t in tokens):
+        return int("".join(str(_U[t]) for t in tokens))          # "वन वन टू" read digit by digit -> 112
+    if len(tokens) >= 2 and tokens[0] == canon("वन") and all(t in _U for t in tokens[1:]) and not any(t in _H for t in tokens):
+        rest = _value(tokens[1:])
+        if 10 <= rest <= 99:
+            return 100 + rest                                  # "वन एटीन" -> 118, "वन ट्वेंटी" -> 120
     flat: List[float] = []
     for t in tokens:
         if t in _F:
@@ -262,8 +278,26 @@ def _dose(m: "re.Match[str]") -> str:
     return f"{_value(toks)} {_UNIT_EN[next(k for k in _UNIT_EN if canon(k) == m.group('unit'))]}"
 
 
+_TENS = {canon(k) for k, v in _EN_OTHER.items() if 20 <= v <= 90}
+
+
+def _english_temperature(toks: List[str]):
+    """'थाटी एट वन फोष' (thirty-eight, one, four): Whisper often hears 'point' as a word. A temperature is
+    two digits, so keep the first tens+units number and read the last remaining digit as the decimal."""
+    for i, t in enumerate(toks):
+        if t in _TENS and i + 1 < len(toks) and toks[i + 1] in _ENG:
+            rest = toks[i + 2:]
+            if rest and all(r in _ENG for r in rest):
+                return f"{_U[t] + _U[toks[i + 1]]}.{_U[rest[-1]]}"
+    return None
+
+
 def _numbers(m: "re.Match[str]") -> str:
     toks = re.findall(_NW_TOKEN, m.group("num"))
+    if m.group("label") == "temperature" and not m.group("dec"):
+        t = _english_temperature(toks)
+        if t:
+            return f"temperature {t} "
     value = str(_value(toks))
     if m.group("dec"):
         digits = "".join(str(_U[t]) for t in re.findall(_NW_TOKEN, m.group("frac")) if t in _U and _U[t] < 10)
