@@ -1,530 +1,355 @@
-\documentclass[11pt,a4paper]{report}
-
-% ---------------------------------------------------------------------------
-% Packages
-% ---------------------------------------------------------------------------
+\documentclass[12pt, a4paper, oneside]{report}
+\usepackage[margin=0.9in, top=0.9in, bottom=0.9in]{geometry}
 \usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{geometry}
-\geometry{a4paper,left=1in,right=1in,top=1in,bottom=1in}
-\usepackage{titlesec}
-\usepackage{fancyhdr}
-\usepackage{graphicx}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
 \usepackage{booktabs}
 \usepackage{array}
-\usepackage{xcolor}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
-\usepackage{enumitem}
-\usepackage{amsmath}
-\usepackage{parskip}
-\usepackage[hidelinks,colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
-\usepackage{caption}
+\usepackage{fancyhdr}
 \usepackage{float}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, shadows}
 
-% ---------------------------------------------------------------------------
-% Colours (matches the project's teal / navy palette used across the deck,
-% documentation site and ER diagram)
-% ---------------------------------------------------------------------------
-\definecolor{nsteal}{HTML}{1F7A6C}
-\definecolor{nstealfill}{HTML}{EAFAF7}
-\definecolor{nsnavy}{HTML}{333F70}
-\definecolor{nsamber}{HTML}{C98A1E}
-\definecolor{nsamberfill}{HTML}{FFF8EA}
-\definecolor{nsgrey}{HTML}{6B8177}
-
-% ---------------------------------------------------------------------------
-% Section styling
-% ---------------------------------------------------------------------------
+% --- Tight Chapter & Section Spacing (Starts from Top of Page) ---
 \titleformat{\chapter}[display]
-  {\normalfont\huge\bfseries\color{nsnavy}}
-  {\chaptertitlename\ \thechapter}{18pt}{\Huge}
-\titleformat{\section}
-  {\normalfont\Large\bfseries\color{nsnavy}}{\thesection}{1em}{}
-\titleformat{\subsection}
-  {\normalfont\large\bfseries\color{nsteal}}{\thesubsection}{1em}{}
+  {\normalfont\LARGE\bfseries}{\chaptertitlename\ \thechapter}{3pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{-35pt}{12pt}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
 
+% --- Header and Footer ---
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small UCS503P -- Software Engineering Project}
-\fancyhead[R]{\small NurseSync AI Prototype Report}
+\fancyhead[L]{\small\sffamily UCS503P - Software Engineering Project}
+\fancyhead[R]{\small\sffamily NurseSync AI Prototype Report}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
-% ---------------------------------------------------------------------------
-% Helper: architecture / pipeline boxes
-% ---------------------------------------------------------------------------
+% --- Hyperref Setup ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=teal!70!black,
+    urlcolor=blue!60!black
+}
+
+% =========================================================================
+% TIKZ STYLES
+% =========================================================================
 \tikzset{
-  block/.style={rectangle, rounded corners=2pt, draw=nsteal, fill=nstealfill,
-    thick, minimum width=3.6cm, minimum height=1.05cm, align=center,
-    font=\small},
-  navyblock/.style={rectangle, rounded corners=2pt, draw=nsnavy, fill=white,
-    thick, minimum width=3.6cm, minimum height=1.05cm, align=center,
-    font=\small},
-  amberblock/.style={rectangle, rounded corners=2pt, draw=nsamber, fill=nsamberfill,
-    thick, minimum width=3.6cm, minimum height=1.05cm, align=center,
-    font=\small},
-  arrlabel/.style={font=\scriptsize, midway, above, text width=2.4cm, align=center},
-  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=nsgrey},
+    box_wide_blue/.style={
+        rectangle, rounded corners=4pt, draw=blue!70!black, line width=0.85pt,
+        top color=blue!6, bottom color=blue!15,
+        minimum width=8.5cm, minimum height=0.90cm,
+        align=center, font=\sffamily\footnotesize\bfseries, drop shadow={opacity=0.10}
+    },
+    box_wide_red/.style={
+        rectangle, rounded corners=4pt, draw=red!70!black, line width=0.85pt,
+        top color=red!6, bottom color=red!16,
+        minimum width=8.5cm, minimum height=0.90cm,
+        align=center, font=\sffamily\footnotesize\bfseries, drop shadow={opacity=0.10}
+    },
+    box_wide_green/.style={
+        rectangle, rounded corners=4pt, draw=green!60!black, line width=0.85pt,
+        top color=green!6, bottom color=green!16,
+        minimum width=8.5cm, minimum height=0.90cm,
+        align=center, font=\sffamily\footnotesize\bfseries, drop shadow={opacity=0.10}
+    },
+    box_mid_teal/.style={
+        rectangle, rounded corners=4pt, draw=teal!70!black, line width=0.85pt,
+        top color=teal!6, bottom color=teal!15,
+        minimum width=5.2cm, minimum height=0.95cm,
+        align=center, font=\sffamily\footnotesize\bfseries, drop shadow={opacity=0.10}
+    },
+    box_mid_amber/.style={
+        rectangle, rounded corners=4pt, draw=orange!75!black, line width=0.85pt,
+        top color=orange!8, bottom color=yellow!18,
+        minimum width=5.2cm, minimum height=0.95cm,
+        align=center, font=\sffamily\footnotesize\bfseries, drop shadow={opacity=0.10}
+    },
+    pipe_arrow/.style={
+        ->, >=Stealth, thick, draw=black!80, line width=0.95pt
+    },
+    lbl/.style={
+        font=\sffamily\scriptsize\bfseries, text=black!90, fill=white,
+        draw=gray!30, line width=0.4pt, inner sep=2pt, rounded corners=1.5pt
+    }
 }
 
 \begin{document}
 
-% ===========================================================================
+% =========================================================================
 % TITLE PAGE
-% ===========================================================================
+% =========================================================================
 \begin{titlepage}
-\centering
-\vspace*{0.6cm}
-{\large UCS503P -- Software Engineering Project}\\[2pt]
-{\large Academic Year 2026--2027}\\[1.4cm]
+    \centering
+    \vspace*{0.5cm}
 
-{\Huge\bfseries\color{nsnavy} NurseSync AI}\\[6pt]
-{\Large Voice-Driven Nurse Shift Handoff System}\\[10pt]
-{\large\itshape Offline Speech Capture and On-Premise Transcription for Clinical Handoffs}\\[1.6cm]
+    {\Large\bfseries UCS503P -- Software Engineering Project}\\[0.3cm]
+    {\large Academic Year 2026--2027}\\[1.5cm]
 
-\begin{minipage}{0.75\textwidth}
-\centering
-{\large Submitted by:}\\[8pt]
-\begin{tabular}{@{}l l@{}}
-1024030732 & Shivansh Sharma \\
-1024030950 & Ishaan Bhalla \\
-1024030941 & Pushp Batheja \\
-\end{tabular}\\[10pt]
-{\normalsize B.E. Third Year, Computer Science \& Engineering}
-\end{minipage}
+    {\Huge\bfseries NurseSync AI: Voice-Driven Nurse Shift Handoff System}\\[0.4cm]
+    {\large\textit{Offline Speech Capture and On-Premise Transcription for Clinical Handoffs}}\\[2.0cm]
 
-\vspace{1.4cm}
-{\large Submitted to:}\\[6pt]
-{\large \textit{[Academic Supervisor Name]}}\\
-{\normalsize Department of Computer Science and Engineering}
+    {\large\textbf{Submitted by:}}\\[0.3cm]
+    \begin{tabular}{ll}
+        \textbf{1024030732} & Shivansh Sharma \\
+        \textbf{1024030950} & Ishaan Bhalla \\
+        \textbf{1024030941} & Pushp Batheja \\
+    \end{tabular}\\[0.5cm]
+    {\normalsize\textbf B.E. Third Year, Computer Science \& Engineering}\\[1.6cm]
 
-\vfill
+    {\large\textbf{Submitted to:}}\\[0.2cm]
+    {\large\textbf{Dr. Jeelani Asif}}\\[0.1cm]
+    {\normalsize Department of Computer Science and Engineering}\\[1.2cm]
 
-{\large\bfseries Prototype-Stage Evaluation Report}\\[10pt]
-{\normalsize Computer Science and Engineering Department}\\
-{\normalsize Thapar Institute of Engineering and Technology, Patiala}
+    \vfill
+    {\normalsize\textbf{Mid-Semester Evaluation Report}}\\[0.15cm]
+    {\normalsize\textbf{Computer Science and Engineering Department}}\\[0.1cm]
+    {\normalsize Thapar Institute of Engineering and Technology, Patiala}\\[0.4cm]
 \end{titlepage}
 
-% ===========================================================================
+% =========================================================================
 % TABLE OF CONTENTS
-% ===========================================================================
+% =========================================================================
 \pagenumbering{roman}
 \tableofcontents
-\clearpage
+\newpage
 \pagenumbering{arabic}
 
-% ===========================================================================
-% CHAPTER 1 -- INTRODUCTION
-% ===========================================================================
+% =========================================================================
+% CHAPTER 1: INTRODUCTION
+% =========================================================================
 \chapter{Introduction}
 
 \section{Background and Context}
+Nursing shift handoff is the point at which responsibility for a patient's care passes from one clinician to the next, and it is the point at which clinically important information is most likely to be lost. The handoff is spoken, at the bedside or the nurses' station, under time pressure, and nothing is written down until later, if at all. The Joint Commission identifies inadequate hand-off communication as a recurring contributor to preventable patient harm~\cite{joint-commission}.
 
-Nursing shift handoff is the point at which responsibility for a patient's
-care transfers from one clinician to the next. It is also, by a wide margin,
-the point at which clinically important information is most likely to be
-lost. The handoff is conducted verbally, at the bedside or the nurses'
-station, under time pressure, at the end of a shift -- and nothing is
-written down until later, if at all. The Joint Commission's Sentinel Event
-Alert on hand-off communication identifies this transfer as a recurring
-contributor to preventable patient harm~\cite{joint-commission}, and the
-underlying reason is structural rather than a matter of individual
-carelessness: the two documentation options available to a nurse both fail
-in practice. A free-text note typed after the fact is fast but is written
-from memory, after the details have already begun to fade. A structured
-digital form captures the right fields but takes too long to complete
-mid-shift, so it is skipped under pressure.
+The two documentation options open to a nurse both fail in practice: a free-text note typed afterwards is written from fading memory, and a structured digital form captures the right fields but takes too long to complete mid-shift, so it is skipped under pressure.
 
 \subsection{Problem Statement}
+There is a gap between how a nurse naturally communicates a handoff, by speaking, and how it is expected to end up: as a written, structured, searchable record. Voice notes are fast but remain unsearchable audio files, and structured entry is searchable but too slow to use consistently. Because a handoff contains protected health information, sending the audio to a third-party cloud service is also unacceptable to most institutions.
 
-There is a specific gap between how a nurse naturally communicates a
-handoff -- by speaking -- and how that information is expected to end up:
-as a written, structured, retrievable clinical record. Existing systems
-force a choice between the two. Voice notes are fast to produce but exist
-only as an unsearchable audio file. Structured entry produces a searchable
-record but is too slow to use consistently.
-
-NurseSync AI addresses this gap directly: the nurse continues to speak the
-handoff exactly as they already do, and an on-premise speech recognition
-pipeline converts that spoken handoff into an editable, reviewable text
-record automatically. Because a handoff necessarily contains protected
-patient health information, the transcription step runs entirely on
-infrastructure the institution controls -- no audio or transcript is sent
-to an external service at any point in the pipeline described in this
-report.
+\textbf{NurseSync AI} closes this gap: the nurse speaks the handoff exactly as before, and an on-premise speech recognition pipeline converts it into an editable, reviewable text record. No audio or transcript leaves the institution's own infrastructure at any point in the pipeline described in this report.
 
 \section{Project Objectives}
-
-The prototype-stage objectives of the NurseSync AI project, stated in
-SMART terms, are as follows.
-
-\begin{enumerate}[leftmargin=1.6cm]
-  \item \textbf{Hands-Free Voice Capture:} Capture a spoken handoff directly
-    in the browser using the \texttt{MediaRecorder} API, with no installed
-    client application, so that a nurse can begin recording within one tap
-    at the patient's bedside.
-  \item \textbf{On-Premise Speech Recognition:} Transcribe the captured
-    audio to text using a speech recognition model that runs entirely on
-    local CPU hardware, with no dependency on a third-party cloud API, so
-    that protected health information never leaves the institution's own
-    infrastructure.
-  \item \textbf{Multilingual Recognition:} Support transcription in
-    English and at least five major Indian languages, with automatic
-    language detection as the default mode, reflecting the linguistic
-    reality of an Indian hospital ward.
-  \item \textbf{Reviewable Output:} Return every transcript to the nurse in
-    an editable form prior to it being saved, so that automated recognition
-    assists the clinician rather than silently overwriting the clinical
-    record.
+The prototype-stage SMART (Specific, Measurable, Achievable, Relevant, Time-bound) objectives of NurseSync AI comprise:
+\begin{enumerate}
+    \item \textbf{Hands-Free Voice Capture:} Capture a spoken handoff in the browser using the \texttt{MediaRecorder} API, with no installed client, so a nurse can begin recording with one tap.
+    \item \textbf{On-Premise Speech Recognition:} Transcribe the audio with a model that runs entirely on local CPU hardware, with no third-party cloud API.
+    \item \textbf{Multilingual Recognition:} Support English and at least five major Indian languages, with automatic language detection as the default.
+    \item \textbf{Reviewable Output:} Return every transcript in an editable form before it is saved, so that recognition assists the clinician rather than silently writing the record.
 \end{enumerate}
 
-% ===========================================================================
-% CHAPTER 2 -- METHODOLOGY AND DESIGN
-% ===========================================================================
+% =========================================================================
+% CHAPTER 2: METHODOLOGY AND DESIGN
+% =========================================================================
 \chapter{Methodology and Design}
 
 \section{System Architecture}
-
 \subsection{High-Level Design}
-
-The prototype described in this report is organised into three layers: the
-\textbf{Client Capture Layer} running in the nurse's browser, the
-\textbf{Transcription API} built on FastAPI, and the \textbf{Speech
-Recognition Engine} running as an in-process, cached model. Figure~2.1
-illustrates the high-level architecture and the direction of data flow
-between these layers.
+The prototype is organised into three layers: the \textbf{Client Capture Layer} in the nurse's browser, the \textbf{Transcription API} built on FastAPI, and the \textbf{Speech Recognition Engine}, an in-process cached model. Figure~\ref{fig:arch} shows the architecture and the direction of data flow.
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{\begin{tikzpicture}[node distance=2.1cm and 1.1cm]
+\resizebox{0.92\linewidth}{!}{
+\begin{tikzpicture}[>=Stealth, font=\sffamily\small]
 
-\node[block, minimum width=9.6cm] (client)
-  {\textbf{Client Capture Layer}\\ HTML / CSS / JavaScript \; $\cdot$ \; \texttt{MediaRecorder} API};
+    \node[box_wide_blue] (client) at (0, 0) {
+        \textbf{Client Capture Layer}\\
+        \scriptsize HTML / CSS / JavaScript $\bullet$ MediaRecorder API $\bullet$ Language Selector
+    };
 
-\node[navyblock, minimum width=9.6cm, below=of client]
-  (api) {\textbf{Transcription API}\\ FastAPI \; $\cdot$ \; Uvicorn \; $\cdot$ \; multipart upload handling};
+    \node[box_wide_blue] (api) at (0, -1.9) {
+        \textbf{Transcription API}\\
+        \scriptsize FastAPI $\bullet$ Uvicorn $\bullet$ Multipart Upload Handling
+    };
 
-\node[amberblock, minimum width=9.6cm, below=of api]
-  (engine) {\textbf{Speech Recognition Engine}\\ faster-whisper (base, int8) \; $\cdot$ \; cached in memory};
+    \node[box_wide_red] (engine) at (0, -3.8) {
+        \textbf{Speech Recognition Engine}\\
+        \scriptsize faster-whisper (base, int8) $\bullet$ Model Cached in Memory $\bullet$ CPU Only
+    };
 
-\node[block, minimum width=9.6cm, below=of engine]
-  (store) {\textbf{Local Storage}\\ Recorded clips on disk \; $\cdot$ \; transcript history in browser};
+    \node[box_wide_green] (store) at (0, -5.6) {
+        \textbf{Local Storage}\\
+        \scriptsize Recorded Clips on Disk $\bullet$ Transcript History in Browser
+    };
 
-\draw[arr] (client.south) -- node[arrlabel, text width=7.5cm, font=\scriptsize]
-  {[1] \texttt{POST /transcribe} -- audio clip + optional language code} (api.north);
-\draw[arr] (api.south) -- node[arrlabel, text width=7.5cm, font=\scriptsize]
-  {[2] audio file path handed to the cached model} (engine.north);
-\draw[arr] (engine.south) -- node[arrlabel, text width=7.5cm, font=\scriptsize]
-  {[3] transcript, detected language, confidence} (store.north);
-\draw[arr] ([xshift=2.6cm]store.east) to[out=0,in=0]
-  node[arrlabel, text width=2.2cm, right] {[4] JSON response} ([xshift=2.6cm]api.east);
+    \draw[pipe_arrow] (client) -- node[lbl, right=4pt] {[1] POST /transcribe: audio clip + language code} (api);
+    \draw[pipe_arrow] (api) -- node[lbl, right=4pt] {[2] Saved clip path passed to the cached model} (engine);
+    \draw[pipe_arrow] (engine) -- node[lbl, right=4pt] {[3] Transcript, detected language, confidence} (store);
 
-\end{tikzpicture}}
-\caption{NurseSync AI -- High-Level Speech Capture and Transcription Architecture}
+\end{tikzpicture}
+}
+\caption{NurseSync AI High-Level Speech Capture and Transcription Architecture}
+\label{fig:arch}
 \end{figure}
 
-The audio clip and its resulting transcript never leave this pipeline. No
-network call in this architecture is made to a service outside the machine
-running the FastAPI process, which is the direct implementation of the
-on-premise objective stated in Section~1.2.
-
 \subsection{Technical Stack}
-
-The implementation stack was chosen to keep the prototype dependency-light
-and fully reproducible on a single laptop with no GPU.
-
+The stack was chosen to keep the prototype dependency-light and reproducible on a single laptop with no GPU:
 \begin{itemize}
-  \item \textbf{Backend Runtime \& API:} Python 3.12, FastAPI, and Uvicorn,
-    with \texttt{python-multipart} handling file uploads.
-  \item \textbf{Speech Recognition:} faster-whisper -- a CTranslate2-based
-    reimplementation of OpenAI's Whisper~\cite{whisper-paper} that supports
-    quantised CPU inference~\cite{ctranslate2}.
-  \item \textbf{Audio Capture:} Browser-native \texttt{MediaRecorder} API,
-    requiring no client-side installation.
-  \item \textbf{Frontend UI:} HTML, CSS and vanilla JavaScript, with
-    \texttt{fetch} and \texttt{FormData} used for the upload.
-  \item \textbf{Local Development Security:} \texttt{mkcert}, used to serve
-    the demo over a locally-trusted HTTPS certificate, since browsers only
-    expose microphone access (\texttt{getUserMedia}) on a secure context.
+    \item \textbf{Backend Runtime \& API:} Python 3.12, FastAPI and Uvicorn, with \texttt{python-multipart} for file uploads.
+    \item \textbf{Speech Recognition:} faster-whisper, a CTranslate2 reimplementation of OpenAI's Whisper~\cite{whisper-paper} with quantised CPU inference~\cite{ctranslate2}.
+    \item \textbf{Audio Capture:} Browser-native \texttt{MediaRecorder} API; no client-side installation.
+    \item \textbf{Frontend UI:} HTML, CSS and vanilla JavaScript, using \texttt{fetch} and \texttt{FormData}.
+    \item \textbf{Local Development Security:} \texttt{mkcert} for a locally trusted HTTPS certificate, since browsers expose the microphone only on a secure context.
 \end{itemize}
 
 \section{Implementation Details}
-
 \subsection{Module 1: Voice Capture and Upload}
-
-The capture module runs entirely client-side. On tapping \textit{Record
-Handoff}, the browser requests microphone access via
-\texttt{navigator.mediaDevices.getUserMedia}, and a \texttt{MediaRecorder}
-instance begins encoding the incoming audio stream into WebM chunks. On
-\textit{Stop}, every microphone track is explicitly released, the
-recorded chunks are concatenated into a single audio blob, and the blob is
-attached to a \texttt{FormData} object under the field name \texttt{audio},
-together with the currently-selected language code under the field name
-\texttt{language} when the nurse has not left the selector on
-auto-detect. Figure~2.2 traces this pipeline from the tap event through to
-the network request leaving the browser.
+The capture module runs entirely in the browser. On \textit{Record Handoff} it requests the microphone through \texttt{getUserMedia} and a \texttt{MediaRecorder} encodes the stream into WebM chunks. On \textit{Stop}, every microphone track is released, the chunks are joined into one blob, and the blob is sent as a \texttt{FormData} field named \texttt{audio}, together with a \texttt{language} field when the nurse has chosen a language (Figure~\ref{fig:capture_flow}).
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{\begin{tikzpicture}[node distance=0.55cm and 0.55cm]
+\resizebox{0.95\linewidth}{!}{
+\begin{tikzpicture}[>=Stealth, node distance=1.0cm]
+    \node[box_mid_teal, minimum width=3.4cm] (tap) at (0, 0) {Tap\\Record Handoff};
+    \node[box_mid_teal, minimum width=3.4cm] (perm) at (5.0, 0) {Request\\Microphone Access};
+    \node[box_mid_teal, minimum width=3.4cm] (rec) at (10.0, 0) {MediaRecorder\\Encodes WebM};
 
-\node[block] (tap) {Tap \\ \textit{Record Handoff}};
-\node[block, right=of tap] (perm) {Request mic. \\ access};
-\node[block, right=of perm] (rec) {\texttt{MediaRecorder} \\ encodes WebM};
-\node[block, right=of rec] (stop) {Tap \textit{Stop}; \\ release tracks};
-\node[navyblock, below=1.1cm of rec] (blob)
-  {Chunks joined into one \texttt{Blob} (\texttt{audio/webm})};
-\node[amberblock, below=of blob] (form)
-  {\texttt{FormData}: \texttt{audio} + \texttt{language}};
-\node[block, below=of form, minimum width=6cm]
-  (send) {\texttt{fetch(POST /transcribe)}};
+    \node[box_wide_green, minimum width=3.4cm] (send) at (0, -1.8) {fetch(POST)\\/transcribe};
+    \node[box_mid_amber, minimum width=3.4cm] (form) at (5.0, -1.8) {FormData\\audio + language};
+    \node[box_wide_blue, minimum width=3.4cm] (blob) at (10.0, -1.8) {Stop; Release Tracks;\\Join Chunks to Blob};
 
-\draw[arr] (tap) -- (perm);
-\draw[arr] (perm) -- (rec);
-\draw[arr] (rec) -- (stop);
-\draw[arr] (stop.south) |- (blob.east);
-\draw[arr] (blob) -- (form);
-\draw[arr] (form) -- (send);
-
-\end{tikzpicture}}
+    \draw[pipe_arrow] (tap) -- (perm);
+    \draw[pipe_arrow] (perm) -- (rec);
+    \draw[pipe_arrow] (rec) -- (blob);
+    \draw[pipe_arrow] (blob) -- (form);
+    \draw[pipe_arrow] (form) -- (send);
+\end{tikzpicture}
+}
 \caption{Voice Capture and Upload Pipeline}
+\label{fig:capture_flow}
 \end{figure}
 
 \subsection{Module 2: Transcription Engine}
-
-The transcription module is a single FastAPI endpoint,
-\texttt{POST /transcribe}, that accepts the uploaded audio as a required
-file field and the language code as an optional form field. The uploaded
-clip is written to disk under a UUID-prefixed filename inside a
-\texttt{recordings/} directory, so that concurrent uploads never overwrite
-one another. The path is then handed to the faster-whisper model for
-recognition.
-
-The recognition model is loaded exactly once, into a module-level global,
-the first time the endpoint is called, and every subsequent request reuses
-the already-loaded instance. This design choice exists because constructing
-a Whisper model involves loading several hundred megabytes of weights into
-memory, a step that measurably takes on the order of ten to twenty seconds;
-without caching, every single transcription would pay that cost, which is
-unworkable for a live clinical workflow. The model itself is configured as
-the \texttt{base} size, running on CPU with \texttt{int8} quantisation --
-a configuration chosen to keep memory footprint and inference time low
-enough to run on ordinary laptop hardware with no dedicated GPU. Decoding
-uses beam search with a beam width of five, trading a small amount of
-latency for improved transcription accuracy on clinical vocabulary.
-
-The endpoint returns a JSON object containing the concatenated transcript
-text, the language the model detected (or the language explicitly
-requested), and the model's confidence in that language identification.
-Any failure during transcription -- a corrupt upload, an unsupported audio
-codec -- is caught and returned as a structured HTTP~500 response carrying
-a human-readable \texttt{detail} field, which the frontend displays
-directly to the user rather than failing silently. Figure~2.3 traces this
-server-side pipeline.
+The transcription module is a single FastAPI endpoint, \texttt{POST /transcribe}, that accepts the clip and an optional ISO-639-1 language code. The clip is saved under a UUID-prefixed name so concurrent uploads never collide, then passed to the faster-whisper model, which is loaded once into a module-level variable and reused (beam size 5). The segment texts are joined and returned as JSON with the transcript, the detected language and its probability. A failure is returned as an HTTP~500 response with a readable \texttt{detail} message that the frontend shows to the nurse (Figure~\ref{fig:transcribe_flow}). Because Whisper is multilingual by design, English, Hindi, Punjabi, Tamil, Telugu and Bengali all work through the same \texttt{language} parameter, which satisfies Objective~3 without a separate model per language.
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{\begin{tikzpicture}[node distance=0.55cm and 0.55cm]
+\resizebox{0.95\linewidth}{!}{
+\begin{tikzpicture}[>=Stealth, node distance=1.0cm]
+    \node[box_mid_amber, minimum width=3.4cm] (recv) at (0, 0) {Receive\\Multipart Upload};
+    \node[box_mid_amber, minimum width=3.4cm] (save) at (5.0, 0) {Save to Disk\\(UUID-Prefixed)};
+    \node[box_mid_amber, minimum width=3.4cm] (cache) at (10.0, 0) {Model Loaded?\\Load Once if Not};
 
-\node[block] (recv) {Receive \\ multipart upload};
-\node[block, right=of recv] (save) {Save to disk \\ (UUID-prefixed)};
-\node[navyblock, right=of save] (cache)
-  {Model already \\ loaded?};
-\node[amberblock, below=1.0cm of cache] (load) {Load faster-whisper \\ (base, int8) -- once};
-\node[block, right=of cache] (infer)
-  {\texttt{model.transcribe()} \\ beam size = 5};
-\node[block, right=of infer] (join)
-  {Join segment text \\ into transcript};
-\node[navyblock, below=1.1cm of join, minimum width=6.6cm]
-  (resp) {JSON: transcript, detected language, confidence};
+    \node[box_wide_green, minimum width=3.4cm] (resp) at (0, -1.8) {JSON Response\\(Transcript, Language)};
+    \node[box_wide_blue, minimum width=3.4cm] (join) at (5.0, -1.8) {Join Segment Text\\into Transcript};
+    \node[box_wide_red, minimum width=3.4cm] (infer) at (10.0, -1.8) {model.transcribe()\\Beam Size 5};
 
-\draw[arr] (recv) -- (save);
-\draw[arr] (save) -- (cache);
-\draw[arr] (cache) -- node[arrlabel, text width=1.6cm]{no} (load);
-\draw[arr] (load.east) -| ([xshift=0cm]infer.south);
-\draw[arr] (cache) -- node[arrlabel, text width=1.6cm]{yes} (infer);
-\draw[arr] (infer) -- (join);
-\draw[arr] (join.south) |- (resp.north);
-
-\end{tikzpicture}}
+    \draw[pipe_arrow] (recv) -- (save);
+    \draw[pipe_arrow] (save) -- (cache);
+    \draw[pipe_arrow] (cache) -- (infer);
+    \draw[pipe_arrow] (infer) -- (join);
+    \draw[pipe_arrow] (join) -- (resp);
+\end{tikzpicture}
+}
 \caption{Server-Side Transcription Pipeline}
+\label{fig:transcribe_flow}
 \end{figure}
 
-Multilingual support required no additional integration work: the
-underlying Whisper architecture is inherently multilingual across
-approximately 99 languages, so English, Hindi, Punjabi, Tamil, Telugu and
-Bengali are all available through the same \texttt{language} parameter,
-satisfying Objective~3 in Section~1.2 without a separate model per
-language.
-
-% ===========================================================================
-% CHAPTER 3 -- RESULTS AND EVALUATION
-% ===========================================================================
+% =========================================================================
+% CHAPTER 3: RESULTS AND EVALUATION
+% =========================================================================
 \chapter{Results and Evaluation}
 
 \section{Testing Methodology}
-
-Evaluation of the prototype followed a two-tier approach appropriate to
-its current scope.
-
+Testing followed a two-tier approach that suits the prototype's scope:
 \begin{enumerate}
-  \item \textbf{Functional End-to-End Testing:} The complete pipeline --
-    browser recording, upload, transcription, and display of the returned
-    transcript -- was exercised repeatedly across English and multiple
-    Indian-language recordings, confirming a consistent \texttt{200~OK}
-    response and a non-empty, readable transcript in each case.
-  \item \textbf{Failure-Path Testing:} The backend was deliberately stopped
-    mid-session to confirm that the frontend surfaces the resulting network
-    failure as a readable \texttt{Transcription failed} message rather than
-    an unexplained blocked control.
+    \item \textbf{Functional End-to-End Testing:} The full pipeline (recording, upload, transcription and display) was run repeatedly in English and several Indian languages, each time returning \texttt{200 OK} and a readable, non-empty transcript.
+    \item \textbf{Failure-Path Testing:} The backend was stopped mid-session to confirm that the frontend shows a readable \texttt{Transcription failed} message instead of an unexplained blocked control.
 \end{enumerate}
+Word error rate and latency over a large sample have not been measured and are planned for the next phase (Figure~\ref{fig:testing}).
 
-Formal quantitative benchmarking -- word error rate against an annotated
-clinical transcript set, and statistically averaged latency across a large
-sample of recordings -- has not yet been carried out, and is scheduled as
-part of the next development phase rather than reported here as an
-established figure.
+\begin{figure}[H]
+\centering
+\resizebox{0.62\linewidth}{!}{
+\begin{tikzpicture}[>=Stealth, node distance=1.0cm]
+    \node[box_mid_teal, minimum width=3.4cm] (t1) at (0, 1.0) {End-to-End Test\\(Record to Transcript)};
+    \node[box_mid_teal, minimum width=3.4cm] (t2) at (4.5, 1.0) {Failure-Path Test\\(Backend Stopped)};
+    \node[box_mid_amber, minimum width=3.4cm] (t3) at (9.0, 1.0) {WER Benchmark\\(Planned)};
+    \node[box_wide_green, minimum width=6.0cm] (t4) at (4.5, -0.5) {Verification Status of the Prototype};
 
-\section{Performance Observations}
+    \draw[pipe_arrow] (t1) |- (t4);
+    \draw[pipe_arrow] (t2) -- (t4);
+    \draw[pipe_arrow, dashed] (t3) |- (t4);
+\end{tikzpicture}
+}
+\caption{Testing Framework (dashed: planned)}
+\label{fig:testing}
+\end{figure}
 
-Table~3.1 summarises what has been verified about the prototype at this
-stage, distinguishing a functional pass/fail result from a number that has
-actually been measured. This distinction is deliberate: a prototype-stage
-report should not present an informal observation as a benchmark.
+\section{Performance Metrics}
+Table~\ref{tab:metrics} separates what is verified from what is only observed or not yet measured.
 
 \begin{table}[H]
 \centering
 \small
-\begin{tabular}{@{}p{3.6cm}p{4.4cm}p{3.6cm}c@{}}
+\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{6.2cm}c}
 \toprule
-\textbf{Evaluation Metric} & \textbf{Target Specification} & \textbf{Prototype Status} & \textbf{Verified} \\
+\textbf{Evaluation Metric} & \textbf{Target Specification} & \textbf{Achieved (Prototype)} & \textbf{Status} \\
 \midrule
-End-to-end pipeline & Record $\rightarrow$ transcribe $\rightarrow$ display & Functioning, repeated multilingual runs & Yes \\
-Cold-start model load & One-time cost on first request & Approx.\ 10--20\,s, observed & Yes \\
-Warm transcription latency & $\leq$ 5\,s for a typical handoff clip & Observed informally, not statistically sampled & Partial \\
-Language coverage & $\geq$ 6 (English + 5 Indian languages) & 6 languages plus auto-detect & Yes \\
-Word error rate (WER) & $\leq$ 15\% on clinical speech & Not yet measured -- requires an annotated test set & No \\
-Failure handling & Readable error on backend failure & Confirmed via deliberate server shutdown & Yes \\
+End-to-end pipeline & Record, transcribe, display & Working in repeated multilingual runs & Verified \\
+Cold-start model load & One-time cost on first request & About 10--20\,s, observed & Verified \\
+Warm transcription latency & $\le 5\,\text{s}$ for a typical clip & Observed informally, not sampled & Partial \\
+Language coverage & $\ge 6$ languages & 6 languages plus auto-detect & Verified \\
+Word error rate & $\le 15\%$ on clinical speech & Not measured; needs an annotated test set & Not yet \\
+Failure handling & Readable error on failure & Confirmed by stopping the server & Verified \\
 \bottomrule
 \end{tabular}
-\caption{NurseSync AI Prototype -- Verification Status of Speech Recognition Pipeline}
+\caption{NurseSync AI Prototype Verification Summary}
+\label{tab:metrics}
 \end{table}
 
 \section{Analysis}
+The pipeline meets its functional objectives: recorded audio is transcribed by a local model and returned for review, and a backend failure is reported rather than hidden. The main challenge was latency, not accuracy: loading the model once at first use turned a recurring ten-to-twenty-second penalty into a one-time cost. The clearest gap is the missing accuracy benchmark, which is carried forward in Section~\ref{sec:future}.
 
-The speech capture and transcription pipeline meets its functional
-objectives: audio recorded in the browser is reliably transcribed by a
-locally-running model, returned to the user for review, and the interface
-degrades gracefully rather than silently when the backend is unavailable.
-The multilingual objective in particular required no additional
-engineering effort beyond exposing the language parameter, since it is an
-inherent property of the underlying Whisper architecture.
-
-The primary engineering challenge encountered during this phase was not
-recognition accuracy but latency management: without caching the loaded
-model across requests, every transcription incurred the full model-loading
-cost, which would have made the prototype unusable in a live demonstration.
-Resolving this by loading the model once into a module-level global
-converted a recurring ten-to-twenty-second penalty on every request into a
-one-time cost paid only at server start-up.
-
-The clearest gap between the current prototype and a deployment-ready
-system is the absence of formal accuracy benchmarking. A functional
-end-to-end pass demonstrates that the pipeline works; it does not establish
-how reliably the transcript matches what a nurse actually said, which is
-the figure that would matter to a clinical safety reviewer. This is
-recorded explicitly in Table~3.1 rather than omitted, and is carried
-forward as the first item in Section~4.3.
-
-% ===========================================================================
-% CHAPTER 4 -- CONCLUSION
-% ===========================================================================
+% =========================================================================
+% CHAPTER 4: CONCLUSION
+% =========================================================================
 \chapter{Conclusion}
 
 \section{Summary of Work}
-
-During the first half of the project lifecycle, the team completed the
-system modelling deliverables -- a Level~0 and Level~1 Data Flow Diagram, a
-UML use case diagram, an Entity-Relationship diagram, and a UML activity
-diagram -- and, in parallel, engineered a functional speech capture and
-transcription prototype. This report has covered the second of these: a
-browser-based voice capture interface, a FastAPI transcription endpoint,
-and an on-premise, cached faster-whisper recognition engine supporting
-automatic multilingual detection.
+During the first half of the project lifecycle, the team completed the system models (use case diagram, Level~0 and Level~1 data flow diagrams, an entity-relationship diagram and an activity diagram) and built a working speech capture and transcription prototype: a browser-based voice capture interface, a FastAPI transcription endpoint and an on-premise, cached faster-whisper engine with automatic language detection.
 
 \section{Key Findings}
-
 \begin{enumerate}
-  \item \textbf{Caching is the dominant latency factor.} The gap between an
-    unusable prototype and a responsive one was not the choice of
-    recognition model but whether that model was reloaded per request.
-  \item \textbf{Multilingual support was effectively free.} Because
-    Whisper is multilingual by architecture, supporting six languages
-    required exposing one parameter rather than integrating six models.
-  \item \textbf{On-premise inference is practical on ordinary hardware.}
-    A quantised \texttt{base} model on CPU produces usable transcripts
-    without requiring GPU infrastructure, which matters for realistic
-    hospital ward deployment.
+    \item \textbf{Caching Dominates Latency:} The gap between an unusable prototype and a responsive one was whether the model was reloaded per request, not which model was chosen.
+    \item \textbf{Multilingual Support Was Cheap:} Whisper is multilingual by design, so six languages needed one parameter rather than six models.
+    \item \textbf{On-Premise Inference Is Practical:} A quantised \texttt{base} model on a CPU gives usable transcripts without GPU hardware.
 \end{enumerate}
 
 \section{Future Work and Recommendations}
-
-For the remainder of the project, the team intends to extend the prototype
-described in this report along the following lines.
-
+\label{sec:future}
+For the final project phase, the team will:
 \begin{enumerate}
-  \item Persist transcribed handoffs to the PostgreSQL schema already
-    specified in the project's Entity-Relationship diagram, replacing the
-    current browser-local storage.
-  \item Extract structured medical entities (vitals, medications,
-    allergies) from the transcript and generate an automatic SBAR
-    (Situation, Background, Assessment, Recommendation) summary, as
-    modelled in the project's activity diagram.
-  \item Formally benchmark word error rate against an annotated set of
-    simulated clinical handoffs, rather than relying on informal
-    end-to-end verification alone.
-  \item Implement the deterioration risk classification component
-    specified in the Entity-Relationship diagram. Replace the
-    current demonstration login with real authentication and
-    role-based access control.
+    \item Persist handoffs to the relational schema in the ER diagram, replacing browser storage.
+    \item Extract vitals, medications and allergies and generate an SBAR summary, as modelled in the activity diagram.
+    \item Measure word error rate on annotated simulated handoffs.
+    \item Add deterioration risk flagging and replace the demonstration login with real authentication and role-based access.
 \end{enumerate}
 
 \section{Final Remarks}
+NurseSync AI shows, at prototype stage, that a fully on-premise speech recognition pipeline is a practical base for structured clinical handoff capture: a nurse speaks as usual and receives an editable transcript without patient data leaving the institution. This report limits its claims to what was built and verified, and lists the remaining components explicitly as future work.
 
-NurseSync AI demonstrates, at prototype stage, that a fully on-premise
-speech recognition pipeline is a practical foundation for structured
-clinical handoff capture: a nurse can speak a handoff exactly as they
-naturally would, and receive back an editable transcript without any
-patient data leaving the institution's own infrastructure. This report has
-scoped its claims to what has been built and verified in the speech capture
-and transcription pipeline; the remaining components of the system design
-are carried forward explicitly as future work in Section~4.3, rather than
-presented as complete.
-
-% ===========================================================================
+% =========================================================================
 % BIBLIOGRAPHY
-% ===========================================================================
-\begin{thebibliography}{9}
-
+% =========================================================================
+\begin{thebibliography}{99}
 \bibitem{nursesync-tech-report}
-S. Sharma, I. Bhalla, and P. Batheja, ``NurseSync AI: Voice-Driven Nurse
-Shift Handoff System,'' Thapar Institute of Engineering and Technology,
-Tech. Rep. UCS503P-2026, 2026.
+S.~Sharma, I.~Bhalla, and P.~Batheja, ``NurseSync AI: Voice-Driven Nurse Shift Handoff System,'' \textit{Thapar Institute of Engineering and Technology}, Tech. Rep. UCS503P-2026, 2026.
 
 \bibitem{whisper-paper}
-A. Radford, J. W. Kim, T. Xu, G. Brockman, C. McLeavey, and I. Sutskever,
-``Robust Speech Recognition via Large-Scale Weak Supervision,'' OpenAI,
-2022.
+A.~Radford \textit{et al.}, ``Robust Speech Recognition via Large-Scale Weak Supervision,'' OpenAI, 2022.
 
 \bibitem{ctranslate2}
-G. Klein, ``CTranslate2: Fast Inference Engine for Transformer Models,''
-OpenNMT Project, 2023.
+G.~Klein, ``CTranslate2: Fast Inference Engine for Transformer Models,'' OpenNMT Project, 2023.
 
 \bibitem{joint-commission}
-The Joint Commission, ``Sentinel Event Alert 58: Inadequate Hand-off
-Communication,'' 2017.
-
+The Joint Commission, ``Sentinel Event Alert 58: Inadequate Hand-off Communication,'' 2017.
 \end{thebibliography}
 
 \end{document}
