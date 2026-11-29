@@ -309,53 +309,46 @@ Log in as a nurse, open a patient on the nurse's ward, and press **Record Handof
 
 ## :triangular_ruler: Design Diagrams
 
-All eight diagrams below are rendered from the PDFs in `docs/Diagrams/<Name>/`; click a PDF button for the full-resolution vector file.
+All eight diagrams below are embedded directly from the PDFs in `docs/Diagrams/<Name>/`; if your browser does not show an embedded PDF, a PNG render is displayed instead. Use the PDF button to open the file.
 
 ### Use Case Diagram
-![Use case diagram](assets/usecase.png)
+<object data="Diagrams/UseCaseDiagram_NurseSync/UseCaseDiagram_NurseSync.pdf#toolbar=0&navpanes=0" type="application/pdf" width="100%" height="620"><img src="assets/usecase.png" alt="Use case diagram"></object>
 
 [:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/UseCaseDiagram_NurseSync/UseCaseDiagram_NurseSync.pdf){ .md-button }
 
 ### Class Diagram
-![Class diagram](assets/class.png)
+<object data="Diagrams/Class_Diagram_NurseSync/Class_Diagram_NurseSync.pdf#toolbar=0&navpanes=0" type="application/pdf" width="100%" height="760"><img src="assets/class.png" alt="Class diagram"></object>
 
 [:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/Class_Diagram_NurseSync/Class_Diagram_NurseSync.pdf){ .md-button }
 
 ### Sequence Diagram - Record, Transcribe, Summarise
-![Sequence diagram](assets/sequence.png)
+<object data="Diagrams/SequenceDiagram_NurseSync/NurseSync_Sequence_Diagram.pdf#toolbar=0&navpanes=0" type="application/pdf" width="100%" height="760"><img src="assets/sequence.png" alt="Sequence diagram"></object>
 
 [:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/SequenceDiagram_NurseSync/NurseSync_Sequence_Diagram.pdf){ .md-button }
 
 ### Collaboration Diagram - Record, Transcribe, Summarise
-![Collaboration diagram](assets/collaboration.png)
+<object data="Diagrams/CollaborationDiagram_NurseSync/CollaborationDiagram_NurseSync.pdf#toolbar=0&navpanes=0" type="application/pdf" width="100%" height="620"><img src="assets/collaboration.png" alt="Collaboration diagram"></object>
 
 [:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/CollaborationDiagram_NurseSync/CollaborationDiagram_NurseSync.pdf){ .md-button }
 
 ### Activity Diagram
-![Activity diagram](assets/activity.png)
+<object data="Diagrams/NurseSync_Activity_Diagram/NurseSync_Activity_Diagram.pdf#toolbar=0&navpanes=0" type="application/pdf" width="100%" height="900"><img src="assets/activity.png" alt="Activity diagram"></object>
 
 [:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/NurseSync_Activity_Diagram/NurseSync_Activity_Diagram.pdf){ .md-button }
 
 ### Data Flow Diagrams
 
-#### Level 0
-![DFD level 0](assets/dfd0.png)
-
-#### Level 1
-![DFD level 1](assets/dfd1.png)
-
-#### Level 2
-![DFD level 2](assets/dfd2.png)
+<object data="Diagrams/DFDDiagrams_NurseSync/NurseSync_DFD_diagram.pdf#toolbar=0&navpanes=0" type="application/pdf" width="100%" height="900"><img src="assets/dfd0.png" alt="DFD level 0"><img src="assets/dfd1.png" alt="DFD level 1"><img src="assets/dfd2.png" alt="DFD level 2"></object>
 
 [:material-file-pdf-box: PDF (Levels 0, 1, 2)](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/DFDDiagrams_NurseSync/NurseSync_DFD_diagram.pdf){ .md-button }
 
 ### Deployment Diagram
-![Deployment diagram](assets/deployment.png)
+<object data="Diagrams/DeploymentDiagram_NurseSync/DeploymentDiagram_NurseSync.pdf#toolbar=0&navpanes=0" type="application/pdf" width="100%" height="620"><img src="assets/deployment.png" alt="Deployment diagram"></object>
 
 [:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/DeploymentDiagram_NurseSync/DeploymentDiagram_NurseSync.pdf){ .md-button }
 
 ### Entity-Relationship Diagram
-![ER diagram](assets/er.png)
+<object data="Diagrams/NurseSync_ER_Diagram/NurseSync_ER_Diagram.pdf#toolbar=0&navpanes=0" type="application/pdf" width="100%" height="720"><img src="assets/er.png" alt="ER diagram"></object>
 
 [:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/NurseSync_ER_Diagram/NurseSync_ER_Diagram.pdf){ .md-button }
 
