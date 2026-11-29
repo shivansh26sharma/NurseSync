@@ -71,7 +71,7 @@ Shift handoff is the moment a patient is most likely to fall through the cracks.
 
     ---
 
-    Speech recognition supports **English, Hindi, Punjabi, Tamil, Telugu and Bengali** — among roughly 99 languages — with explicit language selection or automatic detection. SBAR structuring and entity extraction work for **English, Hindi and Hinglish** (Hindi mixed with English clinical terms). The whole interface can be switched between English and Hindi.
+    Speech recognition and handoff structuring support **English and Hindi** (including Hindi mixed with English clinical terms, or Hinglish), chosen from a language selector. The whole interface can be switched between English and Hindi.
 
 -   :material-wifi-off: **Offline-Capable Operation**
 
@@ -184,7 +184,7 @@ Everything below was measured by scripts in `code/backend/benchmarks/` and `code
 | **Save-handoff API latency** | 3.73 ms mean | <span class="status-done">Measured</span> | Authenticated request incl. database writes |
 | **Extraction F1, held-out set** | Vitals 95.5%, medications 75.0%, allergies 66.7% | <span class="status-active">Small synthetic set (8)</span> | Development set (24) scores 100% but was used for tuning |
 | **Database** | 11 tables, Alembic migrations | <span class="status-done">Verified on SQLite</span> | PostgreSQL supported via `DATABASE_URL`, not tested |
-| **Hindi/Hinglish extraction F1** | Held-out: vitals 96.6%, medications 85.7%, allergies 77.8% | <span class="status-active">Small synthetic set (10)</span> | Glossary-based; allergy figure is pre-fix (later rule change makes the set no longer clean); Hindi speech accuracy not measured; Punjabi unsupported |
+| **Hindi/Hinglish extraction F1** | Held-out: vitals 96.6%, medications 85.7%, allergies 77.8% | <span class="status-active">Small synthetic set (10)</span> | Glossary-based; allergy figure is pre-fix (later rule change makes the set no longer clean); Hindi speech accuracy not measured |
 | **System test cases** | 12 of 12 passed | <span class="status-done">Measured</span> | Written in the course template and run against the live application; typed transcripts and a stubbed speech engine, no live microphone |
 | **Word Error Rate (WER)** | Not measured | <span class="status-planned">Out of scope</span> | Needs a set of recorded, hand-transcribed handoffs; the script `benchmarks/bench_stt.py` is provided |
 | **Clinical validation** | None | <span class="status-planned">Not done</span> | Risk score is a heuristic; English-only structuring |
