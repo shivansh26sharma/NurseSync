@@ -45,3 +45,59 @@
 - Built the **transcript display**, rendering the returned text in an editable field so a nurse can correct any transcription errors before the handoff is saved.
 - Added handoff history on the page so previously saved handoffs for a patient remain visible, and surfaced backend failures as readable error messages instead of silent failures.
 - Tested the interface end to end against the running backend — record, transcribe, review, save — and refined the states and styling ahead of the prototype-stage evaluation.
+
+---
+
+# Final Phase (Weeks 7 - 18)
+
+## Week 7 (Sep 14 - Sep 20): Prototype-Stage Evaluation
+
+- Took part in the prototype-stage evaluation and presented the interface and the UML models.
+- Collected feedback on the interface for the final web client.
+
+## Week 8 (Sep 21 - Sep 27): Final System - Planning the Web Client
+
+- Planned the final pages: login, dashboard and patient view, building on the prototype recording page.
+
+## Week 9 (Sep 28 - Oct 4): Final System - Web Client Design
+
+- Designed the page layout and navigation for the nurse workflow and kept the interface consistent with the UML models.
+
+## Week 10 (Oct 5 - Oct 11): Final System - Web Client Design
+
+- Prepared the dashboard and patient page layouts and the states for recording, transcribing and errors.
+
+## Week 11 (Oct 12 - Oct 18): Final System - Login, Dashboard & Patient Pages
+
+- Built the login page and the dashboard showing patient counts, pending handoffs and critical patients.
+- Built the patient page with current status, medications and handoff history.
+
+## Week 12 (Oct 19 - Oct 25): Final System - Recording, Review & Edit Flow
+
+- Built the flow where a nurse records, reviews and edits the transcript and the structured summary before saving.
+- Showed risk reasons in the interface so a flag is always explained.
+
+## Week 13 (Oct 26 - Nov 1): Web Client Integration
+
+- Connected the client to the API with Shivansh and Ishaan and fixed layout and flow problems found in end-to-end runs.
+
+## Week 14 (Nov 2 - Nov 8): Client Testing
+
+- Ran the client through the main flows and reported defects, including a case where the risk display did not match the saved status.
+
+## Week 15 (Nov 9 - Nov 15): Language Features in the Client
+
+- Added the draft AI summary option and the review step for it in the patient page.
+
+## Week 16 (Nov 16 - Nov 22): Hindi Display Checks
+
+- Checked that Hindi text displays correctly in the transcript, SBAR and history views, and that missing vitals are flagged.
+
+## Week 17 (Nov 23 - Nov 29): Final Report, Deliverables & Checks
+
+- Updated the UML diagrams for the final system and contributed to the final presentation and documents.
+- Checked the demonstration flow on the interface and the deliverables list.
+
+## Week 18 (Nov 30): Final Evaluation & Live Demonstration
+
+Final evaluation and live demonstration in Lab 105 at 8:00 AM.

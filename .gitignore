@@ -6,3 +6,4 @@ recordings/
 *.db
 code/backend/benchmarks/audio/
 .pytest_cache/
+site/
