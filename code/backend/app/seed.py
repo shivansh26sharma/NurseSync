@@ -1,9 +1,13 @@
 """Create demo users and patients:  python -m app.seed
 
 Demo credentials (change before any real use):
-  nurse   sarah@hospital.org      nurse123
-  doctor  williams@hospital.org   doctor123
+  nurse   sarah@hospital.org      nurse123    (also meera@, daniel@, kavita@hospital.org, same password)
+  doctor  williams@hospital.org   doctor123   (also patel@, chen@, sharma@hospital.org, same password)
   admin   admin@hospital.org      admin123
+
+  python -m app.seed            add the demo users and patients that are missing
+  python -m app.seed --reset    wipe ALL data (handoffs, timeline, recordings) and reload a clean demo
+  python -m app.seed --demo     seed, then load two example handoffs
 """
 import datetime as dt
 
@@ -15,13 +19,29 @@ from .security import hash_password
 
 USERS = [
     ("Sarah R.", "sarah@hospital.org", "nurse123", "nurse"),
+    ("Meera Iyer", "meera@hospital.org", "nurse123", "nurse"),
+    ("Daniel Okafor", "daniel@hospital.org", "nurse123", "nurse"),
+    ("Kavita Singh", "kavita@hospital.org", "nurse123", "nurse"),
     ("Dr. Williams", "williams@hospital.org", "doctor123", "doctor"),
+    ("Dr. Patel", "patel@hospital.org", "doctor123", "doctor"),
+    ("Dr. Chen", "chen@hospital.org", "doctor123", "doctor"),
+    ("Dr. Sharma", "sharma@hospital.org", "doctor123", "doctor"),
     ("Admin", "admin@hospital.org", "admin123", "admin"),
 ]
-PATIENTS = [
-    dict(name="John Smith", date_of_birth=dt.date(1962, 3, 14), ward="ICU", bed="4", doctor="Dr. Williams", diagnosis="Pneumonia", allergies=""),
-    dict(name="Emily Brown", date_of_birth=dt.date(1981, 7, 2), ward="Ward 3", bed="12", doctor="Dr. Patel", diagnosis="Post-op recovery", allergies=""),
-    dict(name="Michael Lee", date_of_birth=dt.date(1968, 11, 23), ward="Ward 5", bed="7", doctor="Dr. Chen", diagnosis="Observation", allergies=""),
+D = dt.date
+PATIENTS = [  # each patient is assigned to one of the four doctors above (matched by name)
+    dict(name="John Smith", date_of_birth=D(1962, 3, 14), ward="ICU", bed="4", doctor="Dr. Williams", diagnosis="Pneumonia", allergies=""),
+    dict(name="Robert Johnson", date_of_birth=D(1949, 12, 2), ward="ICU", bed="6", doctor="Dr. Williams", diagnosis="COPD exacerbation", allergies=""),
+    dict(name="David Miller", date_of_birth=D(1971, 8, 11), ward="Ward 4", bed="5", doctor="Dr. Williams", diagnosis="Sepsis, under observation", allergies=""),
+    dict(name="Emily Brown", date_of_birth=D(1981, 7, 2), ward="Ward 3", bed="12", doctor="Dr. Patel", diagnosis="Post-op recovery (appendectomy)", allergies=""),
+    dict(name="Priya Nair", date_of_birth=D(1990, 1, 30), ward="Ward 3", bed="14", doctor="Dr. Patel", diagnosis="Diabetic ketoacidosis", allergies=""),
+    dict(name="Anjali Mehta", date_of_birth=D(1995, 6, 27), ward="Ward 2", bed="8", doctor="Dr. Patel", diagnosis="Acute asthma", allergies=""),
+    dict(name="Michael Lee", date_of_birth=D(1968, 11, 23), ward="Ward 5", bed="7", doctor="Dr. Chen", diagnosis="Chest pain, observation", allergies=""),
+    dict(name="Aisha Khan", date_of_birth=D(1975, 9, 18), ward="Ward 5", bed="9", doctor="Dr. Chen", diagnosis="Urinary tract infection", allergies=""),
+    dict(name="Karan Singh", date_of_birth=D(1988, 4, 5), ward="Ward 6", bed="2", doctor="Dr. Chen", diagnosis="Femur fracture, post-op", allergies=""),
+    dict(name="Ramesh Chandra", date_of_birth=D(1958, 2, 16), ward="Ward 4", bed="9", doctor="Dr. Sharma", diagnosis="Heart failure", allergies=""),
+    dict(name="Sunita Verma", date_of_birth=D(1983, 4, 21), ward="Ward 2", bed="3", doctor="Dr. Sharma", diagnosis="Post-op cholecystectomy", allergies=""),
+    dict(name="Mohan Lal", date_of_birth=D(1955, 10, 9), ward="Ward 4", bed="11", doctor="Dr. Sharma", diagnosis="Diabetes with foot infection", allergies=""),
 ]
 
 
@@ -62,6 +82,26 @@ def seed_demo_handoffs() -> None:
     print("Loaded demo handoffs.")
 
 
+def reset() -> None:
+    """Delete every row and every saved recording, then reload the clean demo users and patients."""
+    from .config import settings
+    from .database import Base, engine
+    Base.metadata.drop_all(bind=engine)
+    removed = 0
+    if settings.upload_dir.exists():
+        for f in settings.upload_dir.iterdir():
+            if f.is_file():
+                f.unlink()
+                removed += 1
+    seed()
+    print(f"Reset complete: all handoffs cleared, {removed} recordings deleted, {len(USERS)} users and {len(PATIENTS)} patients loaded.")
+
+
 if __name__ == "__main__":
     import sys
-    seed_demo_handoffs() if "--demo" in sys.argv else seed()
+    if "--reset" in sys.argv:
+        reset()
+    elif "--demo" in sys.argv:
+        seed_demo_handoffs()
+    else:
+        seed()

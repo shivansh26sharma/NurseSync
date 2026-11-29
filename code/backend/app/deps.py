@@ -30,3 +30,8 @@ def require_roles(*roles: str):
             raise HTTPException(status.HTTP_403_FORBIDDEN, f"Requires role: {', '.join(roles)}")
         return user
     return checker
+
+
+def can_view_patient(user: User, patient) -> bool:
+    """Doctors only see the patients assigned to them (matched on the doctor's name); everyone else sees all."""
+    return user.role != "doctor" or (patient.doctor or "").strip().lower() == user.name.strip().lower()

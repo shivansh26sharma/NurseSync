@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from .. import models, serializers
 from ..config import settings
 from ..database import get_db
-from ..deps import get_current_user, require_roles
+from ..deps import can_view_patient, get_current_user, require_roles
 from ..schemas import SummariseIn
 from ..services import llm, pipeline, sbar as sbar_svc, stt
 
@@ -87,17 +87,17 @@ def create_handoff(patient_id: int, transcript: str = Form(...), language: str =
 
 
 @router.get("/handoffs/{handoff_id}")
-def get_handoff(handoff_id: int, db: Session = Depends(get_db), _: models.User = Depends(get_current_user)):
+def get_handoff(handoff_id: int, db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
     h = db.get(models.Handoff, handoff_id)
-    if h is None:
+    if h is None or not can_view_patient(user, h.patient):
         raise HTTPException(404, "Handoff not found")
     return serializers.handoff_out(h)
 
 
 @router.get("/handoffs/{handoff_id}/audio")
-def get_audio(handoff_id: int, db: Session = Depends(get_db), _: models.User = Depends(get_current_user)):
+def get_audio(handoff_id: int, db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
     h = db.get(models.Handoff, handoff_id)
-    if h is None or h.audio is None:
+    if h is None or h.audio is None or not can_view_patient(user, h.patient):
         raise HTTPException(404, "No audio for this handoff")
     path = pipeline.resolve_recording(h.audio.file_name)
     if path is None:
@@ -106,8 +106,9 @@ def get_audio(handoff_id: int, db: Session = Depends(get_db), _: models.User = D
 
 
 @router.get("/dashboard")
-def dashboard(db: Session = Depends(get_db), _: models.User = Depends(get_current_user)):
-    patients = db.scalars(select(models.Patient)).all()
+def dashboard(db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
+    patients = [p for p in db.scalars(select(models.Patient)).all() if can_view_patient(user, p)]
+    visible = [p.id for p in patients]
     cutoff = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) - dt.timedelta(hours=settings.pending_hours)
     pending = high = 0
     for p in patients:
@@ -118,8 +119,9 @@ def dashboard(db: Session = Depends(get_db), _: models.User = Depends(get_curren
         if r and r.level == "high":
             high += 1
     start = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).replace(hour=0, minute=0, second=0, microsecond=0)
-    today = db.scalar(select(func.count(models.Handoff.id)).where(models.Handoff.created_at >= start)) or 0
-    recent = db.scalars(select(models.Handoff).order_by(models.Handoff.created_at.desc(), models.Handoff.id.desc()).limit(5)).all()
+    today = db.scalar(select(func.count(models.Handoff.id)).where(models.Handoff.created_at >= start,
+                                                                  models.Handoff.patient_id.in_(visible))) or 0
+    recent = db.scalars(select(models.Handoff).where(models.Handoff.patient_id.in_(visible)).order_by(models.Handoff.created_at.desc(), models.Handoff.id.desc()).limit(5)).all()
     return {"patients": len(patients), "critical": high, "pending_handoffs": pending, "handoffs_today": today,
             "pending_window_hours": settings.pending_hours,
             "recent": [dict(serializers.handoff_out(h), patient_name=h.patient.name) for h in recent]}

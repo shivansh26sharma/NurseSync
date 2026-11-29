@@ -9,6 +9,7 @@ cd code/backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python -m app.seed --demo          # demo users, patients and two example handoffs
+python -m app.seed --reset         # wipe all handoffs and recordings, reload a clean demo (12 patients, 4 doctors, 4 nurses)
 uvicorn app.main:app               # http://127.0.0.1:8000
 ```
 
@@ -16,8 +17,8 @@ Open `http://127.0.0.1:8000` (the same process serves the frontend from `code/fr
 
 | Demo account | Password | Role |
 |---|---|---|
-| `sarah@hospital.org` | `nurse123` | nurse (can record handoffs) |
-| `williams@hospital.org` | `doctor123` | doctor (read, add patients) |
+| `sarah@hospital.org`, `meera@hospital.org`, `daniel@hospital.org`, `kavita@hospital.org` | `nurse123` | nurses (can record handoffs) |
+| `williams@hospital.org`, `patel@hospital.org`, `chen@hospital.org`, `sharma@hospital.org` | `doctor123` | doctors (read, add patients); each patient is assigned to one of them |
 | `admin@hospital.org` | `admin123` | admin (everything, create users) |
 
 These are seed values for demonstration only. Change them, and set `SECRET_KEY`, before any real use.

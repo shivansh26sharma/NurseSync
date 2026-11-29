@@ -152,3 +152,50 @@ def test_handoff_without_vitals_does_not_reset_risk_to_stable(client, nurse):
     assert patient["risk"]["level"] == "high"                      # previous risk kept
     events = [t["description"] for t in client.get(f"/api/patients/{pid}/timeline", headers=nurse).json()]
     assert any("Risk not updated" in e for e in events)
+
+
+def _second_patient(db):
+    import datetime as dt
+    from app import models
+    p = models.Patient(name="Other Patient", date_of_birth=dt.date(1970, 1, 1), ward="W2", bed="1",
+                       doctor="Dr. Someone Else", diagnosis="Obs")
+    db.add(p)
+    db.commit()
+    return p.id
+
+
+def test_doctor_sees_only_assigned_patients(client, nurse, doctor, admin, db):
+    other = _second_patient(db)
+    assert [p["name"] for p in client.get("/api/patients", headers=doctor).json()] == ["John Smith"]
+    assert len(client.get("/api/patients", headers=nurse).json()) == 2        # nurses see everyone
+    assert len(client.get("/api/patients", headers=admin).json()) == 2        # admins see everyone
+    assert client.get("/api/patients?q=Other", headers=doctor).json() == []
+    for path in ("", "/timeline", "/handoffs", "/vitals", "/medications", "/ask?q=allergies"):
+        assert client.get(f"/api/patients/{other}{path}", headers=doctor).status_code == 404, path
+    assert client.get("/api/patients/1", headers=doctor).status_code == 200
+    assert client.get(f"/api/patients/{other}", headers=nurse).status_code == 200
+
+
+def test_doctor_cannot_open_handoffs_of_other_doctors_patients(client, nurse, doctor, db):
+    other = _second_patient(db)
+    mine = client.post("/api/patients/1/handoffs", data={"transcript": NOTE}, headers=nurse).json()["id"]
+    theirs = client.post(f"/api/patients/{other}/handoffs", data={"transcript": NOTE}, headers=nurse).json()["id"]
+    assert client.get(f"/api/handoffs/{mine}", headers=doctor).status_code == 200
+    assert client.get(f"/api/handoffs/{theirs}", headers=doctor).status_code == 404
+    assert client.get(f"/api/handoffs/{theirs}/audio", headers=doctor).status_code == 404
+
+
+def test_doctor_dashboard_is_limited_to_own_patients(client, nurse, doctor, db):
+    other = _second_patient(db)
+    client.post(f"/api/patients/{other}/handoffs", data={"transcript": NOTE}, headers=nurse)
+    d = client.get("/api/dashboard", headers=doctor).json()
+    assert d["patients"] == 1 and d["critical"] == 0 and d["handoffs_today"] == 0 and d["recent"] == []
+    n = client.get("/api/dashboard", headers=nurse).json()
+    assert n["patients"] == 2 and n["critical"] == 1 and n["handoffs_today"] == 1
+
+
+def test_doctor_created_patient_is_assigned_to_that_doctor(client, doctor):
+    body = {"name": "New Person", "date_of_birth": "1990-01-01", "ward": "W1", "diagnosis": "Obs", "doctor": "Dr. Someone Else"}
+    r = client.post("/api/patients", json=body, headers=doctor)
+    assert r.status_code == 201 and r.json()["doctor"] == "Dr W"
+    assert "New Person" in [p["name"] for p in client.get("/api/patients", headers=doctor).json()]
