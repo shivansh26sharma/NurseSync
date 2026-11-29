@@ -18,7 +18,7 @@ Open `http://127.0.0.1:8000` (the same process serves the frontend from `code/fr
 | Demo account | Password | Role |
 |---|---|---|
 | `sarah@hospital.org`, `meera@hospital.org`, `daniel@hospital.org`, `kavita@hospital.org` | `nurse123` | nurses (can record handoffs) |
-| `williams@hospital.org`, `patel@hospital.org`, `chen@hospital.org`, `sharma@hospital.org` | `doctor123` | doctors (read, add patients); each patient is assigned to one of them |
+| `williams@hospital.org`, `patel@hospital.org`, `chen@hospital.org`, `sharma@hospital.org` | `doctor123` | doctors (see only the patients assigned to them; add patients under their own name) |
 | `admin@hospital.org` | `admin123` | admin (everything, create users) |
 
 These are seed values for demonstration only. Change them, and set `SECRET_KEY`, before any real use.

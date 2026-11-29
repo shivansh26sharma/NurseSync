@@ -201,7 +201,7 @@ limitations, ethics and future work, and Chapter~8 concludes.
 \toprule
 Role & Permissions \\ \midrule
 Nurse & Record and save handoffs; view all patients, timelines, vitals, medications; ask questions. \\
-Doctor & Read everything; admit patients. Cannot record handoffs. \\
+Doctor & Read only the patients assigned to them (list, record, timeline, audio, dashboard); admit patients under their own name. Cannot record handoffs. \\
 Administrator & All of the above, plus creating user accounts. \\
 \bottomrule
 \end{tabular}
@@ -330,7 +330,8 @@ tables from the models.
         (200\,000 iterations, per-user salt) and compared in constant time.
         A successful login returns a signed JWT that expires after eight hours.
   \item \textbf{Authorisation.} Endpoints declare the roles they accept;
-        a doctor cannot create a handoff and a nurse cannot admit a patient or
+        a doctor cannot create a handoff, sees only the patients assigned to them
+        (other patients return ``not found'') and a nurse cannot admit a patient or
         create users (verified by tests).
   \item \textbf{Input handling.} Recording identifiers are validated against the
         exact \texttt{uuid\_filename} pattern the server generates, blocking path
@@ -469,8 +470,8 @@ All figures in this chapter were produced by the scripts in
 re-run with one command.
 
 \section{Automated Tests}
-The suite contains 56 tests, all passing at the time of writing. Thirty-one are unit
-tests of SBAR structuring, entity extraction and risk scoring; twenty-five are API
+The suite contains 60 tests, all passing at the time of writing. Thirty-one are unit
+tests of SBAR structuring, entity extraction and risk scoring; twenty-nine are API
 tests that exercise authentication, role-based access control, the complete
 handoff pipeline against an in-memory database, audio upload and retrieval,
 path-traversal rejection, error surfacing and the dashboard.
@@ -483,7 +484,7 @@ path-traversal rejection, error surfacing and the dashboard.
 \toprule
 Area & Examples \\ \midrule
 Authentication & valid login; wrong password rejected; missing or forged token rejected \\
-Authorisation & nurse cannot admit patients; doctor cannot record handoffs; only admin creates users \\
+Authorisation & nurse cannot admit patients; doctor cannot record handoffs; a doctor sees only assigned patients; only admin creates users \\
 Pipeline & one handoff creates SBAR, vitals, medication, allergy and risk records and five timeline event types \\
 Safety rules & allergy drug not listed as medication; ``oxygen saturation'' not treated as therapy \\
 Robustness & empty audio rejected; empty transcript rejected; path-traversal recording name rejected; transcription failure returns a readable message \\
@@ -648,7 +649,7 @@ The 12 most important system test cases were written in the course test-case tem
 against the running application by \texttt{benchmarks/run\_test\_cases.py}, which records the actual
 result of each case; 12 of 12 passed. They cover authentication, role-based access, the handoff
 pipeline and audio handling, entity extraction, risk scoring, Hindi support and the language-model
-grounding check. They complement the 56 automated unit and API tests of Chapter~\ref{chap:eval}. The
+grounding check. They complement the 60 automated unit and API tests of Chapter~\ref{chap:eval}. The
 table lists each case; the preconditions, test data, steps, expected and actual results are in
 \texttt{docs/NurseSync\_Test\_Cases.pdf} (editable copy in \texttt{assets/source/}). These cases use
 typed transcripts and a stubbed speech engine; they do not include live microphone input or clinical
@@ -710,7 +711,7 @@ academic prototype and must not be used for patient care.
 NurseSync AI shows that a spoken handoff can be captured, transcribed on
 premises, structured into SBAR, enriched with extracted vitals, medications and
 allergies, scored for deterioration risk and stored against a patient, with the
-nurse reviewing every step. The delivered system is covered by 56 automated
+nurse reviewing every step. The delivered system is covered by 60 automated
 tests, a migration-managed database, role-based access and a CI pipeline, and
 its behaviour after transcription is fast and reproducible. The evaluation also
 shows where it falls short: extraction generalises imperfectly to unseen

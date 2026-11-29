@@ -14,40 +14,40 @@
 \contentsline {section}{\numberline {3.2}The Handoff Pipeline}{6}{section.3.2}%
 \contentsline {section}{\numberline {3.3}Database Design}{6}{section.3.3}%
 \contentsline {section}{\numberline {3.4}Security Design}{6}{section.3.4}%
-\contentsline {chapter}{\numberline {4}Implementation}{7}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Technology Stack}{7}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Speech-to-Text Service}{7}{section.4.2}%
-\contentsline {section}{\numberline {4.3}SBAR Structuring}{7}{section.4.3}%
-\contentsline {section}{\numberline {4.4}Entity Extraction}{8}{section.4.4}%
-\contentsline {section}{\numberline {4.5}Hindi and Hinglish Support}{8}{section.4.5}%
-\contentsline {section}{\numberline {4.6}Risk Scoring}{8}{section.4.6}%
-\contentsline {section}{\numberline {4.7}Optional Language-Model Summary}{9}{section.4.7}%
-\contentsline {section}{\numberline {4.8}Patient Timeline and Question Answering}{9}{section.4.8}%
-\contentsline {section}{\numberline {4.9}Web Client}{9}{section.4.9}%
-\contentsline {section}{\numberline {4.10}Repository, CI and Documentation}{9}{section.4.10}%
-\contentsline {chapter}{\numberline {5}Testing and Evaluation}{10}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Automated Tests}{10}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Entity-Extraction Accuracy}{10}{section.5.2}%
-\contentsline {section}{\numberline {5.3}Hindi and Hinglish Extraction Accuracy}{11}{section.5.3}%
-\contentsline {section}{\numberline {5.4}Latency After Transcription}{12}{section.5.4}%
-\contentsline {section}{\numberline {5.5}Speech-to-Text Accuracy and Speed}{12}{section.5.5}%
-\contentsline {section}{\numberline {5.6}Functional Verification of the Client}{12}{section.5.6}%
-\contentsline {chapter}{\numberline {6}Project Documentation: UML Diagrams, Gantt Chart and Test Cases}{13}{chapter.6}%
-\contentsline {section}{\numberline {6.1}UML Diagrams}{13}{section.6.1}%
-\contentsline {subsection}{\numberline {6.1.1}Use Case Diagram}{14}{subsection.6.1.1}%
-\contentsline {subsection}{\numberline {6.1.2}Class Diagram}{15}{subsection.6.1.2}%
-\contentsline {subsection}{\numberline {6.1.3}Sequence Diagram}{16}{subsection.6.1.3}%
-\contentsline {subsection}{\numberline {6.1.4}Collaboration Diagram}{17}{subsection.6.1.4}%
-\contentsline {subsection}{\numberline {6.1.5}Activity Diagram}{18}{subsection.6.1.5}%
-\contentsline {subsection}{\numberline {6.1.6}Data Flow Diagrams (Levels 0, 1 and 2)}{19}{subsection.6.1.6}%
-\contentsline {subsection}{\numberline {6.1.7}Deployment Diagram}{20}{subsection.6.1.7}%
-\contentsline {subsection}{\numberline {6.1.8}Entity--Relationship Diagram}{21}{subsection.6.1.8}%
-\contentsline {section}{\numberline {6.2}Gantt Chart}{22}{section.6.2}%
-\contentsline {section}{\numberline {6.3}System Test Cases}{22}{section.6.3}%
-\contentsline {chapter}{\numberline {7}Limitations, Ethics and Future Work}{24}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Limitations}{24}{section.7.1}%
-\contentsline {section}{\numberline {7.2}Ethical Considerations}{24}{section.7.2}%
-\contentsline {section}{\numberline {7.3}Future Work}{25}{section.7.3}%
-\contentsline {chapter}{\numberline {8}Conclusion}{26}{chapter.8}%
-\contentsline {chapter}{\numberline {A}Running the System}{27}{appendix.A}%
-\contentsline {chapter}{\numberline {B}Team Contributions}{28}{appendix.B}%
+\contentsline {chapter}{\numberline {4}Implementation}{8}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Technology Stack}{8}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Speech-to-Text Service}{8}{section.4.2}%
+\contentsline {section}{\numberline {4.3}SBAR Structuring}{8}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Entity Extraction}{9}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Hindi and Hinglish Support}{9}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Risk Scoring}{9}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Optional Language-Model Summary}{10}{section.4.7}%
+\contentsline {section}{\numberline {4.8}Patient Timeline and Question Answering}{10}{section.4.8}%
+\contentsline {section}{\numberline {4.9}Web Client}{10}{section.4.9}%
+\contentsline {section}{\numberline {4.10}Repository, CI and Documentation}{10}{section.4.10}%
+\contentsline {chapter}{\numberline {5}Testing and Evaluation}{11}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Automated Tests}{11}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Entity-Extraction Accuracy}{11}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Hindi and Hinglish Extraction Accuracy}{12}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Latency After Transcription}{13}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Speech-to-Text Accuracy and Speed}{13}{section.5.5}%
+\contentsline {section}{\numberline {5.6}Functional Verification of the Client}{13}{section.5.6}%
+\contentsline {chapter}{\numberline {6}Project Documentation: UML Diagrams, Gantt Chart and Test Cases}{14}{chapter.6}%
+\contentsline {section}{\numberline {6.1}UML Diagrams}{14}{section.6.1}%
+\contentsline {subsection}{\numberline {6.1.1}Use Case Diagram}{15}{subsection.6.1.1}%
+\contentsline {subsection}{\numberline {6.1.2}Class Diagram}{16}{subsection.6.1.2}%
+\contentsline {subsection}{\numberline {6.1.3}Sequence Diagram}{17}{subsection.6.1.3}%
+\contentsline {subsection}{\numberline {6.1.4}Collaboration Diagram}{18}{subsection.6.1.4}%
+\contentsline {subsection}{\numberline {6.1.5}Activity Diagram}{19}{subsection.6.1.5}%
+\contentsline {subsection}{\numberline {6.1.6}Data Flow Diagrams (Levels 0, 1 and 2)}{20}{subsection.6.1.6}%
+\contentsline {subsection}{\numberline {6.1.7}Deployment Diagram}{21}{subsection.6.1.7}%
+\contentsline {subsection}{\numberline {6.1.8}Entity--Relationship Diagram}{22}{subsection.6.1.8}%
+\contentsline {section}{\numberline {6.2}Gantt Chart}{23}{section.6.2}%
+\contentsline {section}{\numberline {6.3}System Test Cases}{23}{section.6.3}%
+\contentsline {chapter}{\numberline {7}Limitations, Ethics and Future Work}{25}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Limitations}{25}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Ethical Considerations}{25}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Future Work}{26}{section.7.3}%
+\contentsline {chapter}{\numberline {8}Conclusion}{27}{chapter.8}%
+\contentsline {chapter}{\numberline {A}Running the System}{28}{appendix.A}%
+\contentsline {chapter}{\numberline {B}Team Contributions}{29}{appendix.B}%
