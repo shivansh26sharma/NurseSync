@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>NurseSync AI — Patient</title>
+<title data-i18n-title="nav.patients">NurseSync AI — Patient</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -13,10 +13,11 @@
         <div class="name" id="pName">—</div>
         <span id="pBadge"></span>
         <div class="profile-grid">
-          <div><div class="label">Age</div><div class="value" id="pAge">—</div></div>
-          <div><div class="label">Ward / Bed</div><div class="value" id="pWard">—</div></div>
-          <div><div class="label">Doctor</div><div class="value" id="pDoctor">—</div></div>
-          <div><div class="label">Diagnosis</div><div class="value" id="pDx">—</div></div>
+          <div><div class="label" data-i18n="p.age">Age</div><div class="value" id="pAge">—</div></div>
+          <div><div class="label" data-i18n="p.wardbed">Ward / Bed</div><div class="value" id="pWard">—</div></div>
+          <div><div class="label" data-i18n="p.doctor">Doctor</div><div class="value" id="pDoctor">—</div></div>
+          <div><div class="label" data-i18n="p.nurses">Nurses</div><div class="value" id="pNurses">—</div></div>
+          <div><div class="label" data-i18n="p.dx">Diagnosis</div><div class="value" id="pDx">—</div></div>
         </div>
         <div style="margin-top:12px" id="pAllergies"></div>
         <div class="action-row" id="recordRow">
@@ -24,24 +25,24 @@
             <option value="en">English</option><option value="hi">Hindi</option><option value="pa">Punjabi</option>
             <option value="ta">Tamil</option><option value="te">Telugu</option><option value="bn">Bengali</option>
           </select>
-          <button class="btn primary" id="recordBtn">🎤 Record Handoff</button>
-          <button class="btn secondary" id="typeBtn">Type instead</button>
+          <button class="btn primary" id="recordBtn" data-i18n="rec.start">🎤 Record Handoff</button>
+          <button class="btn secondary" id="typeBtn" data-i18n="rec.type">Type instead</button>
         </div>
         <div id="status"></div>
       </div>
 
       <div id="reviewWrap" class="hidden">
-        <div class="section-title">New handoff — review and edit before saving</div>
+        <div class="section-title" data-i18n="rv.title">New handoff — review and edit before saving</div>
         <div class="grid-2">
           <div class="card">
-            <textarea class="transcript-edit" id="liveTranscript" placeholder="Transcript appears here…"></textarea>
+            <textarea class="transcript-edit" id="liveTranscript" data-i18n-ph="rv.ph" placeholder="Transcript appears here…"></textarea>
             <div class="action-row" style="margin-top:14px;">
-              <button class="btn primary small" id="saveBtn">Save handoff</button>
-              <button class="btn secondary small" id="discardBtn">Discard</button>
-              <button class="btn secondary small hidden" id="aiBtn">Draft AI summary</button>
+              <button class="btn primary small" id="saveBtn" data-i18n="rv.save">Save handoff</button>
+              <button class="btn secondary small" id="discardBtn" data-i18n="rv.discard">Discard</button>
+              <button class="btn secondary small hidden" id="aiBtn" data-i18n="rv.ai">Draft AI summary</button>
             </div>
             <div id="aiBox" class="hidden" style="margin-top:14px">
-              <div style="font-size:13px;color:var(--text-muted);margin-bottom:6px">AI-drafted summary &mdash; edit or delete before saving. Check every number and drug name.</div>
+              <div style="font-size:13px;color:var(--text-muted);margin-bottom:6px" data-i18n="rv.aiNote"></div>
               <textarea class="transcript-edit" id="aiText" style="min-height:90px"></textarea>
               <div id="aiWarn" style="font-size:13px;color:#e0405a;margin-top:6px"></div>
             </div>
@@ -50,98 +51,102 @@
         </div>
       </div>
 
-      <div class="section-title">Current status</div>
+      <div class="section-title" data-i18n="cur.title">Current status</div>
       <div class="grid-2">
-        <div class="card"><div id="riskBox"></div><div class="section-title" style="margin-top:18px">Latest vitals</div><div id="vitalsBox" class="vitals-grid"></div></div>
-        <div class="card"><div class="section-title" style="margin-top:0">Medications mentioned</div><div id="medsBox"></div></div>
+        <div class="card"><div id="riskBox"></div><div class="section-title" style="margin-top:18px" data-i18n="cur.vitals">Latest vitals</div><div id="vitalsBox" class="vitals-grid"></div></div>
+        <div class="card"><div class="section-title" style="margin-top:0" data-i18n="cur.meds">Medications mentioned</div><div id="medsBox"></div></div>
       </div>
 
-      <div class="section-title">Ask about this patient</div>
+      <div class="section-title" data-i18n="ask.title">Ask about this patient</div>
       <div class="card">
-        <div class="ask-row"><input id="askInput" placeholder="e.g. What is the patient allergic to? What is planned overnight?"><button class="btn primary small" id="askBtn">Ask</button></div>
+        <div class="ask-row"><input id="askInput" data-i18n-ph="ask.ph" placeholder="e.g. What is the patient allergic to?"><button class="btn primary small" id="askBtn" data-i18n="ask.btn">Ask</button></div>
         <div class="ask-answer" id="askAnswer"></div>
       </div>
 
-      <div class="section-title">Patient timeline</div>
+      <div class="section-title" data-i18n="tl.title">Patient timeline</div>
       <div class="card"><ul class="timeline" id="timelineBox"></ul></div>
 
-      <div class="section-title">Handoff history</div>
-      <div class="card" id="historyCard"><div class="history-empty">Loading…</div></div>
+      <div class="section-title" data-i18n="hist.title">Handoff history</div>
+      <div class="card" id="historyCard"><div class="history-empty" data-i18n="loading">Loading…</div></div>
     </div>
   </div>
 
+  <script src="i18n.js?v=20261129"></script>
   <script src="api.js?v=20261129"></script>
   <script>
     if (!requireLogin()) throw new Error('login required');
-    renderShell('patients');
+    renderShell('patients'); applyI18n();
+    document.querySelectorAll('#langSelect option').forEach((o) => { o.textContent = t('lang.' + o.value); });
+    if ([...document.querySelectorAll('#langSelect option')].some((o) => o.value === LANG)) document.getElementById('langSelect').value = LANG;
     const patientId = new URLSearchParams(location.search).get('id');
     if (!patientId) location.href = 'patients.html';
     const canRecord = ['nurse', 'admin'].includes(Auth.user.role);
     if (!canRecord) document.getElementById('recordRow').classList.add('hidden');
 
     const $ = (id) => document.getElementById(id);
-    function setStatus(t, isErr) { $('status').textContent = t || ''; $('status').style.color = isErr ? '#e0405a' : '#6b8177'; }
+    function setStatus(msg, isErr) { $('status').textContent = msg || ''; $('status').style.color = isErr ? '#e0405a' : '#6b8177'; }
 
     function sbarHtml(summary) {
-      const names = { situation: 'SITUATION', background: 'BACKGROUND', assessment: 'ASSESSMENT', recommendation: 'RECOMMENDATION' };
+      const names = { situation: t('sbar.situation'), background: t('sbar.background'), assessment: t('sbar.assessment'), recommendation: t('sbar.recommendation') };
       const s = summary.sbar || {}, ent = summary.entities || {}, comp = summary.completeness || { score: 0, missing: [] };
-      let html = `<div class="label" style="font-size:12px;color:var(--text-muted)">Handoff completeness: ${comp.score}%</div>
+      let html = `<div class="label" style="font-size:12px;color:var(--text-muted)">${esc(t('sbar.complete', { n: comp.score }))}</div>
         <div class="meter"><div style="width:${comp.score}%"></div></div>`;
-      if (comp.missing && comp.missing.length) html += `<div style="margin-bottom:10px">${comp.missing.map((m) => `<span class="chip warn">Missing: ${esc(m)}</span>`).join('')}</div>`;
+      if (comp.missing && comp.missing.length) html += `<div style="margin-bottom:10px">${comp.missing.map((m) => `<span class="chip warn">${esc(t('sbar.missing', { m: tSrv(m) }))}</span>`).join('')}</div>`;
       for (const k of Object.keys(names)) {
         const items = s[k] || [];
-        html += `<div class="sbar-block"><h4>${names[k]}</h4>${items.length ? '<ul>' + items.map((i) => `<li>${esc(i)}</li>`).join('') + '</ul>' : '<div class="none">Not stated in this handoff.</div>'}</div>`;
+        html += `<div class="sbar-block"><h4>${names[k]}</h4>${items.length ? '<ul>' + items.map((i) => `<li>${esc(i)}</li>`).join('') + '</ul>' : `<div class="none">${esc(t('sbar.none'))}</div>`}</div>`;
       }
       const v = ent.vitals || {};
-      if (Object.keys(v).length) html += '<div>' + Object.entries(v).map(([k, val]) => `<span class="chip">${esc(k.replace(/_/g, ' '))}: ${esc(val)}</span>`).join('') + '</div>';
+      if (Object.keys(v).length) html += '<div>' + Object.entries(v).map(([k, val]) => `<span class="chip">${esc(vitalName(k))}: ${esc(val)}</span>`).join('') + '</div>';
       const core = { heart_rate: 'heart rate', spo2: 'SpO2', blood_pressure: 'blood pressure', temperature: 'temperature', respiratory_rate: 'respiratory rate' };
-      const gone = Object.keys(core).filter((k) => !v[k]).map((k) => core[k]);
-      if (gone.length === 5) html += '<div><span class="chip warn">No vital signs detected - check the transcript for numbers</span></div>';
-      else if (gone.length) html += `<div><span class="chip warn">Not detected: ${esc(gone.join(', '))} - check the transcript if these were said</span></div>`;
+      const gone = Object.keys(core).filter((k) => !v[k]).map((k) => vitalName(core[k]));
+      if (gone.length === 5) html += `<div><span class="chip warn">${esc(t('sbar.novitals'))}</span></div>`;
+      else if (gone.length) html += `<div><span class="chip warn">${esc(t('sbar.notdet', { list: gone.join(', ') }))}</span></div>`;
       if ((ent.medications || []).length) html += '<div>' + ent.medications.map((m) => `<span class="chip">💊 ${esc([m.name, m.dose, m.route, m.timing].filter(Boolean).join(' '))}</span>`).join('') + '</div>';
-      if ((ent.allergies || []).length) html += '<div>' + ent.allergies.map((a) => `<span class="chip bad">Allergy: ${esc(a)}</span>`).join('') + '</div>';
+      if ((ent.allergies || []).length) html += '<div>' + ent.allergies.map((a) => `<span class="chip bad">${esc(t('sbar.allergy', { a }))}</span>`).join('') + '</div>';
       return html;
     }
 
     async function loadPatient() {
       const p = await api('/api/patients/' + patientId);
       $('pName').textContent = p.name; $('pBadge').innerHTML = badge(p.risk_level, p.risk_label);
-      $('pAge').textContent = p.age; $('pWard').textContent = p.ward + (p.bed ? ' · Bed ' + p.bed : '');
+      $('pAge').textContent = p.age; $('pWard').textContent = p.ward + (p.bed ? ' · ' + t('bed', { n: p.bed }) : '');
+      $('pNurses').textContent = (p.nurses || []).join(', ') || '—';
       $('pDoctor').textContent = p.doctor; $('pDx').textContent = p.diagnosis;
-      $('pAllergies').innerHTML = p.allergies ? `<span class="chip bad">Allergies: ${esc(p.allergies)}</span>` : '<span class="chip">No allergies recorded</span>';
-      $('riskBox').innerHTML = p.risk ? `<div>Risk score <strong>${p.risk.score}</strong> ${badge(p.risk.level, p.risk.label)}</div>
-        <ul class="explain">${p.risk.explanation.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
-        <div class="explain" style="list-style:none;padding:0">Rule-based early-warning score, not clinically validated.</div>`
-        : '<div class="history-empty">No risk assessment yet — record a handoff.</div>';
+      $('pAllergies').innerHTML = p.allergies ? `<span class="chip bad">${esc(t('p.allergies', { a: p.allergies }))}</span>` : `<span class="chip">${esc(t('p.noallergy'))}</span>`;
+      $('riskBox').innerHTML = p.risk ? `<div>${esc(t('risk.score'))} <strong>${p.risk.score}</strong> ${badge(p.risk.level, p.risk.label)}</div>
+        <ul class="explain">${p.risk.explanation.map((e) => `<li>${esc(tSrv(e))}</li>`).join('')}</ul>
+        <div class="explain" style="list-style:none;padding:0">${esc(t('risk.note'))}</div>`
+        : `<div class="history-empty">${esc(t('risk.none'))}</div>`;
       const v = p.latest_vitals;
-      $('vitalsBox').innerHTML = v ? [['Heart rate', v.heart_rate, 'bpm'], ['Resp. rate', v.respiratory_rate, '/min'], ['SpO₂', v.spo2, '%'],
-        ['Temp', v.temperature_c, '°C'], ['BP', v.systolic != null ? v.systolic + '/' + (v.diastolic ?? '?') : null, 'mmHg']]
+      $('vitalsBox').innerHTML = v ? [[t('vit.hr'), v.heart_rate, 'bpm'], [t('vit.rr'), v.respiratory_rate, '/min'], [t('vit.spo2s'), v.spo2, '%'],
+        [t('vit.temp'), v.temperature_c, '°C'], [t('vit.bp'), v.systolic != null ? v.systolic + '/' + (v.diastolic ?? '?') : null, 'mmHg']]
         .filter((x) => x[1] != null).map((x) => `<div class="vital"><div class="k">${x[0]}</div><div class="v">${esc(x[1])}<span style="font-size:12px;font-weight:500"> ${x[2]}</span></div></div>`).join('')
-        : '<div class="history-empty">No vitals recorded yet.</div>';
+        : `<div class="history-empty">${esc(t('vit.none'))}</div>`;
     }
 
     async function loadMeds() {
       const meds = await api('/api/patients/' + patientId + '/medications');
       $('medsBox').innerHTML = meds.length ? meds.map((m) => `<div class="history-item"><strong>${esc(m.name)}</strong> ${esc([m.dose, m.route, m.timing].filter(Boolean).join(' · '))}<div class="meta"><span>${esc(fmtTime(m.recorded_at))}</span></div></div>`).join('')
-        : '<div class="history-empty">No medications mentioned yet.</div>';
+        : `<div class="history-empty">${esc(t('meds.none'))}</div>`;
     }
 
     async function loadTimeline() {
       const ev = await api('/api/patients/' + patientId + '/timeline');
-      $('timelineBox').innerHTML = ev.length ? ev.map((t) => `<li class="${esc(t.event_type)}">${esc(t.description)}<span class="when">${esc(t.event_type)} · ${esc(fmtTime(t.created_at))}</span></li>`).join('') : '<li>No events yet.</li>';
+      $('timelineBox').innerHTML = ev.length ? ev.map((x) => `<li class="${esc(x.event_type)}">${esc(tSrv(x.description))}<span class="when">${esc(t('ev.' + x.event_type))} · ${esc(fmtTime(x.created_at))}</span></li>`).join('') : `<li>${esc(t('tl.none'))}</li>`;
     }
 
     async function loadHistory() {
       const hs = await api('/api/patients/' + patientId + '/handoffs');
       $('historyCard').innerHTML = hs.length ? hs.map((h) => `
         <div class="history-item">
-          <div class="meta"><span>${esc(fmtTime(h.created_at))}</span><span>by ${esc(h.author)}</span>
+          <div class="meta"><span>${esc(fmtTime(h.created_at))}</span><span>${esc(t('hist.by', { name: h.author }))}</span>
             <span class="lang-tag">${esc(h.language || 'auto')}</span>${h.risk ? badge(h.risk.level, h.risk.label) : ''}</div>
           ${sbarHtml(h.sbar)}
-          ${h.ai_summary ? `<div style="margin-top:8px;font-size:14px"><b>AI summary</b> <span class="lang-tag">${esc(h.ai_model || 'LLM')}, nurse-reviewed</span><p>${esc(h.ai_summary)}</p></div>` : ''}
-          <details><summary style="cursor:pointer;color:var(--text-muted);font-size:13px">Original transcript</summary><p>${esc(h.transcript)}</p></details>
+          ${h.ai_summary ? `<div style="margin-top:8px;font-size:14px"><b>${esc(t('ai.summary'))}</b> <span class="lang-tag">${esc(t('ai.reviewed', { m: h.ai_model || 'LLM' }))}</span><p>${esc(h.ai_summary)}</p></div>` : ''}
+          <details><summary style="cursor:pointer;color:var(--text-muted);font-size:13px">${esc(t('hist.orig'))}</summary><p>${esc(h.transcript)}</p></details>
           ${h.has_audio ? `<audio controls preload="none" data-audio="${h.id}" style="width:100%;margin-top:8px"></audio>` : ''}
-        </div>`).join('') : '<div class="history-empty">No saved handoffs yet.</div>';
+        </div>`).join('') : `<div class="history-empty">${esc(t('hist.none'))}</div>`;
       // audio needs the auth header, so fetch as blob
       document.querySelectorAll('audio[data-audio]').forEach(async (a) => {
         try {
@@ -168,9 +173,9 @@
     function previewSummary() {
       clearTimeout(previewTimer);
       previewTimer = setTimeout(async () => {
-        const t = $('liveTranscript').value;
-        if (!t.trim()) { $('livePreview').innerHTML = '<div class="history-empty">Structured SBAR preview appears here.</div>'; return; }
-        try { $('livePreview').innerHTML = sbarHtml(await api('/api/summarise', { method: 'POST', json: { transcript: t } })); }
+        const txt = $('liveTranscript').value;
+        if (!txt.trim()) { $('livePreview').innerHTML = `<div class="history-empty">${esc(t('rv.preview'))}</div>`; return; }
+        try { $('livePreview').innerHTML = sbarHtml(await api('/api/summarise', { method: 'POST', json: { transcript: txt } })); }
         catch (e) { $('livePreview').innerHTML = `<div class="history-empty">${esc(e.message)}</div>`; }
       }, 300);
     }
@@ -182,29 +187,29 @@
         chunks = []; mediaRecorder = new MediaRecorder(stream);
         mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
         mediaRecorder.onstop = handleStop; mediaRecorder.start(); recording = true; lastLanguage = $('langSelect').value;
-        recordBtn.textContent = '⏹ Stop Recording'; recordBtn.classList.add('recording');
-        setStatus('Recording… speak the handoff, then click Stop.');
-      } catch (err) { setStatus('Microphone access denied or unavailable. Use "Type instead", or open this page via localhost/HTTPS.', true); }
+        recordBtn.textContent = t('rec.stop'); recordBtn.classList.add('recording');
+        setStatus(t('st.recording'));
+      } catch (err) { setStatus(t('st.mic'), true); }
     }
     function stopRecording() {
       if (mediaRecorder && recording) {
         mediaRecorder.stop(); mediaRecorder.stream.getTracks().forEach((t) => t.stop()); recording = false;
-        recordBtn.textContent = '🎤 Record Handoff'; recordBtn.classList.remove('recording');
+        recordBtn.textContent = t('rec.start'); recordBtn.classList.remove('recording');
       }
     }
     async function handleStop() {
-      setStatus('Transcribing…');
+      setStatus(t('st.transcribing'));
       const fd = new FormData();
       fd.append('audio', new Blob(chunks, { type: 'audio/webm' }), 'handoff.webm');
       if (lastLanguage) fd.append('language', lastLanguage);
       try {
         const d = await api('/api/transcribe', { method: 'POST', body: fd });
         openReview(d.transcript === '(no speech detected)' ? '' : d.transcript, lastLanguage || d.detected_language, d.recording_file);
-        setStatus('Transcribed — review and edit, then save.');
-      } catch (err) { setStatus('Transcription failed: ' + err.message, true); }
+        setStatus(t('st.transcribed'));
+      } catch (err) { setStatus(t('st.tfail', { e: err.message }), true); }
     }
     recordBtn.addEventListener('click', () => (recording ? stopRecording() : startRecording()));
-    $('typeBtn').addEventListener('click', () => { openReview('', $('langSelect').value, null); $('liveTranscript').focus(); setStatus('Type or paste the handoff, then save.'); });
+    $('typeBtn').addEventListener('click', () => { openReview('', $('langSelect').value, null); $('liveTranscript').focus(); setStatus(t('st.typehint')); });
 
     $('saveBtn').addEventListener('click', async () => {
       const text = $('liveTranscript').value.trim(); if (!text) return;
@@ -215,8 +220,8 @@
       try {
         await api('/api/patients/' + patientId + '/handoffs', { method: 'POST', body: fd });
         $('reviewWrap').classList.add('hidden'); $('liveTranscript').value = ''; recordingFile = null; resetAi();
-        setStatus('Handoff saved.'); await refreshAll();
-      } catch (e) { setStatus('Could not save: ' + e.message, true); }
+        setStatus(t('st.saved')); await refreshAll();
+      } catch (e) { setStatus(t('st.savefail', { e: e.message }), true); }
       $('saveBtn').disabled = false;
     });
     $('discardBtn').addEventListener('click', () => { $('reviewWrap').classList.add('hidden'); $('liveTranscript').value = ''; recordingFile = null; resetAi(); setStatus(''); });
@@ -226,24 +231,24 @@
     function resetAi() { $('aiText').value = ''; $('aiWarn').textContent = ''; $('aiBox').classList.add('hidden'); aiModel = ''; }
     api('/api/ai-summary/status').then((s) => { if (s.enabled) $('aiBtn').classList.remove('hidden'); }).catch(() => {});
     $('aiBtn').addEventListener('click', async () => {
-      const t = $('liveTranscript').value.trim(); if (!t) return;
-      $('aiBtn').disabled = true; setStatus('Drafting summary with the local model\u2026');
+      const txt = $('liveTranscript').value.trim(); if (!txt) return;
+      $('aiBtn').disabled = true; setStatus(t('st.aiwait'));
       try {
-        const r = await api('/api/ai-summary', { method: 'POST', json: { transcript: t } });
+        const r = await api('/api/ai-summary', { method: 'POST', json: { transcript: txt } });
         $('aiText').value = r.summary; aiModel = r.model || '';
         $('aiWarn').textContent = (r.warnings || []).join(' \u2022 ');
-        $('aiBox').classList.remove('hidden'); setStatus('Summary drafted - review it before saving.');
-      } catch (e) { setStatus('AI summary unavailable: ' + e.message, true); }
+        $('aiBox').classList.remove('hidden'); setStatus(t('st.aidone'));
+      } catch (e) { setStatus(t('st.aifail', { e: e.message }), true); }
       $('aiBtn').disabled = false;
     });
 
     // ---------- ask ----------
     async function ask() {
       const q = $('askInput').value.trim(); if (q.length < 2) return;
-      $('askAnswer').textContent = 'Searching…';
+      $('askAnswer').textContent = t('ask.search');
       try {
         const a = await api('/api/patients/' + patientId + '/ask?q=' + encodeURIComponent(q));
-        $('askAnswer').innerHTML = esc(a.answer) + (a.sources.length ? `<div class="src">From handoff${a.sources.length > 1 ? 's' : ''} ${a.sources.map((s) => '#' + s.source + ' (' + esc(s.when.replace('T', ' ')) + ')').join(', ')}</div>` : '');
+        $('askAnswer').innerHTML = esc(a.method === 'retrieval' && a.sources.length ? a.answer : tSrv(a.answer)) + (a.sources.length ? `<div class="src">${esc(t('ask.from', { s: a.sources.map((x) => '#' + x.source + ' (' + x.when.replace('T', ' ') + ')').join(', ') }))}</div>` : '');
       } catch (e) { $('askAnswer').textContent = e.message; }
     }
     $('askBtn').addEventListener('click', ask);

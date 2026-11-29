@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>NurseSync AI — Dashboard</title>
+<title data-i18n-title="nav.dashboard">NurseSync AI — Dashboard</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -10,32 +10,33 @@
     <div class="sidebar" id="sidebar"></div>
     <div class="page">
       <h1 class="page-title" id="greeting">Dashboard</h1>
-      <p class="page-sub">Here's what's happening on your ward today.</p>
+      <p class="page-sub" data-i18n="dash.sub">Here's what's happening on your ward today.</p>
       <div class="stat-grid">
-        <div class="stat-card"><div class="value" id="sPatients">—</div><div class="label">Patients</div></div>
-        <div class="stat-card danger"><div class="value" id="sCritical">—</div><div class="label">High-risk patients</div></div>
-        <div class="stat-card"><div class="value" id="sPending">—</div><div class="label" id="sPendingLabel">Pending handoffs</div></div>
-        <div class="stat-card"><div class="value" id="sToday">—</div><div class="label">Handoffs today</div></div>
+        <div class="stat-card"><div class="value" id="sPatients">—</div><div class="label" data-i18n="dash.patients">Patients</div></div>
+        <div class="stat-card danger"><div class="value" id="sCritical">—</div><div class="label" data-i18n="dash.critical">High-risk patients</div></div>
+        <div class="stat-card"><div class="value" id="sPending">—</div><div class="label" id="sPendingLabel" data-i18n="dash.pending">Pending handoffs</div></div>
+        <div class="stat-card"><div class="value" id="sToday">—</div><div class="label" data-i18n="dash.today">Handoffs today</div></div>
       </div>
-      <div class="section-title">Recent handoffs</div>
-      <div class="card" id="recent"><div class="history-empty">Loading…</div></div>
+      <div class="section-title" data-i18n="dash.recent">Recent handoffs</div>
+      <div class="card" id="recent"><div class="history-empty" data-i18n="loading">Loading…</div></div>
     </div>
   </div>
+  <script src="i18n.js?v=20261129"></script>
   <script src="api.js?v=20261129"></script>
   <script>
     if (requireLogin()) {
-      renderShell('dashboard');
-      document.getElementById('greeting').textContent = 'Hello, ' + (Auth.user.name.split(' ')[0] || '');
+      renderShell('dashboard'); applyI18n();
+      document.getElementById('greeting').textContent = t('dash.hello', { name: Auth.user.name.split(' ')[0] || '' });
       api('/api/dashboard').then((d) => {
         sPatients.textContent = d.patients; sCritical.textContent = d.critical;
         sPending.textContent = d.pending_handoffs; sToday.textContent = d.handoffs_today;
-        sPendingLabel.textContent = `No handoff in ${d.pending_window_hours} h`;
+        sPendingLabel.textContent = t('dash.pendingWin', { h: d.pending_window_hours });
         recent.innerHTML = d.recent.length ? d.recent.map((h) => `
           <a href="patient.html?id=${h.patient_id}"><div class="history-item">
             <div class="meta"><strong>${esc(h.patient_name)}</strong><span>${esc(fmtTime(h.created_at))}</span>
-              ${h.risk ? badge(h.risk.level, h.risk.label) : ''}<span class="lang-tag">${esc(h.completeness)}% complete</span></div>
+              ${h.risk ? badge(h.risk.level, h.risk.label) : ''}<span class="lang-tag">${esc(t('dash.complete', { n: h.completeness }))}</span></div>
             <div>${esc(h.transcript.length > 240 ? h.transcript.slice(0, 240) + '…' : h.transcript)}</div>
-          </div></a>`).join('') : '<div class="history-empty">No handoffs recorded yet — open a patient to record one.</div>';
+          </div></a>`).join('') : `<div class="history-empty">${esc(t('dash.none'))}</div>`;
       }).catch((e) => { recent.innerHTML = `<div class="history-empty">${esc(e.message)}</div>`; });
     }
   </script>

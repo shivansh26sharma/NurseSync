@@ -106,6 +106,7 @@ NurseSync AI separates audio capture, speech recognition, and clinical persisten
     - Patient context header: name, age, ward, attending doctor, diagnosis.
     - Microphone capture via the browser `MediaRecorder` API.
     - Language selector (English, Hindi and other Whisper languages).
+    - Interface language switch (English / Hindi) for all pages; patient data and transcripts are not translated.
     - Live recording and transcription state indicators.
     - Editable transcript field with per-patient handoff history.
 
@@ -146,7 +147,7 @@ Everything below was measured by scripts in `code/backend/benchmarks/` and `code
 
 | Evaluation Metric | Result | Status | Scope |
 |---|---|---|---|
-| **Automated tests** | 63 passing | <span class="status-done">Measured</span> | Auth, RBAC, full handoff pipeline, uploads, error handling |
+| **Automated tests** | 64 passing | <span class="status-done">Measured</span> | Auth, RBAC, full handoff pipeline, uploads, error handling |
 | **SBAR + extraction latency** | 0.50 ms mean | <span class="status-done">Measured</span> | In-memory SQLite, 4 CPU cores; excludes transcription |
 | **Save-handoff API latency** | 3.73 ms mean | <span class="status-done">Measured</span> | Authenticated request incl. database writes |
 | **Extraction F1, held-out set** | Vitals 95.5%, medications 75.0%, allergies 66.7% | <span class="status-active">Small synthetic set (8)</span> | Development set (24) scores 100% but was used for tuning |
@@ -172,7 +173,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python -m app.seed --demo        # demo users, patients and handoffs
 uvicorn app.main:app             # open http://127.0.0.1:8000
-python -m pytest -q              # 63 tests
+python -m pytest -q              # 64 tests
 ```
 
 !!! tip "Setup notes"

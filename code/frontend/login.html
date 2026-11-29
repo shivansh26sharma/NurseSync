@@ -2,28 +2,31 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>NurseSync AI — Login</title>
+<title data-i18n-title="login">NurseSync AI — Login</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="login-wrap">
     <div class="login-card">
+      <div id="loginLang"></div>
       <div class="brand"><span class="dot"></span>NurseSync AI</div>
-      <div class="tagline">Speak. Sync. Care.</div>
+      <div class="tagline" data-i18n="tagline">Speak. Sync. Care.</div>
       <form id="loginForm">
-        <div class="field-group"><label>Email</label>
+        <div class="field-group"><label data-i18n="email">Email</label>
           <input type="email" id="email" placeholder="sarah@hospital.org" required autocomplete="username"></div>
-        <div class="field-group"><label>Password</label>
+        <div class="field-group"><label data-i18n="password">Password</label>
           <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password"></div>
-        <button class="btn primary full" type="submit" id="loginBtn">Login</button>
+        <button class="btn primary full" type="submit" id="loginBtn" data-i18n="login">Login</button>
         <div class="login-error" id="loginError"></div>
       </form>
-      <div class="login-note">Demo accounts are created by <code>python -m app.seed</code>.</div>
+      <div class="login-note" data-i18n="login.note">Demo accounts are created by python -m app.seed.</div>
     </div>
   </div>
+  <script src="i18n.js?v=20261129"></script>
   <script src="api.js?v=20261129"></script>
   <script>
     if (Auth.token) location.href = 'dashboard.html';
+    document.getElementById('loginLang').innerHTML = langPicker('style="margin-bottom:14px"'); applyI18n();
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const err = document.getElementById('loginError'); err.textContent = '';

@@ -247,3 +247,11 @@ def test_admin_can_reassign_nurse_wards_and_patient_doctor(client, nurse, admin,
     assert client.patch(f"/api/admin/patients/{far}", json={"doctor": "Dr Nobody"}, headers=admin).status_code == 422
     assert client.patch(f"/api/admin/patients/{far}", json={"ward": "ICU"}, headers=admin).json()["ward"] == "ICU"
     assert client.patch(f"/api/admin/patients/{far}", json={"doctor": "Dr W"}, headers=nurse).status_code == 403
+
+
+def test_hindi_questions_reach_the_structured_answers(client, nurse):
+    client.post("/api/patients/1/handoffs", data={"transcript": NOTE}, headers=nurse)
+    a = client.get("/api/patients/1/ask", params={"q": "मरीज़ को किस चीज़ से एलर्जी है?"}, headers=nurse).json()
+    assert a["method"] == "structured" and "penicillin" in a["answer"].lower()
+    m = client.get("/api/patients/1/ask", params={"q": "कौन सी दवा दी गई?"}, headers=nurse).json()
+    assert m["method"] == "structured" and "ceftriaxone" in m["answer"].lower()

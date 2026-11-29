@@ -88,10 +88,10 @@ def ask(patient_id: int, q: str = Query(min_length=2, max_length=300), db: Sessi
         user: models.User = Depends(get_current_user)):
     p = _get_patient(db, patient_id, user)
     low = q.lower()
-    if "allerg" in low:
+    if "allerg" in low or "एलर्जी" in low or "अलर्जी" in low:
         text = p.allergies or "No allergies are recorded for this patient."
         return {"answer": f"Allergies: {text}", "sources": [], "method": "structured"}
-    if any(w in low for w in ("medication", "medicine", "drug", "dose", "given", "antibiotic")):
+    if any(w in low for w in ("medication", "medicine", "drug", "dose", "given", "antibiotic", "दवा", "दवाई", "खुराक", "डोज")):
         meds = serializers_meds(db, patient_id)
         if meds:
             return {"answer": "Medications mentioned in handoffs: " + "; ".join(meds), "sources": [], "method": "structured"}

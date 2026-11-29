@@ -21,7 +21,7 @@
 
 body {
   margin: 0;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', -apple-system, BlinkMacSystemFont, sans-serif;
   background: var(--bg);
   color: var(--text);
 }
@@ -345,3 +345,6 @@ textarea.transcript-edit:focus { outline: none; border-color: var(--primary-2); 
 .page-actions { display: flex; gap: 10px; margin: 0 0 18px; }
 .explain { font-size: 13px; color: var(--text-muted); margin: 8px 0 0; padding-left: 18px; }
 .hidden { display: none !important; }
+
+.lang-pick { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; font: inherit; font-size: 13px; background: rgba(255,255,255,0.7); color: var(--ink); }
+.login-lang { position: absolute; top: 18px; right: 18px; width: 140px; }

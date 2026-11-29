@@ -2,23 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>NurseSync AI — Patients</title>
+<title data-i18n-title="nav.patients">NurseSync AI — Patients</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="app">
     <div class="sidebar" id="sidebar"></div>
     <div class="page">
-      <h1 class="page-title">Patients</h1>
-      <p class="page-sub">The patients you are responsible for.</p>
-      <input class="search-bar" type="text" id="searchBox" placeholder="Search patient by name...">
+      <h1 class="page-title" data-i18n="pts.title">Patients</h1>
+      <p class="page-sub" data-i18n="pts.sub">The patients you are responsible for.</p>
+      <input class="search-bar" type="text" id="searchBox" data-i18n-ph="pts.search" placeholder="Search patient by name...">
       <div id="patientList"></div>
     </div>
   </div>
+  <script src="i18n.js?v=20261129"></script>
   <script src="api.js?v=20261129"></script>
   <script>
     if (requireLogin()) {
-      renderShell('patients');
+      renderShell('patients'); applyI18n();
       const list = document.getElementById('patientList');
       async function load(q) {
         try {
@@ -26,12 +27,12 @@
           list.innerHTML = patients.length ? patients.map((p) => `
             <a href="patient.html?id=${p.id}"><div class="patient-card">
               <div class="patient-info"><div class="patient-avatar">${esc(initials(p.name))}</div>
-                <div><div class="name">${esc(p.name)}</div><div class="meta">${esc(p.ward)}${p.bed ? ' · Bed ' + esc(p.bed) : ''} · ${esc(p.diagnosis)}</div></div></div>
+                <div><div class="name">${esc(p.name)}</div><div class="meta">${esc(p.ward)}${p.bed ? ' · ' + esc(t('bed', { n: p.bed })) : ''} · ${esc(p.diagnosis)}</div></div></div>
               ${badge(p.risk_level, p.risk_label)}
-            </div></a>`).join('') : '<div class="history-empty">No patients found.</div>';
+            </div></a>`).join('') : `<div class="history-empty">${esc(t('pts.none'))}</div>`;
         } catch (e) { list.innerHTML = `<div class="history-empty">${esc(e.message)}</div>`; }
       }
-      let t; document.getElementById('searchBox').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => load(e.target.value), 200); });
+      let timer; document.getElementById('searchBox').addEventListener('input', (e) => { clearTimeout(timer); timer = setTimeout(() => load(e.target.value), 200); });
       load('');
     }
   </script>
