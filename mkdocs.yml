@@ -68,12 +68,11 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Design Diagrams: diagrams.md
   - Journals:
       - Overview: journals/index.md
-      - Shivansh Sharma (1024030732): journals/1024030732-shivansh.md
-      - Ishaan Bhalla (1024030950): journals/1024030950-ishaan.md
-      - Pushp Batheja (1024030941): journals/1024030941-pushp.md
+      - Shivansh Sharma (1024030732): journals/1024030732-shivansh/journal.md
+      - Ishaan Bhalla (1024030950): journals/1024030950-ishaan/journal.md
+      - Pushp Batheja (1024030941): journals/1024030941-pushp/journal.md
 
 extra:
   social:

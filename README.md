@@ -94,9 +94,10 @@ NurseSync/
 │   │   ├── CollaborationDiagram_NurseSync/
 │   │   ├── DeploymentDiagram_NurseSync/
 │   │   └── UseCaseDiagram_NurseSync/
-│   ├── NurseSync_Gantt_Chart.xlsx          # Project schedule
-│   ├── NurseSync_Gantt_Chart.pdf
-│   ├── NurseSync_Proposal_ppt.pdf          # Proposal pitch deck
+│   ├── NurseSync_Gantt_Chart.pdf           # Project schedule
+│   ├── NurseSync_Test_Cases.pdf            # System test cases
+│   ├── assets -> ../assets                 # symlink
+│   ├── journals -> ../journals             # symlink
 │   └── index.md                            # Documentation homepage
 ├── journals/                               # Weekly progress journals
 │   ├── 1024030732-shivansh/journal.md
@@ -118,7 +119,7 @@ NurseSync/
 | Deliverable | Access |
 |:---|:---|
 | **Project Proposal** | [PDF](project-proposal/NurseSync_Proposal.pdf) • [LaTeX](project-proposal/NurseSync_Proposal.tex) |
-| **Proposal Pitch Deck** | [PDF](docs/NurseSync_Proposal_ppt.pdf) |
+| **Proposal Pitch Deck** | [PDF](project-proposal/NurseSync_Proposal_Presentation.pdf) |
 | **Mid-Semester Prototype Report** | [PDF](project-report-prototype-stage/NurseSync_Report_Prototype.pdf) • [LaTeX](project-report-prototype-stage/NurseSync_Report_Prototype.tex) |
 | **Mid-Semester Prototype Presentation** | [PDF](project-report-prototype-stage/NurseSync_Prototype_Presentation.pdf) |
 | **UML Class Diagram** | [PDF](docs/Diagrams/Class_Diagram_NurseSync/Class_Diagram_NurseSync.pdf) |
@@ -129,7 +130,8 @@ NurseSync/
 | **UML Activity Diagram** | [PDF](docs/Diagrams/NurseSync_Activity_Diagram/NurseSync_Activity_Diagram.pdf) |
 | **Data Flow Diagrams (L0–L2)** | [PDF](docs/Diagrams/DataFlowDiagram_NurseSync/DataFlowDiagram_NurseSync.pdf) |
 | **UML Use Case Diagram** | [PDF](docs/Diagrams/UseCaseDiagram_NurseSync/UseCaseDiagram_NurseSync.pdf) |
-| **Master Gantt Chart** | [Excel](docs/NurseSync_Gantt_Chart.xlsx) • [PDF](docs/NurseSync_Gantt_Chart.pdf) |
+| **Master Gantt Chart** | [PDF](docs/NurseSync_Gantt_Chart.pdf) |
+| **Test Cases** | [PDF](docs/NurseSync_Test_Cases.pdf) |
 
 ---
 

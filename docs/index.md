@@ -215,10 +215,10 @@ python -m pytest -q              # 53 tests
 | Deliverable | Description | Access |
 |---|---|---|
 | **Project Proposal** | Problem formulation, objectives, methodology and expected outcomes, authored in LaTeX | [:material-file-pdf-box: View Proposal PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-proposal/NurseSync_Proposal.pdf) &bull; [:material-file-code: LaTeX source](https://github.com/shivansh26sharma/NurseSync/blob/main/project-proposal/NurseSync_Proposal.tex) |
-| **Project Proposal Deck** | Project pitch presentation | [:material-file-pdf-box: View Pitch Deck PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/NurseSync_Proposal_ppt.pdf) |
+| **Project Proposal Deck** | Project pitch presentation | [:material-file-pdf-box: View Pitch Deck PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-proposal/NurseSync_Proposal_Presentation.pdf) |
 | **Mid-Semester Prototype Report** | LaTeX evaluation report covering the speech-to-text prototype | [:material-file-pdf-box: View Prototype Report PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-prototype-stage/NurseSync_Report_Prototype.pdf) |
 | **Mid-Semester Prototype Presentation** | Progress deck for the prototype-stage evaluation | [:material-file-pdf-box: View Prototype Deck PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-prototype-stage/NurseSync_Prototype_Presentation.pdf) |
-| **Final Report & Presentation** | LaTeX final report (26 pages) and final presentation deck | [Report PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-final/NurseSync_Report_Final.pdf) • [LaTeX source](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-final/NurseSync_Report_Final.tex) • [Deck PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-final/NurseSync_Final_Presentation.pdf) |
+| **Final Report & Presentation** | LaTeX final report (34 pages, including the UML diagrams, Gantt chart and test cases) and final presentation deck | [Report PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-final/NurseSync_Report_Final.pdf) • [LaTeX source](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-final/NurseSync_Report_Final.tex) • [Deck PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-final/NurseSync_Final_Presentation.pdf) |
 | **UML Class Diagram** | Structural model of the system's classes and associations | [:material-file-pdf-box: View Class Diagram PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/Class_Diagram_NurseSync/Class_Diagram_NurseSync.pdf) |
 | **UML Sequence Diagram** | Record, transcribe and summarise interaction flow | [:material-file-pdf-box: View Sequence Diagram PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/SequenceDiagram_NurseSync/SequenceDiagram_NurseSync.pdf) |
 | **UML Collaboration Diagram** | Object links and numbered messages for the record, transcribe and summarise flow | [:material-file-pdf-box: View Collaboration PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/CollaborationDiagram_NurseSync/CollaborationDiagram_NurseSync.pdf) |
@@ -227,7 +227,8 @@ python -m pytest -q              # 53 tests
 | **UML Activity Diagram** | End-to-end handoff workflow with decision points and alternative paths | [:material-file-pdf-box: View Activity PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/NurseSync_Activity_Diagram/NurseSync_Activity_Diagram.pdf) |
 | **Data Flow Diagrams** | Level 0 context diagram and Level 1 / Level 2 process decomposition | [:material-file-pdf-box: View DFD PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/DataFlowDiagram_NurseSync/DataFlowDiagram_NurseSync.pdf) |
 | **UML Use Case Diagram** | Actor boundaries and use case dependency modelling | [:material-file-pdf-box: View Use Case PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/UseCaseDiagram_NurseSync/UseCaseDiagram_NurseSync.pdf) |
-| **Master Gantt Chart & Schedule** | Project schedule with progress tracking | [:material-file-excel: View Excel Gantt](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/NurseSync_Gantt_Chart.xlsx) &bull; [:material-file-pdf-box: View Gantt PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/NurseSync_Gantt_Chart.pdf) |
+| **Master Gantt Chart & Schedule** | Project schedule with progress tracking | [:material-file-pdf-box: View Gantt PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/NurseSync_Gantt_Chart.pdf) |
+| **Test Cases** | Six system test cases executed against the running application | [:material-file-pdf-box: View Test Cases PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/NurseSync_Test_Cases.pdf) |
 | **Weekly Progress Journals** | Per-member week-by-week contribution records | [:material-notebook: Read journals](journals/index.md) |
 
 ---
@@ -246,3 +247,45 @@ python -m pytest -q              # 53 tests
 
 **NurseSync AI** • Voice-Driven Nurse Shift Handoff System • Academic Year 2026–27
 *Thapar Institute of Engineering and Technology, Patiala*
+
+---
+
+## :triangular_ruler: Design Diagrams
+
+Every diagram lives in its own folder under `docs/Diagrams/` with its PDF export and, where available, its editable source.
+
+### Entity-Relationship Diagram
+![ER diagram](assets/er.png)
+
+[:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/NurseSync_ER_Diagram/NurseSync_ER_Diagram.pdf){ .md-button }
+
+### Data Flow Diagram - Level 0
+![DFD level 0](assets/dfd0.png)
+
+### Data Flow Diagram - Level 1
+![DFD level 1](assets/dfd1.png)
+
+[:material-file-pdf-box: PDF (Levels 0, 1, 2)](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/DataFlowDiagram_NurseSync/DataFlowDiagram_NurseSync.pdf){ .md-button }
+
+### Sequence Diagram - Record, Transcribe, Summarise
+![Sequence diagram](assets/sequence.png)
+
+[:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/SequenceDiagram_NurseSync/SequenceDiagram_NurseSync.pdf){ .md-button }
+
+### Collaboration Diagram - Record, Transcribe, Summarise
+![Collaboration diagram](assets/collaboration.png)
+
+[:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/CollaborationDiagram_NurseSync/CollaborationDiagram_NurseSync.pdf){ .md-button }
+
+### Deployment Diagram
+![Deployment diagram](assets/deployment.png)
+
+[:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/DeploymentDiagram_NurseSync/DeploymentDiagram_NurseSync.pdf){ .md-button }
+
+### Other diagrams
+
+| Diagram | PDF |
+|---|---|
+| UML Class Diagram | [PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/Class_Diagram_NurseSync/Class_Diagram_NurseSync.pdf) |
+| UML Activity Diagram | [PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/NurseSync_Activity_Diagram/NurseSync_Activity_Diagram.pdf) |
+| UML Use Case Diagram | [PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/UseCaseDiagram_NurseSync/UseCaseDiagram_NurseSync.pdf) |

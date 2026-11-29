@@ -37,18 +37,6 @@ jobs:
       - name: Install documentation dependencies
         run: pip install -r requirements-docs.txt
 
-      # journals/<roll>-<name>/journal.md stays the single source of truth
-      # (that is the course-required location); this copies them into the site.
-      - name: Sync journals into docs
-        run: |
-          mkdir -p docs/journals
-          for dir in journals/*/; do
-            [ -f "$dir/journal.md" ] || continue
-            name=$(basename "$dir")
-            cp "$dir/journal.md" "docs/journals/${name}.md"
-            echo "synced $name"
-          done
-
       - name: Build MkDocs site
         run: mkdocs build --strict
 

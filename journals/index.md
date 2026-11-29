@@ -10,7 +10,7 @@ Each team member maintains a week-by-week record of their individual contributio
 
     Documentation & diagrams, speech-to-text backend, and deployment.
 
-    [:octicons-arrow-right-24: Read journal](1024030732-shivansh.md)
+    [:octicons-arrow-right-24: Read journal](1024030732-shivansh/journal.md)
 
 -   :material-account: **Ishaan Bhalla** — `1024030950`
 
@@ -18,7 +18,7 @@ Each team member maintains a week-by-week record of their individual contributio
 
     Requirements documentation, system modelling, and backend integration.
 
-    [:octicons-arrow-right-24: Read journal](1024030950-ishaan.md)
+    [:octicons-arrow-right-24: Read journal](1024030950-ishaan/journal.md)
 
 -   :material-account: **Pushp Batheja** — `1024030941`
 
@@ -26,7 +26,7 @@ Each team member maintains a week-by-week record of their individual contributio
 
     UML & behavioural modelling, and the speech-to-text frontend.
 
-    [:octicons-arrow-right-24: Read journal](1024030941-pushp.md)
+    [:octicons-arrow-right-24: Read journal](1024030941-pushp/journal.md)
 
 </div>
 

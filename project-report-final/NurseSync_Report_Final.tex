@@ -242,29 +242,11 @@ FR12 & Failures in transcription shall surface as readable messages rather than 
 \end{itemize}
 
 \section{Analysis Models}
-The analysis models produced during requirements work are reproduced here. The
-Level~0 data-flow diagram (Figure~\ref{fig:dfd0}) shows the system boundary and
-the Level~1 diagram (Figure~\ref{fig:dfd1}) decomposes it into processes. The
-entity--relationship model (Figure~\ref{fig:er}) defines the eight entities that
+The analysis models produced during requirements work are collected in Section~\ref{sec:uml}. The
+Level~0 data-flow diagram (Figure~\ref{fig:uml-dfd1}) shows the system boundary and
+the Level~1 diagram (Figure~\ref{fig:uml-dfd2}) decomposes it into processes. The
+entity--relationship model (Figure~\ref{fig:uml-er}) defines the eight entities that
 the database implements.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{dfd0.png}
-\caption{Level 0 data-flow (context) diagram.}\label{fig:dfd0}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.92\textwidth]{dfd1.png}
-\caption{Level 1 data-flow diagram.}\label{fig:dfd1}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{er.png}
-\caption{Entity--relationship diagram.}\label{fig:er}
-\end{figure}
 
 % ===========================================================================
 \chapter{System Design}
@@ -300,32 +282,14 @@ mixed-content problems.
 \caption{Logical architecture of NurseSync AI.}\label{fig:arch}
 \end{figure}
 
-The deployment view (Figure~\ref{fig:deploy}) places the browser on the ward
+The deployment view (Figure~\ref{fig:uml-deploy}) places the browser on the ward
 workstation, the application and database servers on the hospital network, and
 only the documentation site on GitHub Pages.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{deployment.png}
-\caption{Deployment diagram of the final system.}\label{fig:deploy}
-\end{figure}
-
 \section{The Handoff Pipeline}
 Saving a handoff executes one sequence of steps inside a single database
-transaction (Figure~\ref{fig:seq}). The same sequence is shown as a
-collaboration diagram in Figure~\ref{fig:collab}.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.86\textwidth]{sequence.png}
-\caption{Sequence diagram: record, transcribe, summarise, review and save.}\label{fig:seq}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{collaboration.png}
-\caption{Collaboration diagram of the same interaction.}\label{fig:collab}
-\end{figure}
+transaction (Figure~\ref{fig:uml-sequence}). The same sequence is shown as a
+collaboration diagram in Figure~\ref{fig:uml-collab}.
 
 The transcription step is deliberately separated from saving. \texttt{POST /api/transcribe} returns a transcript, a live SBAR preview and an opaque
 recording identifier \emph{without} creating a record. The nurse edits the text,
@@ -333,7 +297,7 @@ the preview refreshes as she types, and only \texttt{POST} \texttt{/api/patients
 machine output never enters the clinical record.
 
 \section{Database Design}
-The ER model of Figure~\ref{fig:er} is implemented with SQLAlchemy~2.0. The
+The ER model of Figure~\ref{fig:uml-er} is implemented with SQLAlchemy~2.0. The
 many-to-many ``Triggers'' relationship between handoffs and risk assessments is
 realised by the link table \texttt{handoff\_risk}.
 
@@ -613,70 +577,70 @@ nurses have used the system.
 \chapter{Project Documentation: UML Diagrams, Gantt Chart and Test Cases}\label{chap:docs}
 % ===========================================================================
 This chapter collects the design and planning artefacts of the project in one place:
-the eight UML and analysis diagrams, the project schedule, and the system test cases.
-The source files are in the \texttt{docs/} folder of the repository.
+all eight UML diagrams, the project schedule, and the system test cases.
+The eight diagrams are the use case, class, sequence, collaboration, activity, data flow, deployment and entity--relationship diagrams; all are in Section~\ref{sec:uml} and the source files are in \texttt{docs/Diagrams/}. Earlier chapters refer to them by figure number.
 
-\section{UML and Analysis Diagrams}
+\section{UML Diagrams}\label{sec:uml}
 \subsection{Use Case Diagram}
 \begin{figure}[H]\centering
-\includegraphics[width=0.62\textwidth]{uml/usecase.pdf}
+\includegraphics[width=0.8\textwidth,height=0.72\textheight,keepaspectratio]{uml/usecase1.png}
 \caption{Use case diagram.}\label{fig:uml-usecase}
 \end{figure}
 
 \subsection{Class Diagram}
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth]{uml/class.pdf}
+\includegraphics[width=\textwidth]{uml/class1.png}
 \caption{Class diagram.}\label{fig:uml-class}
 \end{figure}
 
 \subsection{Sequence Diagram}
 \begin{figure}[H]\centering
-\includegraphics[width=0.85\textwidth]{uml/sequence.pdf}
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{uml/sequence1.png}
 \caption{Sequence diagram of the handoff flow.}\label{fig:uml-sequence}
 \end{figure}
 
 \subsection{Collaboration Diagram}
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth]{uml/collaboration.pdf}
+\includegraphics[width=\textwidth]{uml/collaboration1.png}
 \caption{Collaboration diagram.}\label{fig:uml-collab}
 \end{figure}
 
 \subsection{Activity Diagram}
 \begin{figure}[H]\centering
-\includegraphics[height=0.82\textheight]{uml/activity.pdf}
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{uml/activity1.png}
 \caption{Activity diagram.}\label{fig:uml-activity}
 \end{figure}
 
 \subsection{Data Flow Diagrams (Levels 0, 1 and 2)}
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth,page=1]{uml/dfd.pdf}
+\includegraphics[width=\textwidth]{uml/dfd1.png}
 \caption{Data flow diagram, page 1 of the DFD set.}\label{fig:uml-dfd1}
 \end{figure}
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth,page=2]{uml/dfd.pdf}
+\includegraphics[width=\textwidth]{uml/dfd2.png}
 \caption{Data flow diagram, page 2 of the DFD set.}\label{fig:uml-dfd2}
 \end{figure}
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth,page=3]{uml/dfd.pdf}
+\includegraphics[width=\textwidth]{uml/dfd3.png}
 \caption{Data flow diagram, page 3 of the DFD set.}\label{fig:uml-dfd3}
 \end{figure}
 
 \subsection{Deployment Diagram}
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth]{uml/deployment.pdf}
+\includegraphics[width=\textwidth]{uml/deployment1.png}
 \caption{Deployment diagram.}\label{fig:uml-deploy}
 \end{figure}
 
 \subsection{Entity--Relationship Diagram}
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth]{uml/er.pdf}
+\includegraphics[width=\textwidth]{uml/er1.png}
 \caption{Entity--relationship diagram.}\label{fig:uml-er}
 \end{figure}
 
 \section{Gantt Chart}
 \begin{figure}[H]\centering
-\includegraphics[angle=90,width=0.78\textheight,page=1]{uml/gantt.pdf}
-\caption{Project Gantt chart (rotated).}\label{fig:gantt}
+\includegraphics[width=\textwidth,page=1]{uml/gantt.pdf}
+\caption{Project Gantt chart, 3 August to 30 November 2026.}\label{fig:gantt}
 \end{figure}
 
 \section{System Test Cases}\label{sec:testcases}
