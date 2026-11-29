@@ -28,7 +28,7 @@
 | **Requirements, System Modelling & Backend Integration** | Ishaan Bhalla | `1024030950` | Computer Science & Engineering |
 | **UML Modelling & Speech-to-Text Frontend** | Pushp Batheja | `1024030941` | Computer Science & Engineering |
 
-- **Academic Supervisor & Lab Instructor:** _To be completed_
+- **Academic Supervisor:** Dr. Jeelani Asif
 - **Course Code:** UCS503P — Software Engineering Project (Academic Year 2026–27)
 
 ---
@@ -83,11 +83,11 @@ Shift handoff is the moment a patient is most likely to fall through the cracks.
 
     Every transcript is returned to an **editable field** for correction before it is saved. Automated recognition assists the clinician; it never silently overwrites the clinical record.
 
--   :material-database-check: **Designed Clinical Data Model**
+-   :material-database-check: **Persistent Clinical Data Model**
 
     ---
 
-    A normalised relational schema spanning **seven core entities** — User, Patient, Handoff, Vitals, Medication, TimelineEvent and RiskPrediction — fully modelled in the ER diagram and scheduled for implementation in the next phase.
+    A relational schema of **11 tables** — users, patients, handoffs, vitals, medications, timeline events, risk assessments, audio recordings, wards and an audit log — implemented with SQLAlchemy and Alembic migrations (SQLite, PostgreSQL supported). The ER diagram below shows the eight core entities; wards, nurse-to-ward assignment and the audit log were added later.
 
 </div>
 
@@ -95,7 +95,7 @@ Shift handoff is the moment a patient is most likely to fall through the cracks.
 
 ## :building_construction: System Architecture & Layered Decomposition
 
-NurseSync AI separates audio capture, speech recognition, and clinical persistence across three implemented layers and one designed layer:
+NurseSync AI separates audio capture, speech recognition, structuring and clinical persistence across four implemented layers:
 
 <div class="grid cards" markdown>
 
@@ -114,9 +114,9 @@ NurseSync AI separates audio capture, speech recognition, and clinical persisten
 
     ---
 
-    - `POST /transcribe` endpoint accepting multipart audio upload.
-    - Optional ISO-639-1 language parameter passed to the engine.
-    - Structured JSON response with transcript, detected language and confidence.
+    - `POST /transcribe` accepts audio and returns a transcript with a live SBAR preview.
+    - `POST /handoffs` saves the reviewed handoff with extracted entities and an explainable risk score.
+    - Patient timeline, question answering over a patient's own records, and admin endpoints.
     - Explicit error handling surfaced as readable messages to the UI.
 
 -   :material-waveform: **Speech Recognition Engine (faster-whisper)**
@@ -128,14 +128,14 @@ NurseSync AI separates audio capture, speech recognition, and clinical persisten
     - Beam search decoding for improved transcript accuracy.
     - Multilingual recognition with language probability scoring.
 
--   :material-database-outline: **Data & Persistence Layer** _(designed, not yet implemented)_
+-   :material-database-outline: **Data & Persistence Layer (SQLAlchemy / Alembic)**
 
     ---
 
-    - Seven-entity relational schema with defined cardinality constraints.
-    - Fully specified in the Entity-Relationship diagram.
-    - Handoffs are currently held in browser storage on the demo page.
-    - PostgreSQL-backed persistence is the Phase 4 milestone.
+    - 11-table relational schema with migrations; SQLite by default, PostgreSQL via `DATABASE_URL`.
+    - Handoffs, vitals, medications, timeline events and risk assessments are persisted per patient.
+    - JWT authentication with role-based access (admin, doctor, nurse) and ward scoping.
+    - An audit log records logins, patient views, handoff creation and audio playback.
 
 </div>
 
@@ -147,7 +147,7 @@ Everything below was measured by scripts in `code/backend/benchmarks/` and `code
 
 | Evaluation Metric | Result | Status | Scope |
 |---|---|---|---|
-| **Automated tests** | 67 passing | <span class="status-done">Measured</span> | Auth, RBAC, full handoff pipeline, uploads, error handling |
+| **Automated tests** | 71 passing | <span class="status-done">Measured</span> | Auth, RBAC, full handoff pipeline, uploads, error handling |
 | **SBAR + extraction latency** | 0.50 ms mean | <span class="status-done">Measured</span> | In-memory SQLite, 4 CPU cores; excludes transcription |
 | **Save-handoff API latency** | 3.73 ms mean | <span class="status-done">Measured</span> | Authenticated request incl. database writes |
 | **Extraction F1, held-out set** | Vitals 95.5%, medications 75.0%, allergies 66.7% | <span class="status-active">Small synthetic set (8)</span> | Development set (24) scores 100% but was used for tuning |
@@ -173,7 +173,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python -m app.seed --demo        # demo users, patients and handoffs
 uvicorn app.main:app             # open http://127.0.0.1:8000
-python -m pytest -q              # 67 tests
+python -m pytest -q              # 71 tests
 ```
 
 !!! tip "Setup notes"
@@ -219,14 +219,14 @@ python -m pytest -q              # 67 tests
 | **Project Proposal Deck** | Project pitch presentation | [:material-file-pdf-box: View Pitch Deck PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-proposal/NurseSync_Proposal_Presentation.pdf) |
 | **Mid-Semester Prototype Report** | LaTeX evaluation report covering the speech-to-text prototype | [:material-file-pdf-box: View Prototype Report PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-prototype-stage/NurseSync_Report_Prototype.pdf) |
 | **Mid-Semester Prototype Presentation** | Progress deck for the prototype-stage evaluation | [:material-file-pdf-box: View Prototype Deck PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-prototype-stage/NurseSync_Prototype_Presentation.pdf) |
-| **Final Report & Presentation** | LaTeX final report (34 pages, including the UML diagrams, Gantt chart and test cases) and final presentation deck | [Report PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-final/NurseSync_Report_Final.pdf) • [LaTeX source](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-final/NurseSync_Report_Final.tex) • [Deck PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-final/NurseSync_Final_Presentation.pdf) |
+| **Final Report & Presentation** | LaTeX final report (36 pages, including the UML diagrams, Gantt chart and test cases) | [Report PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-final/NurseSync_Report_Final.pdf) • [LaTeX source](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-final/NurseSync_Report_Final.tex) |
 | **UML Class Diagram** | Structural model of the system's classes and associations | [:material-file-pdf-box: View Class Diagram PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/Class_Diagram_NurseSync/Class_Diagram_NurseSync.pdf) |
-| **UML Sequence Diagram** | Record, transcribe and summarise interaction flow | [:material-file-pdf-box: View Sequence Diagram PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/SequenceDiagram_NurseSync/SequenceDiagram_NurseSync.pdf) |
+| **UML Sequence Diagram** | Record, transcribe and summarise interaction flow | [:material-file-pdf-box: View Sequence Diagram PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/SequenceDiagram_NurseSync/NurseSync_Sequence_Diagram.pdf) |
 | **UML Collaboration Diagram** | Object links and numbered messages for the record, transcribe and summarise flow | [:material-file-pdf-box: View Collaboration PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/CollaborationDiagram_NurseSync/CollaborationDiagram_NurseSync.pdf) |
 | **UML Deployment Diagram** | Final-system nodes, execution environments and artifacts: workstation, application server, database server and GitHub hosting | [:material-file-pdf-box: View Deployment PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/DeploymentDiagram_NurseSync/DeploymentDiagram_NurseSync.pdf) |
 | **Entity-Relationship Diagram** | Relational model with keys, multi-valued and derived attributes, and cardinality | [:material-file-pdf-box: View ER Diagram PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/NurseSync_ER_Diagram/NurseSync_ER_Diagram.pdf) |
 | **UML Activity Diagram** | End-to-end handoff workflow with decision points and alternative paths | [:material-file-pdf-box: View Activity PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/NurseSync_Activity_Diagram/NurseSync_Activity_Diagram.pdf) |
-| **Data Flow Diagrams** | Level 0 context diagram and Level 1 / Level 2 process decomposition | [:material-file-pdf-box: View DFD PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/DataFlowDiagram_NurseSync/DataFlowDiagram_NurseSync.pdf) |
+| **Data Flow Diagrams** | Level 0 context diagram and Level 1 / Level 2 process decomposition | [:material-file-pdf-box: View DFD PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/DFDDiagrams_NurseSync/NurseSync_DFD_diagram.pdf) |
 | **UML Use Case Diagram** | Actor boundaries and use case dependency modelling | [:material-file-pdf-box: View Use Case PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/UseCaseDiagram_NurseSync/UseCaseDiagram_NurseSync.pdf) |
 | **Master Gantt Chart & Schedule** | Project schedule with progress tracking | [:material-file-pdf-box: View Gantt PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/NurseSync_Gantt_Chart.pdf) |
 | **Test Cases** | 12 system test cases executed against the running application | [:material-file-pdf-box: View Test Cases PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/NurseSync_Test_Cases.pdf) |
@@ -253,40 +253,53 @@ python -m pytest -q              # 67 tests
 
 ## :triangular_ruler: Design Diagrams
 
-Every diagram lives in its own folder under `docs/Diagrams/` with its PDF export and, where available, its editable source.
+All eight diagrams below are rendered from the PDFs in `docs/Diagrams/<Name>/`; click a PDF button for the full-resolution vector file.
 
-### Entity-Relationship Diagram
-![ER diagram](assets/er.png)
+### Use Case Diagram
+![Use case diagram](assets/usecase.png)
 
-[:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/NurseSync_ER_Diagram/NurseSync_ER_Diagram.pdf){ .md-button }
+[:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/UseCaseDiagram_NurseSync/UseCaseDiagram_NurseSync.pdf){ .md-button }
 
-### Data Flow Diagram - Level 0
-![DFD level 0](assets/dfd0.png)
+### Class Diagram
+![Class diagram](assets/class.png)
 
-### Data Flow Diagram - Level 1
-![DFD level 1](assets/dfd1.png)
-
-[:material-file-pdf-box: PDF (Levels 0, 1, 2)](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/DataFlowDiagram_NurseSync/DataFlowDiagram_NurseSync.pdf){ .md-button }
+[:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/Class_Diagram_NurseSync/Class_Diagram_NurseSync.pdf){ .md-button }
 
 ### Sequence Diagram - Record, Transcribe, Summarise
 ![Sequence diagram](assets/sequence.png)
 
-[:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/SequenceDiagram_NurseSync/SequenceDiagram_NurseSync.pdf){ .md-button }
+[:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/SequenceDiagram_NurseSync/NurseSync_Sequence_Diagram.pdf){ .md-button }
 
 ### Collaboration Diagram - Record, Transcribe, Summarise
 ![Collaboration diagram](assets/collaboration.png)
 
 [:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/CollaborationDiagram_NurseSync/CollaborationDiagram_NurseSync.pdf){ .md-button }
 
+### Activity Diagram
+![Activity diagram](assets/activity.png)
+
+[:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/NurseSync_Activity_Diagram/NurseSync_Activity_Diagram.pdf){ .md-button }
+
+### Data Flow Diagrams
+
+#### Level 0
+![DFD level 0](assets/dfd0.png)
+
+#### Level 1
+![DFD level 1](assets/dfd1.png)
+
+#### Level 2
+![DFD level 2](assets/dfd2.png)
+
+[:material-file-pdf-box: PDF (Levels 0, 1, 2)](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/DFDDiagrams_NurseSync/NurseSync_DFD_diagram.pdf){ .md-button }
+
 ### Deployment Diagram
 ![Deployment diagram](assets/deployment.png)
 
 [:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/DeploymentDiagram_NurseSync/DeploymentDiagram_NurseSync.pdf){ .md-button }
 
-### Other diagrams
+### Entity-Relationship Diagram
+![ER diagram](assets/er.png)
 
-| Diagram | PDF |
-|---|---|
-| UML Class Diagram | [PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/Class_Diagram_NurseSync/Class_Diagram_NurseSync.pdf) |
-| UML Activity Diagram | [PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/NurseSync_Activity_Diagram/NurseSync_Activity_Diagram.pdf) |
-| UML Use Case Diagram | [PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/UseCaseDiagram_NurseSync/UseCaseDiagram_NurseSync.pdf) |
+[:material-file-pdf-box: PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/NurseSync_ER_Diagram/NurseSync_ER_Diagram.pdf){ .md-button }
+
