@@ -106,6 +106,8 @@
 - Wrote the final LaTeX report and the final presentation, and collected the UML diagrams, Gantt chart and test cases into one chapter.
 - Restructured the repository and the docs folder to match the course template and checked the GitHub Pages build.
 - Executed the system test cases against the running application and recorded the actual results.
+- Added an audit log (admin-only page and API), fixed audio playback for recordings made on Safari and Chrome, and redesigned the English/Hindi interface switch and the login page.
+- Rebuilt the final report with the final UML diagrams and corrected the GitHub Pages site to match the final system.
 - Rehearsed the live demonstration and checked every deliverable against the evaluation notice.
 
 ## Week 18 (Nov 30): Final Evaluation & Live Demonstration

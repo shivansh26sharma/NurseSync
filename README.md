@@ -18,7 +18,7 @@ Shift handoff is the moment a patient is most likely to fall through the cracks.
 
 Transcription runs **locally on the server** using an offline speech model. This is a deliberate privacy decision: a handoff contains protected patient health information, and routing that audio to a third-party cloud API would create an exposure no hospital could accept. The model is multilingual (English, Hindi, Punjabi, Tamil, Telugu and Bengali among ~99 languages), which matters where nursing staff do not all hand off in English.
 
-> **Status: final system.** Voice capture, on-premise transcription, SBAR structuring, vitals/medication/allergy extraction, explainable risk scoring, JWT authentication with nurse/doctor/admin roles, database persistence (SQLAlchemy + Alembic) and a web client are implemented in `code/backend` and `code/frontend`, with 71 automated tests (English and Hindi/Hinglish). Speech-to-text word error rate is **not yet measured**; extraction was evaluated on small synthetic sets; the risk score is a heuristic. Run with `cd code/backend && pip install -r requirements.txt && python -m app.seed --demo && uvicorn app.main:app`. Nothing here is approved for clinical use.
+> **Status: complete.** Voice capture, on-premise transcription, SBAR structuring, vitals/medication/allergy extraction, explainable risk scoring, JWT authentication with nurse/doctor/admin roles, database persistence (SQLAlchemy + Alembic) and a web client are implemented in `code/backend` and `code/frontend`, with 71 automated tests (English and Hindi/Hinglish). Speech-to-text word error rate was **not measured** (no hand-transcribed recordings); extraction was evaluated on small synthetic sets; the risk score is a heuristic. Run with `cd code/backend && pip install -r requirements.txt && python -m app.seed --demo && uvicorn app.main:app`. Nothing here is approved for clinical use.
 
 ---
 
@@ -32,10 +32,21 @@ Transcription runs **locally on the server** using an offline speech model. This
 - **🗂️ Per-Patient Handoff History:** stored in browser `localStorage` in the demo.
 - **🚨 Readable Error Handling:** backend failures surface as plain messages in the UI.
 
-## 🧩 Designed, Not Yet Built
+## 🧩 Design vs. Implementation
 
-| Component | Specified in |
-|---|---|
+Everything that was specified in the design documents is implemented in the final system.
+
+| Component | Specified in | Implemented in |
+|---|---|---|
+| PostgreSQL / SQL persistence (ER schema) | ER diagram | `app/models.py`, Alembic migrations |
+| Medical entity extraction | Activity diagram, DFD Level 2 | `app/services/sbar.py`, `app/services/hindi.py` |
+| Automatic SBAR summarisation | Activity diagram | `app/services/sbar.py` |
+| Completeness scoring | Activity diagram | `app/services/sbar.py` |
+| Deterioration risk classification | ER diagram (`RiskAssessment`) | `app/services/risk.py` |
+| Authentication & role-based access | Proposal | `app/security.py`, `app/deps.py` |
+| Audit log (added later) | n/a | `app/services/audit.py`, admin audit page |
+
+---|---|
 | PostgreSQL persistence (ER schema) | ER diagram |
 | Medical entity extraction (NLP) | Activity diagram, DFD Level 2 |
 | Automatic SBAR summarisation | Activity diagram |

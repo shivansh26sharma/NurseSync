@@ -8,7 +8,8 @@
 <p class="hero-sub">Speak. Sync. Care. — On-Premise Speech Capture, SBAR Structuring & Explainable Risk Flagging</p>
 
 <div class="badge-row" markdown>
-![Prototype](https://img.shields.io/badge/Final_System-v1.0-success)
+![Status](https://img.shields.io/badge/Project-Complete-success)
+![Version](https://img.shields.io/badge/Final_System-v1.0-brightgreen)
 ![Frontend](https://img.shields.io/badge/Frontend-HTML_%2F_CSS_%2F_JS-orange)
 ![Backend](https://img.shields.io/badge/Backend-FastAPI_%2F_Python-009688)
 ![ASR](https://img.shields.io/badge/ASR_Engine-faster--whisper-blue)
@@ -17,6 +18,10 @@
 
 [:material-file-pdf-box: Final report](https://github.com/shivansh26sharma/NurseSync/blob/main/project-report-final/NurseSync_Report_Final.pdf){ .md-button .md-button--primary }
 [:fontawesome-brands-github: View on GitHub](https://github.com/shivansh26sharma/NurseSync){ .md-button }
+
+!!! success "Project status: complete"
+
+    The final system, report, diagrams, test cases and documentation are complete and ready for the final evaluation on **30 November 2026, 8:00 AM, Lab 105**. See [Verification status](#engineering-targets-current-verification-status) for what was measured and what was not.
 
 ---
 
@@ -46,6 +51,9 @@ Shift handoff is the moment a patient is most likely to fall through the cracks.
 1. **Speech Capture Layer:** Records the spoken handoff directly in the browser, in the nurse's own language.
 2. **On-Premise Transcription Engine:** Converts audio to text using a locally-hosted speech recognition model, with no external API call.
 3. **Structured Handoff Record:** Presents the transcript for nurse review and correction before it is committed against the correct patient.
+4. **SBAR Structuring & Entity Extraction:** Turns the reviewed transcript into Situation, Background, Assessment and Recommendation sections and pulls out vital signs, medications and allergies, in English, Hindi and Hinglish.
+5. **Explainable Risk Flagging:** Scores deterioration risk from the recorded vitals with a transparent, rule-based score and shows the reasons behind every flag.
+6. **Patient Timeline & Question Answering:** Keeps a per-patient timeline of handoffs, vitals and risk changes, and answers questions using only that patient's own records.
 
 ---
 
@@ -63,7 +71,7 @@ Shift handoff is the moment a patient is most likely to fall through the cracks.
 
     ---
 
-    Supports **English, Hindi, Punjabi, Tamil, Telugu and Bengali** — among roughly 99 languages — with either explicit language selection or automatic detection. Nursing staff in an Indian ward do not all hand off in English, and the system does not require them to.
+    Speech recognition supports **English, Hindi, Punjabi, Tamil, Telugu and Bengali** — among roughly 99 languages — with explicit language selection or automatic detection. SBAR structuring and entity extraction work for **English, Hindi and Hinglish** (Hindi mixed with English clinical terms). The whole interface can be switched between English and Hindi.
 
 -   :material-wifi-off: **Offline-Capable Operation**
 
@@ -82,6 +90,30 @@ Shift handoff is the moment a patient is most likely to fall through the cracks.
     ---
 
     Every transcript is returned to an **editable field** for correction before it is saved. Automated recognition assists the clinician; it never silently overwrites the clinical record.
+
+-   :material-file-document-edit: **SBAR Structuring & Entity Extraction**
+
+    ---
+
+    Every reviewed transcript becomes a structured SBAR handoff with extracted vital signs, medications (with dose, route and timing) and allergies, a completeness check for missing fields, and a short narrative summary. An optional local language model can write the summary; it is grounded in the transcript and runs on the same machine.
+
+-   :material-alert-decagram: **Explainable Risk Flagging**
+
+    ---
+
+    A rule-based early-warning score (modelled on NEWS2) rates each handoff **low, medium or high** and lists the exact findings that raised it. It is a transparent heuristic, not a trained model, and it has not been clinically validated.
+
+-   :material-timeline-clock: **Patient Timeline & Question Answering**
+
+    ---
+
+    Handoffs, vitals, medications, allergies and risk changes are added to a per-patient timeline. Nurses can ask questions such as "what changed today?" and the answer is built only from that patient's own records, with its sources shown.
+
+-   :material-shield-account: **Access Control & Audit Log**
+
+    ---
+
+    JWT login with **admin, doctor and nurse** roles. Nurses see the patients on their assigned wards, doctors see their own patients, and admins manage assignments. An **audit log** records logins, failed logins, patient views, handoff creation and audio playback, and is visible to admins only.
 
 -   :material-database-check: **Persistent Clinical Data Model**
 
@@ -153,7 +185,8 @@ Everything below was measured by scripts in `code/backend/benchmarks/` and `code
 | **Extraction F1, held-out set** | Vitals 95.5%, medications 75.0%, allergies 66.7% | <span class="status-active">Small synthetic set (8)</span> | Development set (24) scores 100% but was used for tuning |
 | **Database** | 11 tables, Alembic migrations | <span class="status-done">Verified on SQLite</span> | PostgreSQL supported via `DATABASE_URL`, not tested |
 | **Hindi/Hinglish extraction F1** | Held-out: vitals 96.6%, medications 85.7%, allergies 77.8% | <span class="status-active">Small synthetic set (10)</span> | Glossary-based; allergy figure is pre-fix (later rule change makes the set no longer clean); Hindi speech accuracy not measured; Punjabi unsupported |
-| **Word Error Rate (WER)** | Not yet measured | <span class="status-planned">Pending</span> | Needs recorded handoffs; run `benchmarks/bench_stt.py` |
+| **System test cases** | 12 of 12 passed | <span class="status-done">Measured</span> | Written in the course template and run against the live application; typed transcripts and a stubbed speech engine, no live microphone |
+| **Word Error Rate (WER)** | Not measured | <span class="status-planned">Out of scope</span> | Needs a set of recorded, hand-transcribed handoffs; the script `benchmarks/bench_stt.py` is provided |
 | **Clinical validation** | None | <span class="status-planned">Not done</span> | Risk score is a heuristic; English-only structuring |
 
 !!! warning "Scope Disclaimer"
@@ -176,38 +209,59 @@ uvicorn app.main:app             # open http://127.0.0.1:8000
 python -m pytest -q              # 71 tests
 ```
 
+Demo accounts created by the seed command:
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@hospital.org` | `admin123` |
+| Doctor | `williams@hospital.org` | `doctor123` |
+| Nurse | `sarah@hospital.org` | `nurse123` |
+
 !!! tip "Setup notes"
 
-    Microphone access needs `localhost` or HTTPS. The first transcription downloads the Whisper model, so allow 10–20 s. Seed users and passwords are listed in `code/backend/README.md`.
+    Microphone access needs `localhost` or HTTPS. The first transcription downloads the Whisper model, so allow 10–20 s. The default speech model is `base`; set `WHISPER_MODEL=medium` for noticeably better Hindi. All seed users are listed in `code/backend/README.md`.
 
 ## :clipboard: Live Evaluation Demonstration Scenarios
 
-=== ":stethoscope: Scenario 1: Standard English Handoff"
+Log in as a nurse, open a patient on the nurse's ward, and press **Record Handoff** (or paste the text with **Type instead**).
 
-    - **Setup:** Select `English` from the language selector.
-    - **Spoken Input:** *"Patient in bed four, vitals stable overnight, temperature 37.2, blood pressure 120 over 80. Continued on IV antibiotics, next dose due at 8 PM."*
-    - **Expected Result:** Transcript returned with `detected_language: en` and high confidence, rendered in the editable review field.
-    - **Demonstrates:** The core capture-transcribe-review loop.
+=== ":stethoscope: 1. Stable English Handoff"
 
-=== ":globe_with_meridians: Scenario 2: Hindi Handoff"
+    - **Setup:** Language selector on `English`.
+    - **Spoken Input:** *"Patient in bed four, vitals stable overnight, heart rate 78, blood pressure 120 over 80, SpO2 98 percent, temperature 37.2, respiratory rate 16. Continued on IV antibiotics, next dose due at 8 PM. No known allergies."*
+    - **Expected Result:** An editable transcript, a structured SBAR summary with the five vital signs extracted, the antibiotic listed as a medication, and a **low** risk badge (score 0).
+    - **Demonstrates:** The core capture, transcribe, review and structure loop.
 
-    - **Setup:** Set the language selector to `Hindi`.
-    - **Spoken Input:** A handoff delivered in Hindi.
-    - **Expected Result:** The transcript is produced in Hindi and the handoff is structured with vitals, medications, allergy and an explainable risk score; the original Devanagari words are kept for display.
-    - **Demonstrates:** Multilingual support relevant to a real Indian clinical setting, with the original wording preserved.
+=== ":rotating_light: 2. Deteriorating Patient (High Risk)"
 
-=== ":memo: Scenario 3: Nurse Review & Correction"
+    - **Spoken Input:** *"Patient John Smith in bed three. Heart rate 128, respiratory rate 26, SpO2 89 percent, blood pressure 88 over 54, temperature 38.9. Patient is confused and drowsy. On oxygen 4 litres. Started IV antibiotics. Allergic to penicillin."*
+    - **Expected Result:** A **high** risk badge (score 17) with the findings that raised it listed one by one, the penicillin allergy recorded, and a new entry on the patient timeline.
+    - **Demonstrates:** Explainable risk flagging: the score is never shown without its reasons.
 
-    - **Setup:** Record any handoff containing a clinical term or drug name.
-    - **Action:** Correct any misrecognised term directly in the transcript field, then save.
-    - **Expected Result:** The corrected text — not the raw model output — is committed to the handoff history.
-    - **Demonstrates:** The human-in-the-loop safeguard; automated recognition never writes unreviewed text to the record.
+=== ":globe_with_meridians: 3. Hindi and Hinglish Handoff"
 
-=== ":warning: Scenario 4: Backend Failure Handling"
+    - **Setup:** Set the language selector to `Hindi` and, for best results, start the server with `WHISPER_MODEL=medium`.
+    - **Spoken Input:** A handoff in Hindi, or in Hindi mixed with English terms such as *heart rate*, *blood pressure* and *temperature*.
+    - **Expected Result:** The transcript keeps the original Devanagari wording, while vitals, medications and allergies are still extracted and a risk score is shown. Switch the interface to **हिन्दी** with the toggle to see every page in Hindi.
+    - **Demonstrates:** Multilingual support for a real Indian ward. Patient names and transcripts are shown as spoken and are not translated.
+
+=== ":memo: 4. Nurse Review & Correction"
+
+    - **Action:** Record a handoff containing a drug name, correct any misrecognised term in the transcript field, then save.
+    - **Expected Result:** The corrected text, not the raw model output, is saved to the handoff history, and the saved recording can be played back.
+    - **Demonstrates:** The human-in-the-loop safeguard: unreviewed recognition output never reaches the record.
+
+=== ":lock: 5. Roles & Audit Log"
+
+    - **Action:** Log in as the admin, open **Assignments** to change a patient's ward or doctor, then open **Audit log**. Log in as a nurse on a different ward and try to open the same patient.
+    - **Expected Result:** The nurse is refused access to patients outside the assigned wards; the audit log shows the logins, patient views, handoffs and any failed attempts.
+    - **Demonstrates:** Role-based access control and an accountable record of sensitive actions.
+
+=== ":warning: 6. Backend Failure Handling"
 
     - **Setup:** Stop the `uvicorn` server, then attempt a recording.
-    - **Expected Result:** The interface surfaces a readable `Transcription failed` message rather than failing silently.
-    - **Demonstrates:** Explicit error propagation from API to user interface.
+    - **Expected Result:** The interface shows a readable error message instead of failing silently.
+    - **Demonstrates:** Explicit error propagation from the API to the user interface.
 
 ---
 
@@ -230,6 +284,7 @@ python -m pytest -q              # 71 tests
 | **UML Use Case Diagram** | Actor boundaries and use case dependency modelling | [:material-file-pdf-box: View Use Case PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/UseCaseDiagram_NurseSync/UseCaseDiagram_NurseSync.pdf) |
 | **Master Gantt Chart & Schedule** | Project schedule with progress tracking | [:material-file-pdf-box: View Gantt PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/NurseSync_Gantt_Chart.pdf) |
 | **Test Cases** | 12 system test cases executed against the running application | [:material-file-pdf-box: View Test Cases PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/NurseSync_Test_Cases.pdf) |
+| **Working System (source code)** | FastAPI backend, web client, Alembic migrations, 71 automated tests and the benchmark scripts | [:fontawesome-brands-github: Browse `code/`](https://github.com/shivansh26sharma/NurseSync/tree/main/code) |
 | **Weekly Progress Journals** | Per-member week-by-week contribution records | [:material-notebook: Read journals](journals/index.md) |
 
 ---
@@ -242,7 +297,8 @@ python -m pytest -q              # 71 tests
 | **Phase 2: Requirements & Modelling** | LaTeX project proposal, UML use case diagram, Level 0 & Level 1 DFDs, activity diagram | Aug 24 – Sep 06, 2026 | <span class="status-done">Completed</span> |
 | **Phase 3: Prototype & Evaluation** | Working speech-to-text prototype, ER model, GitHub Pages deployment, evaluation deck | Sep 07 – Sep 20, 2026 | <span class="status-done">Completed</span> |
 | **Phase 4: Persistence & Structuring** | PostgreSQL-backed handoff persistence, automated SBAR summarisation, patient timeline population | Sep 21 – Oct 25, 2026 | <span class="status-done">Completed</span> |
-| **Phase 5: Final Delivery** | Risk-flagging model, authentication and role-based access, WER benchmarking, final report and defence deck | Oct 26 – Nov 25, 2026 | <span class="status-active">Delivered; WER benchmark pending</span> |
+| **Phase 5: Final Delivery** | Risk flagging, authentication and role-based access, Hindi/Hinglish support, audit log, final report, UML set, test cases and defence deck | Oct 26 – Nov 29, 2026 | <span class="status-done">Completed</span> |
+| **Final Evaluation** | Live demonstration and viva with the supervisor | Nov 30, 2026, 8:00 AM, Lab 105 | <span class="status-active">Scheduled</span> |
 
 ---
 
