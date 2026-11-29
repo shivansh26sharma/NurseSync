@@ -33,5 +33,10 @@ def require_roles(*roles: str):
 
 
 def can_view_patient(user: User, patient) -> bool:
-    """Doctors only see the patients assigned to them (matched on the doctor's name); everyone else sees all."""
-    return user.role != "doctor" or (patient.doctor or "").strip().lower() == user.name.strip().lower()
+    """Admins see every patient. A doctor sees the patients assigned to them (matched on the doctor's
+    name); a nurse sees the patients on the wards they are assigned to."""
+    if user.role == "admin":
+        return True
+    if user.role == "doctor":
+        return (patient.doctor or "").strip().lower() == user.name.strip().lower()
+    return (patient.ward or "").strip().lower() in {w.name.strip().lower() for w in user.wards}

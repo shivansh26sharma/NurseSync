@@ -14,7 +14,7 @@ import datetime as dt
 from sqlalchemy import select
 
 from .database import SessionLocal, init_db
-from .models import Patient, TimelineEvent, User
+from .models import Patient, TimelineEvent, User, Ward
 from .security import hash_password
 
 USERS = [
@@ -45,12 +45,30 @@ PATIENTS = [  # each patient is assigned to one of the four doctors above (match
 ]
 
 
+# nurses are assigned to wards (a nurse sees and records handoffs for the patients on those wards)
+NURSE_WARDS = {
+    "sarah@hospital.org": ["ICU", "Ward 3"],
+    "meera@hospital.org": ["Ward 2", "Ward 4"],
+    "daniel@hospital.org": ["Ward 5", "Ward 6"],
+    "kavita@hospital.org": ["ICU", "Ward 4"],
+}
+
+
 def seed() -> None:
     init_db()
     with SessionLocal() as db:
         for name, email, pw, role in USERS:
             if not db.scalars(select(User).where(User.email == email)).first():
                 db.add(User(name=name, email=email, password_hash=hash_password(pw), role=role))
+        db.flush()
+        for ward in sorted({p["ward"] for p in PATIENTS}):
+            if not db.scalars(select(Ward).where(Ward.name == ward)).first():
+                db.add(Ward(name=ward))
+        db.flush()
+        for email, ward_names in NURSE_WARDS.items():
+            nurse = db.scalars(select(User).where(User.email == email)).first()
+            if nurse is not None and not nurse.wards:
+                nurse.wards = [db.scalars(select(Ward).where(Ward.name == w)).one() for w in ward_names]
         for data in PATIENTS:
             if not db.scalars(select(Patient).where(Patient.name == data["name"])).first():
                 p = Patient(**data)
@@ -74,10 +92,10 @@ def seed_demo_handoffs() -> None:
     from .services.pipeline import process_handoff
     seed()
     with SessionLocal() as db:
-        nurse = db.scalars(select(User).where(User.role == "nurse")).first()
         for name, text in DEMO_HANDOFFS.items():
             p = db.scalars(select(Patient).where(Patient.name == name)).first()
-            if p and not p.handoffs:
+            nurse = next((n for n in db.scalars(select(User).where(User.role == "nurse")) if any(w.name == p.ward for w in n.wards)), None) if p else None
+            if p and nurse and not p.handoffs:
                 process_handoff(db, p, nurse, text, "en")
     print("Loaded demo handoffs.")
 
@@ -94,7 +112,7 @@ def reset() -> None:
                 f.unlink()
                 removed += 1
     seed()
-    print(f"Reset complete: all handoffs cleared, {removed} recordings deleted, {len(USERS)} users and {len(PATIENTS)} patients loaded.")
+    print(f"Reset complete: all handoffs cleared, {removed} recordings deleted, {len(USERS)} users, {len({x['ward'] for x in PATIENTS})} wards and {len(PATIENTS)} patients loaded.")
 
 
 if __name__ == "__main__":

@@ -157,7 +157,7 @@ def test_handoff_without_vitals_does_not_reset_risk_to_stable(client, nurse):
 def _second_patient(db):
     import datetime as dt
     from app import models
-    p = models.Patient(name="Other Patient", date_of_birth=dt.date(1970, 1, 1), ward="W2", bed="1",
+    p = models.Patient(name="Other Patient", date_of_birth=dt.date(1970, 1, 1), ward="ICU", bed="1",
                        doctor="Dr. Someone Else", diagnosis="Obs")
     db.add(p)
     db.commit()
@@ -199,3 +199,51 @@ def test_doctor_created_patient_is_assigned_to_that_doctor(client, doctor):
     r = client.post("/api/patients", json=body, headers=doctor)
     assert r.status_code == 201 and r.json()["doctor"] == "Dr W"
     assert "New Person" in [p["name"] for p in client.get("/api/patients", headers=doctor).json()]
+
+
+def _other_ward_patient(db):
+    import datetime as dt
+    from app import models
+    db.add(models.Ward(name="Ward 9"))
+    p = models.Patient(name="Far Away", date_of_birth=dt.date(1970, 1, 1), ward="Ward 9", bed="2", doctor="Dr W", diagnosis="Obs")
+    db.add(p)
+    db.commit()
+    return p.id
+
+
+def test_nurse_sees_and_records_only_for_assigned_wards(client, nurse, doctor, admin, db):
+    far = _other_ward_patient(db)
+    assert [p["name"] for p in client.get("/api/patients", headers=nurse).json()] == ["John Smith"]
+    assert len(client.get("/api/patients", headers=admin).json()) == 2
+    assert len(client.get("/api/patients", headers=doctor).json()) == 2         # doctor "Dr W" owns both
+    assert client.get(f"/api/patients/{far}", headers=nurse).status_code == 404
+    assert client.post(f"/api/patients/{far}/handoffs", data={"transcript": NOTE}, headers=nurse).status_code == 404
+    assert client.post("/api/patients/1/handoffs", data={"transcript": NOTE}, headers=nurse).status_code == 201
+
+
+def test_admin_sees_doctor_and_nurses_for_each_patient(client, nurse, doctor, admin, db):
+    _other_ward_patient(db)
+    r = client.get("/api/admin/assignments", headers=admin).json()
+    john = next(p for p in r["patients"] if p["name"] == "John Smith")
+    assert john["doctor"] == "Dr W" and john["ward"] == "ICU" and john["nurses"] == ["Sarah"]
+    far = next(p for p in r["patients"] if p["name"] == "Far Away")
+    assert far["nurses"] == []
+    assert {w["name"] for w in r["wards"]} == {"ICU", "Ward 9"}
+    assert r["nurses"][0]["wards"] == ["ICU"] and r["doctors"][0]["patients"] == ["John Smith", "Far Away"]
+    assert client.get("/api/admin/assignments", headers=nurse).status_code == 403
+    assert client.get("/api/admin/assignments", headers=doctor).status_code == 403
+
+
+def test_admin_can_reassign_nurse_wards_and_patient_doctor(client, nurse, admin, db):
+    far = _other_ward_patient(db)
+    from app import models
+    nid = db.query(models.User).filter_by(role="nurse").one().id
+    r = client.put(f"/api/admin/nurses/{nid}/wards", json={"wards": ["ICU", "Ward 9"]}, headers=admin)
+    assert r.status_code == 200 and r.json()["wards"] == ["ICU", "Ward 9"]
+    assert client.get(f"/api/patients/{far}", headers=nurse).status_code == 200
+    assert client.put(f"/api/admin/nurses/{nid}/wards", json={"wards": ["Nowhere"]}, headers=admin).status_code == 422
+    assert client.put("/api/admin/nurses/999/wards", json={"wards": []}, headers=admin).status_code == 404
+    assert client.patch(f"/api/admin/patients/{far}", json={"doctor": "Dr W"}, headers=admin).json()["doctor"] == "Dr W"
+    assert client.patch(f"/api/admin/patients/{far}", json={"doctor": "Dr Nobody"}, headers=admin).status_code == 422
+    assert client.patch(f"/api/admin/patients/{far}", json={"ward": "ICU"}, headers=admin).json()["ward"] == "ICU"
+    assert client.patch(f"/api/admin/patients/{far}", json={"doctor": "Dr W"}, headers=nurse).status_code == 403

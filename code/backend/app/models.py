@@ -28,6 +28,23 @@ handoff_risk = Table(
 )
 
 
+nurse_wards = Table(
+    "nurse_wards",
+    Base.metadata,
+    Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("ward_id", ForeignKey("wards.id", ondelete="CASCADE"), primary_key=True),
+)
+
+
+class Ward(Base):
+    """A hospital ward. Patients belong to a ward by name; nurses are assigned to wards."""
+    __tablename__ = "wards"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(60), unique=True, index=True)
+
+    nurses: Mapped[List["User"]] = relationship(secondary=nurse_wards, back_populates="wards")
+
+
 class User(Base):
     __tablename__ = "users"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -38,6 +55,7 @@ class User(Base):
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
 
     handoffs: Mapped[List["Handoff"]] = relationship(back_populates="author")
+    wards: Mapped[List["Ward"]] = relationship(secondary=nurse_wards, back_populates="nurses")
 
 
 class Patient(Base):

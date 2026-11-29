@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import models
@@ -31,12 +31,17 @@ def risk_out(r: Optional[models.RiskAssessment]) -> Optional[dict]:
             "explanation": r.explanation, "created_at": iso(r.created_at)}
 
 
+def ward_nurses(db: Session, ward_name: str) -> list:
+    w = db.scalars(select(models.Ward).where(func.lower(models.Ward.name) == (ward_name or "").strip().lower())).first()
+    return sorted(n.name for n in w.nurses) if w else []
+
+
 def patient_out(db: Session, p: models.Patient, detail: bool = False) -> dict:
     r = latest_risk(db, p.id)
     lh = latest_handoff(db, p.id)
     out = {
         "id": p.id, "name": p.name, "age": p.age, "date_of_birth": p.date_of_birth.isoformat(),
-        "ward": p.ward, "bed": p.bed, "doctor": p.doctor, "diagnosis": p.diagnosis,
+        "ward": p.ward, "bed": p.bed, "doctor": p.doctor, "nurses": ward_nurses(db, p.ward), "diagnosis": p.diagnosis,
         "allergies": p.allergies, "risk": risk_out(r) if r else None,
         "risk_level": r.level if r else None,
         "risk_label": risk_svc.LEVEL_LABEL[r.level if r else None],

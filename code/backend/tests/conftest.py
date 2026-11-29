@@ -34,6 +34,11 @@ def db():
                                   ("Dr W", "doc@t.org", "doctor123", "doctor"),
                                   ("Admin", "admin@t.org", "admin123", "admin")]:
         session.add(models.User(name=name, email=email, password_hash=hash_password(pw), role=role))
+    icu = models.Ward(name="ICU")
+    session.add(icu)
+    session.flush()
+    nurse = session.query(models.User).filter_by(role="nurse").one()
+    nurse.wards = [icu]
     session.add(models.Patient(name="John Smith", date_of_birth=dt.date(1962, 3, 14), ward="ICU",
                                bed="4", doctor="Dr W", diagnosis="Pneumonia"))
     session.commit()

@@ -146,11 +146,11 @@ Everything below was measured by scripts in `code/backend/benchmarks/` and `code
 
 | Evaluation Metric | Result | Status | Scope |
 |---|---|---|---|
-| **Automated tests** | 60 passing | <span class="status-done">Measured</span> | Auth, RBAC, full handoff pipeline, uploads, error handling |
+| **Automated tests** | 63 passing | <span class="status-done">Measured</span> | Auth, RBAC, full handoff pipeline, uploads, error handling |
 | **SBAR + extraction latency** | 0.50 ms mean | <span class="status-done">Measured</span> | In-memory SQLite, 4 CPU cores; excludes transcription |
 | **Save-handoff API latency** | 3.73 ms mean | <span class="status-done">Measured</span> | Authenticated request incl. database writes |
 | **Extraction F1, held-out set** | Vitals 95.5%, medications 75.0%, allergies 66.7% | <span class="status-active">Small synthetic set (8)</span> | Development set (24) scores 100% but was used for tuning |
-| **Database** | 9 tables, Alembic migration | <span class="status-done">Verified on SQLite</span> | PostgreSQL supported via `DATABASE_URL`, not tested |
+| **Database** | 11 tables, Alembic migrations | <span class="status-done">Verified on SQLite</span> | PostgreSQL supported via `DATABASE_URL`, not tested |
 | **Hindi/Hinglish extraction F1** | Held-out: vitals 96.6%, medications 85.7%, allergies 77.8% | <span class="status-active">Small synthetic set (10)</span> | Glossary-based; allergy figure is pre-fix (later rule change makes the set no longer clean); Hindi speech accuracy not measured; Punjabi unsupported |
 | **Word Error Rate (WER)** | Not yet measured | <span class="status-planned">Pending</span> | Needs recorded handoffs; run `benchmarks/bench_stt.py` |
 | **Clinical validation** | None | <span class="status-planned">Not done</span> | Risk score is a heuristic; English-only structuring |
@@ -172,7 +172,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python -m app.seed --demo        # demo users, patients and handoffs
 uvicorn app.main:app             # open http://127.0.0.1:8000
-python -m pytest -q              # 60 tests
+python -m pytest -q              # 63 tests
 ```
 
 !!! tip "Setup notes"

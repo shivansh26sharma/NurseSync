@@ -17,9 +17,9 @@ Open `http://127.0.0.1:8000` (the same process serves the frontend from `code/fr
 
 | Demo account | Password | Role |
 |---|---|---|
-| `sarah@hospital.org`, `meera@hospital.org`, `daniel@hospital.org`, `kavita@hospital.org` | `nurse123` | nurses (can record handoffs) |
+| `sarah@hospital.org`, `meera@hospital.org`, `daniel@hospital.org`, `kavita@hospital.org` | `nurse123` | nurses (record handoffs for the patients on their assigned wards) |
 | `williams@hospital.org`, `patel@hospital.org`, `chen@hospital.org`, `sharma@hospital.org` | `doctor123` | doctors (see only the patients assigned to them; add patients under their own name) |
-| `admin@hospital.org` | `admin123` | admin (everything, create users) |
+| `admin@hospital.org` | `admin123` | admin (sees everyone; **Assignments** page shows and edits each patient's doctor and each nurse's wards; creates users) |
 
 These are seed values for demonstration only. Change them, and set `SECRET_KEY`, before any real use.
 
@@ -39,7 +39,7 @@ These are seed values for demonstration only. Change them, and set `SECRET_KEY`,
 alembic upgrade head
 ```
 
-The first revision creates all nine tables (the eight ER entities plus the `handoff_risk` link table for the many-to-many "Triggers" relationship).
+Revisions 0001-0003 create all eleven tables: the eight ER entities, the `handoff_risk` link table for the many-to-many "Triggers" relationship, and `wards` with the `nurse_wards` link table that assigns nurses to wards.
 
 ## Tests and benchmarks
 

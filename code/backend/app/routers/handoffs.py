@@ -75,7 +75,7 @@ def create_handoff(patient_id: int, transcript: str = Form(...), language: str =
                    ai_model: str = Form(""), db: Session = Depends(get_db),
                    user: models.User = Depends(require_roles("nurse", "admin"))):
     patient = db.get(models.Patient, patient_id)
-    if patient is None:
+    if patient is None or not can_view_patient(user, patient):     # a nurse can only record for her own wards
         raise HTTPException(404, "Patient not found")
     if not transcript.strip():
         raise HTTPException(422, "Transcript is empty")

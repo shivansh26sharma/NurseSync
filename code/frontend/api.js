@@ -40,6 +40,7 @@ function renderShell(active) {
     <div class="navlinks">
       <a href="dashboard.html" class="${active === 'dashboard' ? 'active' : ''}">Dashboard</a>
       <a href="patients.html" class="${active === 'patients' ? 'active' : ''}">Patients</a>
+      ${u.role === 'admin' ? `<a href="admin.html" class="${active === 'admin' ? 'active' : ''}">Assignments</a>` : ''}
     </div>
     <div class="user-chip"><div class="avatar">${esc(initials(u.name))}</div>
       <div>${esc(u.name)} · ${esc(u.role)}<br><a href="#" id="logoutLink" style="font-size:12px;color:var(--text-muted)">Sign out</a></div></div>`;

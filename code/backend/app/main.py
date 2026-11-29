@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .database import init_db
-from .routers import auth, handoffs, patients
+from .routers import admin, auth, handoffs, patients
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
@@ -28,6 +28,7 @@ if settings.cors_origins:
 
 
 app.include_router(auth.router)
+app.include_router(admin.router)
 app.include_router(patients.router)
 app.include_router(handoffs.router)
 

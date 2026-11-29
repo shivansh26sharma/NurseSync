@@ -173,7 +173,7 @@ structuring, encryption of stored audio, and audit logging.
 
 \section{Summary of Contributions}
 \begin{itemize}[leftmargin=*]
-  \item An end-to-end, working prototype of 9 database tables, 18 REST
+  \item An end-to-end, working prototype of 11 database tables, 22 REST
         operations and a four-page web client.
   \item A deterministic SBAR and entity-extraction engine with an evaluation on
         a development set and a separate held-out set, including the failures.
@@ -200,9 +200,9 @@ limitations, ethics and future work, and Chapter~8 concludes.
 \begin{tabular}{@{}l p{9.5cm}@{}}
 \toprule
 Role & Permissions \\ \midrule
-Nurse & Record and save handoffs; view all patients, timelines, vitals, medications; ask questions. \\
+Nurse & Record and save handoffs and view timelines, vitals and medications for the patients on the wards they are assigned to; ask questions. \\
 Doctor & Read only the patients assigned to them (list, record, timeline, audio, dashboard); admit patients under their own name. Cannot record handoffs. \\
-Administrator & All of the above, plus creating user accounts. \\
+Administrator & See every patient; see and change which doctor is assigned to each patient and which wards each nurse covers; create user accounts. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -299,7 +299,7 @@ machine output never enters the clinical record.
 \section{Database Design}
 The ER model of Figure~\ref{fig:uml-er} is implemented with SQLAlchemy~2.0. The
 many-to-many ``Triggers'' relationship between handoffs and risk assessments is
-realised by the link table \texttt{handoff\_risk}.
+realised by the link table \texttt{handoff\_risk}. Two tables were added after the ER model was drawn: \texttt{wards} and the link table \texttt{nurse\_wards}, which assign nurses to wards; a patient belongs to a ward by name.
 
 \begin{table}[H]
 \centering
@@ -317,11 +317,13 @@ Table & Key columns & Notes \\ \midrule
 \texttt{timeline\_events} & patient\_id, event\_type & handoff, vitals, medication, allergy, risk, admission. \\
 \texttt{risk\_assessments} & patient\_id, score, level & Explanation stored as a list of strings. \\
 \texttt{handoff\_risk} & handoff\_id, risk\_id & Link table for the many-to-many relation. \\
+\texttt{wards} & name (unique) & Ward names; each patient's ward must match one. \\
+\texttt{nurse\_wards} & user\_id, ward\_id & Assigns nurses to wards; a nurse covers every patient on those wards. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Schema changes are managed with Alembic; the first revision creates all nine
+Schema changes are managed with Alembic; revisions 0001 to 0003 create all eleven
 tables from the models.
 
 \section{Security Design}
@@ -330,7 +332,7 @@ tables from the models.
         (200\,000 iterations, per-user salt) and compared in constant time.
         A successful login returns a signed JWT that expires after eight hours.
   \item \textbf{Authorisation.} Endpoints declare the roles they accept;
-        a doctor cannot create a handoff, sees only the patients assigned to them
+        a doctor cannot create a handoff, sees only the patients assigned to them and a nurse only the patients on her wards
         (other patients return ``not found'') and a nurse cannot admit a patient or
         create users (verified by tests).
   \item \textbf{Input handling.} Recording identifiers are validated against the
@@ -470,8 +472,8 @@ All figures in this chapter were produced by the scripts in
 re-run with one command.
 
 \section{Automated Tests}
-The suite contains 60 tests, all passing at the time of writing. Thirty-one are unit
-tests of SBAR structuring, entity extraction and risk scoring; twenty-nine are API
+The suite contains 63 tests, all passing at the time of writing. Thirty-one are unit
+tests of SBAR structuring, entity extraction and risk scoring; thirty-two are API
 tests that exercise authentication, role-based access control, the complete
 handoff pipeline against an in-memory database, audio upload and retrieval,
 path-traversal rejection, error surfacing and the dashboard.
@@ -484,7 +486,7 @@ path-traversal rejection, error surfacing and the dashboard.
 \toprule
 Area & Examples \\ \midrule
 Authentication & valid login; wrong password rejected; missing or forged token rejected \\
-Authorisation & nurse cannot admit patients; doctor cannot record handoffs; a doctor sees only assigned patients; only admin creates users \\
+Authorisation & nurse cannot admit patients; doctor cannot record handoffs; a doctor sees only assigned patients; a nurse sees only her wards; only admin assigns doctors and wards and creates users \\
 Pipeline & one handoff creates SBAR, vitals, medication, allergy and risk records and five timeline event types \\
 Safety rules & allergy drug not listed as medication; ``oxygen saturation'' not treated as therapy \\
 Robustness & empty audio rejected; empty transcript rejected; path-traversal recording name rejected; transcription failure returns a readable message \\
@@ -649,7 +651,7 @@ The 12 most important system test cases were written in the course test-case tem
 against the running application by \texttt{benchmarks/run\_test\_cases.py}, which records the actual
 result of each case; 12 of 12 passed. They cover authentication, role-based access, the handoff
 pipeline and audio handling, entity extraction, risk scoring, Hindi support and the language-model
-grounding check. They complement the 60 automated unit and API tests of Chapter~\ref{chap:eval}. The
+grounding check. They complement the 63 automated unit and API tests of Chapter~\ref{chap:eval}. The
 table lists each case; the preconditions, test data, steps, expected and actual results are in
 \texttt{docs/NurseSync\_Test\_Cases.pdf} (editable copy in \texttt{assets/source/}). These cases use
 typed transcripts and a stubbed speech engine; they do not include live microphone input or clinical
@@ -711,7 +713,7 @@ academic prototype and must not be used for patient care.
 NurseSync AI shows that a spoken handoff can be captured, transcribed on
 premises, structured into SBAR, enriched with extracted vitals, medications and
 allergies, scored for deterioration risk and stored against a patient, with the
-nurse reviewing every step. The delivered system is covered by 60 automated
+nurse reviewing every step. The delivered system is covered by 63 automated
 tests, a migration-managed database, role-based access and a CI pipeline, and
 its behaviour after transcription is fast and reproducible. The evaluation also
 shows where it falls short: extraction generalises imperfectly to unseen

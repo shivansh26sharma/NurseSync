@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NurseSync AI — Assignments</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  table.grid { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.grid th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  table.grid td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.grid tr:last-child td { border-bottom: none; }
+  .chip { display: inline-block; padding: 3px 10px; margin: 2px 4px 2px 0; border-radius: 999px; background: var(--green-bg); color: var(--primary-dark); font-size: 12px; font-weight: 600; }
+  .chip.none { background: var(--amber-bg); color: var(--amber); }
+  select.mini { padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; }
+  label.ward-check { display: inline-flex; align-items: center; gap: 4px; margin: 2px 12px 2px 0; font-size: 13px; }
+  .saved { color: var(--primary-dark); font-size: 12px; margin-left: 8px; }
+  .muted { color: var(--text-muted); font-size: 12px; }
+</style>
+</head>
+<body>
+  <div class="app">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="page">
+      <h1 class="page-title">Assignments</h1>
+      <p class="page-sub">Which doctor and which nurses look after each patient. Nurses are assigned to wards and cover every patient on those wards; a doctor sees only their own patients.</p>
+      <div id="msg"></div>
+      <div class="section-title">Patients</div>
+      <div class="card" style="overflow-x:auto"><table class="grid" id="patientTable"></table></div>
+      <div class="section-title" style="margin-top:28px">Nurses and their wards</div>
+      <div class="card" style="overflow-x:auto"><table class="grid" id="nurseTable"></table></div>
+      <div class="section-title" style="margin-top:28px">Doctors</div>
+      <div class="card" style="overflow-x:auto"><table class="grid" id="doctorTable"></table></div>
+    </div>
+  </div>
+  <script src="api.js"></script>
+  <script>
+    if (requireLogin()) {
+      renderShell('admin');
+      const msg = document.getElementById('msg');
+      let data = null;
+      const chips = (a, empty) => a.length ? a.map((x) => `<span class="chip">${esc(x)}</span>`).join('') : `<span class="chip none">${empty}</span>`;
+      function flash(text, ok) { msg.innerHTML = `<div class="${ok ? 'saved' : 'history-empty'}" style="margin-bottom:10px">${esc(text)}</div>`; setTimeout(() => (msg.innerHTML = ''), 3500); }
+
+      function render() {
+        const wardNames = data.wards.map((w) => w.name);
+        document.getElementById('patientTable').innerHTML = `<tr><th>Patient</th><th>Ward / bed</th><th>Doctor</th><th>Nurses on this ward</th></tr>` +
+          data.patients.map((p) => `<tr>
+            <td><b>${esc(p.name)}</b><div class="muted">${esc(p.diagnosis)}</div></td>
+            <td><select class="mini" data-pward="${p.id}">${wardNames.map((w) => `<option ${w === p.ward ? 'selected' : ''}>${esc(w)}</option>`).join('')}</select>
+                <span class="muted">Bed ${esc(p.bed)}</span></td>
+            <td><select class="mini" data-pdoc="${p.id}">${data.doctors.map((d) => `<option ${d.name === p.doctor ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></td>
+            <td>${chips(p.nurses, 'No nurse assigned')}</td></tr>`).join('');
+        document.getElementById('nurseTable').innerHTML = `<tr><th>Nurse</th><th>Assigned wards</th><th>Patients covered</th><th></th></tr>` +
+          data.nurses.map((n) => `<tr>
+            <td><b>${esc(n.name)}</b><div class="muted">${esc(n.email)}</div></td>
+            <td>${wardNames.map((w) => `<label class="ward-check"><input type="checkbox" data-nurse="${n.id}" value="${esc(w)}" ${n.wards.includes(w) ? 'checked' : ''}>${esc(w)}</label>`).join('')}</td>
+            <td>${chips(n.patients, 'None')}</td>
+            <td><button class="btn primary small" data-save="${n.id}">Save</button><span class="saved" id="ok${n.id}"></span></td></tr>`).join('');
+        document.getElementById('doctorTable').innerHTML = `<tr><th>Doctor</th><th>Patients</th></tr>` +
+          data.doctors.map((d) => `<tr><td><b>${esc(d.name)}</b><div class="muted">${esc(d.email)}</div></td><td>${chips(d.patients, 'No patients')}</td></tr>`).join('');
+      }
+      async function load() { data = await api('/api/admin/assignments'); render(); }
+
+      document.addEventListener('change', async (e) => {
+        const t = e.target;
+        try {
+          if (t.dataset.pdoc) { await api('/api/admin/patients/' + t.dataset.pdoc, { method: 'PATCH', json: { doctor: t.value } }); flash('Doctor updated.', true); await load(); }
+          if (t.dataset.pward) { await api('/api/admin/patients/' + t.dataset.pward, { method: 'PATCH', json: { ward: t.value } }); flash('Ward updated.', true); await load(); }
+        } catch (err) { flash(err.message, false); await load(); }
+      });
+      document.addEventListener('click', async (e) => {
+        const id = e.target.dataset && e.target.dataset.save;
+        if (!id) return;
+        const wards = [...document.querySelectorAll(`input[data-nurse="${id}"]:checked`)].map((c) => c.value);
+        try { await api('/api/admin/nurses/' + id + '/wards', { method: 'PUT', json: { wards } }); await load(); flash('Nurse assignment saved.', true); }
+        catch (err) { flash(err.message, false); }
+      });
+      load().catch((e) => { msg.innerHTML = `<div class="history-empty">${esc(e.message)}</div>`; });
+    }
+  </script>
+</body>
+</html>

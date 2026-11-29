@@ -23,6 +23,8 @@ def list_patients(q: str = "", db: Session = Depends(get_db), user: models.User 
     stmt = select(models.Patient).order_by(models.Patient.name)
     if user.role == "doctor":
         stmt = stmt.where(func.lower(models.Patient.doctor) == user.name.strip().lower())
+    elif user.role == "nurse":
+        stmt = stmt.where(func.lower(models.Patient.ward).in_([w.name.strip().lower() for w in user.wards] or [""]))
     if q:
         stmt = stmt.where(models.Patient.name.ilike(f"%{q}%"))
     return [serializers.patient_out(db, p) for p in db.scalars(stmt)]
@@ -36,6 +38,8 @@ def create_patient(body: PatientCreate, db: Session = Depends(get_db),
         data["doctor"] = user.name                    # a doctor can only add patients under their own name
     p = models.Patient(**data)
     db.add(p)
+    if p.ward.strip() and not db.scalars(select(models.Ward).where(func.lower(models.Ward.name) == p.ward.strip().lower())).first():
+        db.add(models.Ward(name=p.ward.strip()))
     db.flush()
     db.add(models.TimelineEvent(patient_id=p.id, event_type="admission", description=f"Admitted: {p.diagnosis or 'no diagnosis recorded'}"))
     db.commit()
