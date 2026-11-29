@@ -23,6 +23,7 @@
 \usepackage{float}
 \usepackage{longtable}
 \usepackage{multirow}
+\usepackage{pdflscape}
 \graphicspath{{figures/}}
 \input{generated/bench_tables.tex}
 
@@ -100,9 +101,11 @@
 
 \vspace{1.4cm}
 {\large Submitted to:}\\[6pt]
-{\large \textit{[Academic Supervisor Name]}}\\
+{\large \textit{Dr. Jeelani Asif}}\\
 {\normalsize Department of Computer Science and Engineering}
 
+\vfill
+\includegraphics[height=4.6cm]{thapar_logo.png}
 \vfill
 
 {\large\bfseries Final Project Report}\\[10pt]
@@ -264,20 +267,23 @@ mixed-content problems.
 \begin{figure}[H]
 \centering
 \resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[node distance=1.0cm and 1.2cm]
-  \node[navyblock, minimum width=3.2cm] (ui) {Browser client\\[-1pt]\scriptsize HTML / CSS / JS\\[-2pt]\scriptsize MediaRecorder};
-  \node[block, right=of ui, minimum width=3.4cm] (api) {FastAPI service\\[-1pt]\scriptsize JWT auth, RBAC\\[-2pt]\scriptsize 18 REST operations};
-  \node[amberblock, right=of api, minimum width=3.4cm, yshift=1.35cm] (stt) {Speech-to-text\\[-1pt]\scriptsize faster-whisper\\[-2pt]\scriptsize CPU, int8};
-  \node[amberblock, right=of api, minimum width=3.4cm] (sbar) {SBAR + entities\\[-1pt]\scriptsize rule-based, local};
-  \node[amberblock, right=of api, minimum width=3.4cm, yshift=-1.35cm] (risk) {Risk scoring\\[-1pt]\scriptsize explainable rules};
-  \node[navyblock, below=1.2cm of api, minimum width=3.4cm] (db) {Relational database\\[-1pt]\scriptsize SQLite / PostgreSQL};
-  \node[navyblock, below=1.2cm of stt, xshift=0cm, minimum width=3.4cm, yshift=-5.3cm] (fs) {Audio store\\[-1pt]\scriptsize recordings/};
-  \draw[arr,<->] (ui) -- node[arrlabel, yshift=2pt]{HTTPS\\JSON} (api);
-  \draw[arr] (api.north east) |- (stt.west);
-  \draw[arr] (api) -- (sbar);
-  \draw[arr] (api.south east) |- (risk.west);
-  \draw[arr,<->] (api) -- node[arrlabel,right,text width=1.8cm]{SQLAlchemy} (db);
-  \draw[arr] (api.south) ++(0.9,0) |- ++(0,-0.2) -| (fs.south);
+\begin{tikzpicture}[every node/.append style={outer sep=0pt}]
+  \node[navyblock, minimum width=3.2cm] (ui) at (0,0) {Browser client\\[-1pt]\scriptsize HTML / CSS / JS\\[-2pt]\scriptsize MediaRecorder};
+  \node[block, minimum width=5.4cm] (api) at (5.6,0) {FastAPI service\\[-1pt]\scriptsize JWT auth, RBAC\\[-2pt]\scriptsize 18 REST operations};
+  \node[amberblock, minimum width=3.4cm] (stt) at (11.4,2.5) {Speech-to-text\\[-1pt]\scriptsize faster-whisper\\[-2pt]\scriptsize CPU, int8};
+  \node[amberblock, minimum width=3.4cm] (sbar) at (11.4,0) {SBAR + entities\\[-1pt]\scriptsize rule-based, local};
+  \node[amberblock, minimum width=3.4cm] (risk) at (11.4,-2.5) {Risk scoring\\[-1pt]\scriptsize explainable rules};
+  \node[navyblock, minimum width=3.0cm] (db) at (3.7,-3.9) {Relational database\\[-1pt]\scriptsize SQLite / PostgreSQL};
+  \node[navyblock, minimum width=3.0cm] (fs) at (7.7,-3.9) {Audio store\\[-1pt]\scriptsize recordings/};
+  % browser <-> API
+  \draw[arr,<->] (ui.east) -- node[arrlabel, yshift=1pt]{HTTPS\\JSON} (api.west);
+  % API fans out to the three services from separate points on its right edge
+  \draw[arr] ([yshift=0.45cm]api.east) -- (stt.west);
+  \draw[arr] (api.east) -- (sbar.west);
+  \draw[arr] ([yshift=-0.45cm]api.east) -- (risk.west);
+  % API to the two stores, straight down from separate points on its bottom edge
+  \draw[arr,<->] (db.north |- api.south) -- node[arrlabel,left,text width=1.8cm,midway]{SQLAlchemy} (db.north);
+  \draw[arr] (fs.north |- api.south) -- node[arrlabel,right,text width=1.8cm,midway]{save clip} (fs.north);
 \end{tikzpicture}}
 \caption{Logical architecture of NurseSync AI.}\label{fig:arch}
 \end{figure}
@@ -299,7 +305,7 @@ machine output never enters the clinical record.
 \section{Database Design}
 The ER model of Figure~\ref{fig:uml-er} is implemented with SQLAlchemy~2.0. The
 many-to-many ``Triggers'' relationship between handoffs and risk assessments is
-realised by the link table \texttt{handoff\_risk}. Two tables were added after the ER model was drawn: \texttt{wards} and the link table \texttt{nurse\_wards}, which assign nurses to wards; a patient belongs to a ward by name.
+realised by the link table \texttt{handoff\_risk}. Three tables were added after the ER model was drawn: \texttt{wards} and the link table \texttt{nurse\_wards}, which assign nurses to wards (a patient belongs to a ward by name), and \texttt{audit\_log}, which records sensitive actions.
 
 \begin{table}[H]
 \centering
@@ -473,7 +479,7 @@ All figures in this chapter were produced by the scripts in
 re-run with one command.
 
 \section{Automated Tests}
-The suite contains 67 tests, all passing at the time of writing. Thirty-one are unit
+The suite contains 71 tests, all passing at the time of writing. Thirty-five are unit
 tests of SBAR structuring, entity extraction and risk scoring; thirty-six are API
 tests that exercise authentication, role-based access control, the complete
 handoff pipeline against an in-memory database, audio upload and retrieval,
@@ -585,59 +591,63 @@ all eight UML diagrams, the project schedule, and the system test cases.
 The eight diagrams are the use case, class, sequence, collaboration, activity, data flow, deployment and entity--relationship diagrams; all are in Section~\ref{sec:uml} and the source files are in \texttt{docs/Diagrams/}. Earlier chapters refer to them by figure number.
 
 \section{UML Diagrams}\label{sec:uml}
+The eight diagrams below are the project's design models, reproduced as vector graphics from the files in \texttt{docs/Diagrams/}.
+
 \subsection{Use Case Diagram}
 \begin{figure}[H]\centering
-\includegraphics[width=0.8\textwidth,height=0.72\textheight,keepaspectratio]{uml/usecase1.png}
-\caption{Use case diagram.}\label{fig:uml-usecase}
+\includegraphics[trim=13.4bp 161.8bp 12.7bp 26.4bp,clip,page=1,width=0.86\linewidth,height=0.78\textheight,keepaspectratio]{uml/v_usecase.pdf}
+\caption{Use case diagram of NurseSync AI.}\label{fig:uml-usecase}
 \end{figure}
 
 \subsection{Class Diagram}
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth]{uml/class1.png}
+\includegraphics[trim=101.2bp 121.4bp 105.5bp 11.2bp,clip,page=1,width=\linewidth,height=0.78\textheight,keepaspectratio]{uml/v_class.pdf}
 \caption{Class diagram.}\label{fig:uml-class}
 \end{figure}
 
 \subsection{Sequence Diagram}
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{uml/sequence1.png}
+\includegraphics[trim=16.3bp 48.7bp 26.4bp 26.4bp,clip,page=1,width=\linewidth,height=0.80\textheight,keepaspectratio]{uml/v_sequence.pdf}
 \caption{Sequence diagram of the handoff flow.}\label{fig:uml-sequence}
 \end{figure}
 
 \subsection{Collaboration Diagram}
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth]{uml/collaboration1.png}
-\caption{Collaboration diagram.}\label{fig:uml-collab}
+\includegraphics[trim=53.7bp 99.0bp 259.6bp 398.6bp,clip,page=1,width=\linewidth,height=0.78\textheight,keepaspectratio]{uml/v_collab.pdf}
+\caption{Collaboration diagram: record, transcribe, summarise a nurse handoff.}\label{fig:uml-collab}
 \end{figure}
 
 \subsection{Activity Diagram}
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{uml/activity1.png}
+\includegraphics[trim=0.0bp 0.0bp 0.0bp 0.0bp,clip,page=1,width=\linewidth,height=0.80\textheight,keepaspectratio]{uml/v_activity.pdf}
 \caption{Activity diagram.}\label{fig:uml-activity}
 \end{figure}
 
-\subsection{Data Flow Diagrams (Levels 0, 1 and 2)}
+\subsection{Data Flow Diagrams}
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth]{uml/dfd1.png}
-\caption{Data flow diagram, page 1 of the DFD set.}\label{fig:uml-dfd1}
+\includegraphics[trim=29.2bp 9.0bp 32.1bp 4.7bp,clip,page=1,width=\linewidth,keepaspectratio]{uml/v_dfd.pdf}
+\caption{Data flow diagram, Level 0.}\label{fig:uml-dfd1}
 \end{figure}
+
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth]{uml/dfd2.png}
-\caption{Data flow diagram, page 2 of the DFD set.}\label{fig:uml-dfd2}
+\includegraphics[trim=48.6bp 99.0bp 175.4bp 42.9bp,clip,page=2,width=\linewidth,height=0.78\textheight,keepaspectratio]{uml/v_dfd.pdf}
+\caption{Data flow diagram, Level 1.}\label{fig:uml-dfd2}
 \end{figure}
+
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth]{uml/dfd3.png}
-\caption{Data flow diagram, page 3 of the DFD set.}\label{fig:uml-dfd3}
+\includegraphics[trim=186.9bp 19.1bp 42.2bp 42.9bp,clip,page=3,width=\linewidth,height=0.78\textheight,keepaspectratio]{uml/v_dfd.pdf}
+\caption{Data flow diagram, Level 2 (process 2, NLP entity extraction and SBAR generation).}\label{fig:uml-dfd3}
 \end{figure}
 
 \subsection{Deployment Diagram}
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth]{uml/deployment1.png}
-\caption{Deployment diagram.}\label{fig:uml-deploy}
+\includegraphics[trim=212.1bp 188.3bp 334.5bp 266.8bp,clip,page=1,width=\linewidth,height=0.78\textheight,keepaspectratio]{uml/v_deploy.pdf}
+\caption{Deployment diagram of the final system.}\label{fig:uml-deploy}
 \end{figure}
 
 \subsection{Entity--Relationship Diagram}
 \begin{figure}[H]\centering
-\includegraphics[width=\textwidth]{uml/er1.png}
+\includegraphics[trim=0.0bp 59.5bp 9.1bp 1.9bp,clip,page=1,width=\linewidth,height=0.78\textheight,keepaspectratio]{uml/v_er.pdf}
 \caption{Entity--relationship diagram.}\label{fig:uml-er}
 \end{figure}
 
@@ -652,7 +662,7 @@ The 12 most important system test cases were written in the course test-case tem
 against the running application by \texttt{benchmarks/run\_test\_cases.py}, which records the actual
 result of each case; 12 of 12 passed. They cover authentication, role-based access, the handoff
 pipeline and audio handling, entity extraction, risk scoring, Hindi support and the language-model
-grounding check. They complement the 67 automated unit and API tests of Chapter~\ref{chap:eval}. The
+grounding check. They complement the 71 automated unit and API tests of Chapter~\ref{chap:eval}. The
 table lists each case; the preconditions, test data, steps, expected and actual results are in
 \texttt{docs/NurseSync\_Test\_Cases.pdf} (editable copy in \texttt{assets/source/}). These cases use
 typed transcripts and a stubbed speech engine; they do not include live microphone input or clinical
@@ -714,7 +724,7 @@ academic prototype and must not be used for patient care.
 NurseSync AI shows that a spoken handoff can be captured, transcribed on
 premises, structured into SBAR, enriched with extracted vitals, medications and
 allergies, scored for deterioration risk and stored against a patient, with the
-nurse reviewing every step. The delivered system is covered by 67 automated
+nurse reviewing every step. The delivered system is covered by 71 automated
 tests, a migration-managed database, role-based access and a CI pipeline, and
 its behaviour after transcription is fast and reproducible. The evaluation also
 shows where it falls short: extraction generalises imperfectly to unseen
