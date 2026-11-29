@@ -228,7 +228,7 @@ python -m pytest -q              # 53 tests
 | **Data Flow Diagrams** | Level 0 context diagram and Level 1 / Level 2 process decomposition | [:material-file-pdf-box: View DFD PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/DataFlowDiagram_NurseSync/DataFlowDiagram_NurseSync.pdf) |
 | **UML Use Case Diagram** | Actor boundaries and use case dependency modelling | [:material-file-pdf-box: View Use Case PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/Diagrams/UseCaseDiagram_NurseSync/UseCaseDiagram_NurseSync.pdf) |
 | **Master Gantt Chart & Schedule** | Project schedule with progress tracking | [:material-file-pdf-box: View Gantt PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/NurseSync_Gantt_Chart.pdf) |
-| **Test Cases** | Six system test cases executed against the running application | [:material-file-pdf-box: View Test Cases PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/NurseSync_Test_Cases.pdf) |
+| **Test Cases** | 12 system test cases executed against the running application | [:material-file-pdf-box: View Test Cases PDF](https://github.com/shivansh26sharma/NurseSync/blob/main/docs/NurseSync_Test_Cases.pdf) |
 | **Weekly Progress Journals** | Per-member week-by-week contribution records | [:material-notebook: Read journals](journals/index.md) |
 
 ---

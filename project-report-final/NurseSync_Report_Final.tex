@@ -644,12 +644,15 @@ The eight diagrams are the use case, class, sequence, collaboration, activity, d
 \end{figure}
 
 \section{System Test Cases}\label{sec:testcases}
-Six system test cases were written in the course test-case template and executed against
-the running application by \texttt{benchmarks/run\_test\_cases.py}, which records the
-actual result of each case. All six passed. They complement the 53 automated unit and API
-tests of Chapter~\ref{chap:eval}; the full sheet is \texttt{docs/NurseSync\_Test\_Cases.pdf}
-(and \texttt{.xlsx}). These cases test the application logic with typed transcripts; they do
-not include live microphone input or clinical validation.
+The 12 most important system test cases were written in the course test-case template and executed
+against the running application by \texttt{benchmarks/run\_test\_cases.py}, which records the actual
+result of each case; 12 of 12 passed. They cover authentication, role-based access, the handoff
+pipeline and audio handling, entity extraction, risk scoring, Hindi support and the language-model
+grounding check. They complement the 53 automated unit and API tests of Chapter~\ref{chap:eval}. The
+table lists each case; the preconditions, test data, steps, expected and actual results are in
+\texttt{docs/NurseSync\_Test\_Cases.pdf} (editable copy in \texttt{assets/source/}). These cases use
+typed transcripts and a stubbed speech engine; they do not include live microphone input or clinical
+validation.
 
 \input{generated/testcases.tex}
 

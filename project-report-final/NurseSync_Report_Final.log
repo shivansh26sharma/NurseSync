@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.11.16)  29 NOV 2026 13:51
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.11.16)  29 NOV 2026 14:13
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -972,74 +972,29 @@ Overfull \hbox (1.52663pt too wide) in paragraph at lines 4--4
  []
 
 
-Overfull \hbox (37.24242pt too wide) in alignment at lines 2--4
+Overfull \hbox (5.94421pt too wide) in alignment at lines 2--4
  [] [] [] [] [] [] 
  []
 
 
-Underfull \hbox (badness 6842) in paragraph at lines 6--6
-[]|\T1/cmr/m/n/8 Save re-turned HTTP 403.
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 7--7
-[]|\T1/cmr/m/n/8 NS-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 7--7
-[]|\T1/cmr/m/n/8 Save an En-glish
- []
-
-
-Underfull \hbox (badness 1237) in paragraph at lines 8--8
-[]|\T1/cmr/m/n/8 No new risk is com-puted
- []
-
-
-Underfull \hbox (badness 2837) in paragraph at lines 8--8
-[]|\T1/cmr/m/n/8 Second hand-off risk ob-ject:
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 9--9
-[]|\T1/cmr/m/n/8 Hindi hand-off is
- []
-
-
-Underfull \hbox (badness 2726) in paragraph at lines 9--9
-[]|\T1/cmr/m/n/8 HTTP 201. Com-plete-ness
- []
-
-
-Underfull \hbox (badness 1112) in paragraph at lines 9--9
-\T1/cmr/m/n/8 cillin'. Orig-i-nal De-vana-gari
- []
-
-
-Underfull \hbox (badness 1661) in paragraph at lines 9--9
-\T1/cmr/m/n/8 tran-script stored un-changed:
- []
-
-
 Underfull \hbox (badness 10000) in paragraph at lines 10--10
-[]|\T1/cmr/m/n/8 Medications ex-tracted:
+[]|\T1/cmr/m/n/8 Entity ex-trac-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 10--10
-\T1/cmr/m/n/8 ['parac-eta-mol']. Al-ler-gies
+Underfull \hbox (badness 10000) in paragraph at lines 11--11
+[]|\T1/cmr/m/n/8 Entity ex-trac-
  []
 
 
-Overfull \hbox (37.24242pt too wide) in alignment at lines 4--11
+Overfull \hbox (5.94421pt too wide) in alignment at lines 4--17
  [] [] [] [] [] [] 
  []
 
 [22 <./figures//uml/gantt.pdf>]) [23]
 Chapter 7.
 
-Overfull \hbox (0.2574pt too wide) in paragraph at lines 664--668
+Overfull \hbox (0.2574pt too wide) in paragraph at lines 667--671
 []\T1/cmr/bx/n/10.95 Language cov-er-age. \T1/cmr/m/n/10.95 Struc-tur-ing sup-p
 orts En-glish, Hindi (De-vana-gari) and Hinglish through
  []
@@ -1057,14 +1012,14 @@ Appendix A.
 ]
 Appendix B.
 
-Underfull \hbox (badness 1708) in paragraph at lines 739--740
+Underfull \hbox (badness 1708) in paragraph at lines 742--743
 []|\T1/cmr/m/n/10.95 Documentation and di-a-grams, speech-to-
  []
 
 [28
 
 ]
-Underfull \hbox (badness 1163) in paragraph at lines 749--750
+Underfull \hbox (badness 1163) in paragraph at lines 752--753
 []\T1/cmr/m/n/10.95 A. Rad-ford \T1/cmr/m/it/10.95 et al.\T1/cmr/m/n/10.95 , ``
 Ro-bust Speech Recog-ni-tion via Large-Scale Weak Su-per-vi-sion,''
  []
@@ -1079,7 +1034,7 @@ Package rerunfilecheck Info: File `NurseSync_Report_Final.out' has not changed.
 Here is how much of TeX's memory you used:
  24251 strings out of 480247
  456278 string characters out of 5896150
- 742856 words of memory out of 5000000
+ 748855 words of memory out of 5000000
  41639 multiletter control sequences out of 15000+600000
  486177 words of font info for 61 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
@@ -1109,9 +1064,9 @@ knappen/ec/ecrm1200.600pk></usr/share/texlive/texmf-dist/fonts/type1/public/ams
 fonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm
 /cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7
 .pfb>
-Output written on NurseSync_Report_Final.pdf (34 pages, 3687679 bytes).
+Output written on NurseSync_Report_Final.pdf (34 pages, 3682789 bytes).
 PDF statistics:
- 1509 PDF objects out of 1728 (max. 8388607)
+ 1492 PDF objects out of 1728 (max. 8388607)
  588 compressed objects within 6 object streams
  128 named destinations out of 1000 (max. 500000)
  492 words of extra memory for PDF output out of 10000 (max. 10000000)
